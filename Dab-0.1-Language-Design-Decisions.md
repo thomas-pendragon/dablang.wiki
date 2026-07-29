@@ -160,6 +160,13 @@ snapshot remains unchanged, and no partial snapshot may become another Ring's
 input. Effects already performed outside the VM through FFI or I/O are not
 automatically rolled back.
 
+Ring code has exactly the runtime capabilities exposed by its input VM world.
+Rings receive no additional implicit access to host APIs and are not subject to
+a separate Ring-only sandbox. If a lower Ring materializes filesystem,
+network, database, or FFI functionality, higher Ring code may use it under the
+same rules as ordinary code. A VM world that does not expose such functionality
+cannot perform those effects.
+
 ## 2. Universal object model and types
 
 - Everything is an `Object`, including `Nil`.

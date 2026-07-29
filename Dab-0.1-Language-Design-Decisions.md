@@ -229,8 +229,21 @@ Map[String, any]  # valid
 Explicit generic arguments remain available. A previously considered rule
 that inferred class arguments only for `Box.new(...)` was rejected as
 inconsistent with ordinary class-method calls such as `Box.count!(...)`.
-Uniform generic class-member inference remains an open decision. Generic
-method inference, described below, is unaffected.
+Instead, an unapplied generic class used as a call receiver triggers the same
+inference for constructors and all class methods:
+
+```ruby
+Box.new(42)     # Box[Int].new(42)
+Box.count!(42)  # Box[Int].count!(42)
+```
+
+The compiler infers every class argument from the call arguments and the
+selected member signature. If the complete application cannot be inferred
+uniquely, compilation fails and the caller must write the applied class
+explicitly. It never silently falls back to `any` at a class-member call.
+This call-site rule does not change the meaning of bare `Box` in a type
+annotation, which remains `Box[any]`. Generic method inference, described
+below, uses the same uniqueness requirement.
 
 Generic upper bounds use `<`, matching nominal subclass syntax and reserving
 `:` for value type annotations:
@@ -782,8 +795,6 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define one uniform inference rule for generic class-member calls such as
-  `Box.new(...)` and `Box.count!(...)`.
 - Decide how `exact` contract refinements affect applied generic type identity
   and `@@` state.
 - Define variadic parameter syntax.

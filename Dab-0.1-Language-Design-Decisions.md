@@ -1266,6 +1266,47 @@ The compiler infers a closure's invocation capability from its body. A
 non-mutating callable may satisfy a mutable callable requirement, while a
 mutable callable cannot satisfy a non-mutating requirement.
 
+Direct object invocation is syntax sugar for ordinary `call` method dispatch:
+
+```ruby
+class Multiplier
+  let @factor : Int
+
+  initialize(factor : Int)
+    @factor = factor
+  end
+
+  def call(value : Int) : Int
+    value * @factor
+  end
+end
+
+let double = Multiplier.new(2)
+
+double(5)      # equivalent to double.call(5)
+```
+
+Closures are ordinary compiler-created objects with an appropriate `call` or
+`mutable call` method. Invocation through `any` dynamically dispatches `call`
+and raises the ordinary missing-method error when the receiver has no matching
+method.
+
+Bare calls use lexical shadowing to resolve the only potential ambiguity:
+
+1. If the bare name resolves to a visible lexical binding, `name(arguments)`
+   invokes that value's `call` method.
+2. Otherwise it is an ordinary implicit-receiver method or function call.
+3. An explicit receiver always removes the ambiguity.
+
+```ruby
+def execute
+  let run = { puts("closure") }
+
+  run()       # invokes run.call()
+  self.run()  # invokes the run method on self
+end
+```
+
 Closures implicitly capture outer lexical bindings as shared cells:
 
 ```ruby
@@ -1339,8 +1380,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define the relationship between callable types, closure objects, and a
-  possible ordinary `call` method.
+- Define nominal conformance between classes and callable signature types.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

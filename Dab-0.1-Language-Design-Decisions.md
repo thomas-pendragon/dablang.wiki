@@ -1242,6 +1242,30 @@ same form:
 The `->` token appears here only in type syntax. It is not a closure-expression
 operator.
 
+Callable types mirror method mutability:
+
+```ruby
+let square : (value : Int) -> Int =
+  { |value| value * value }
+
+var count = 0
+
+let next : mutable () -> Int = do
+  count += 1
+  count
+end
+```
+
+An unqualified callable type is non-mutating and may be invoked through mutable
+or `const` access. A `mutable` callable type may mutate the closure's captured
+cells and requires mutable access. Invocation still uses ordinary call syntax,
+such as `next()`; a bang selector guarantees mutation capability but is not
+required for every mutation-capable call.
+
+The compiler infers a closure's invocation capability from its body. A
+non-mutating callable may satisfy a mutable callable requirement, while a
+mutable callable cannot satisfy a non-mutating requirement.
+
 Closures implicitly capture outer lexical bindings as shared cells:
 
 ```ruby
@@ -1315,7 +1339,8 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define how callable types express const and mutable invocation.
+- Define the relationship between callable types, closure objects, and a
+  possible ordinary `call` method.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

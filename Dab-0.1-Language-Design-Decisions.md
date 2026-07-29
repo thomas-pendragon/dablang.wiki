@@ -394,9 +394,21 @@ only when assignment is required.
 - The object of the class owning the relation is normalized to `self`; the
   other operand is available through the implicit name `other`.
 - Declaring the same unordered equality pair twice is an error.
-- The exact equality declaration keyword and spelling remain open. The rejected
-  `def equality(String)` form must not be used because it resembles an ordinary
-  method with a parameter named `String`.
+
+Equality uses a dedicated declaration:
+
+```ruby
+class IPAddress
+  def equality with String
+    @ip == other
+  end
+end
+```
+
+`def equality with Type` is distinct from an ordinary method parameter list.
+Its result type is implicitly and necessarily `Bool`. User-defined
+`operator==` and `operator!=` declarations are not allowed. `==` invokes the
+matching equality relation, and `!=` is its exact logical negation.
 
 Other binary operators may explicitly declare commutativity:
 
@@ -423,8 +435,6 @@ otherwise dispatch raises a catchable runtime `DispatchAmbiguityError`.
 
 ## Known open design edges
 
-- Select equality declaration syntax that is visibly distinct from an ordinary
-  method parameter list.
 - Define the hashing contract required by symmetric cross-type equality.
 - Define variadic parameter syntax.
 - Define the exact native-library/link annotation used with `extern def`.

@@ -1163,5 +1163,44 @@ dispatch, the compiler narrows the subject inside a class-pattern branch. An
 arbitrary user-defined `matches?` implementation does not imply type narrowing
 unless a later language feature explicitly establishes such a contract.
 
+## 17. Closures and blocks
+
+Canonical trailing closures use Ruby-style `do |parameters| ... end` syntax:
+
+```ruby
+users.each do |user|
+  puts(user.name)
+end
+
+let total = numbers.reduce(0) do |sum, number|
+  sum + number
+end
+```
+
+The block is passed as the call's final callable argument. Block parameter
+types are inferred when omitted and may be written explicitly:
+
+```ruby
+users.each_with_index do |user : User, index : Int|
+  puts("#{index}: #{user.name}")
+end
+```
+
+A parameterless block omits the pipes:
+
+```ruby
+transaction do
+  save_records
+end
+```
+
+This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
+
+## Known open design edges
+
+- Decide whether canonical Dab also provides a brace shorthand for blocks.
+- Define standalone first-class closure syntax, callable types, and capture
+  semantics.
+
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

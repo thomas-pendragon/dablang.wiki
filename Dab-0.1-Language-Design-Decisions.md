@@ -153,13 +153,19 @@ code as an optimization, but this cannot change language semantics.
 Generic arguments are reified at runtime:
 
 - objects retain their applied generic arguments as runtime type metadata;
-- reflection and runtime type checks can inspect those arguments;
+- VM contract checks inspect those arguments;
 - dynamic operations must preserve the reified argument contract;
 - implementations for different arguments may still share generated code.
 
+Reified contracts are not first-class source-language values in Dab 0.1.
+Source code may use them through `is`, `as`, and an in-scope generic parameter
+such as `T`, but cannot retrieve the complete descriptor from a value. There
+is no `typeof` operator or public reflection accessor for it. `value.class`
+continues to expose only nominal runtime class identity.
+
 Every closed nominal generic application is an interned runtime class object.
 Applications with different nominal arguments have distinct type identity,
-reflection metadata, and `@@` class state even when they share executable code:
+runtime metadata, and `@@` class state even when they share executable code:
 
 ```ruby
 Box[String] == Box[String] # true
@@ -172,9 +178,9 @@ An `exact` refinement does not create another nominal generic class object.
 retain different reified argument contracts. The former accepts only values
 whose runtime class is exactly `Dog`; the latter also accepts subclasses.
 Invariant generic assignability continues to distinguish these contracts, so
-neither application is implicitly assignable to the other. Reflection exposes
-both the shared nominal application and the complete reified argument
-contracts.
+neither application is implicitly assignable to the other. The VM retains both
+the shared nominal application and the complete reified argument contracts for
+enforcement, without exposing the latter as a first-class value.
 
 Variance projections such as `Array[out Animal]` are type views, not
 constructible class objects.

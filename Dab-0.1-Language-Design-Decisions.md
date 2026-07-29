@@ -1200,6 +1200,22 @@ Canonical Dab also provides a single-expression brace shorthand:
 let names = users.map { |user| user.name }
 ```
 
+Both forms are standalone first-class closure expressions:
+
+```ruby
+let formatter = do |user : User|
+  user.name
+end
+
+let short_formatter = { |user| user.name }
+
+print(formatter(user))
+```
+
+There is no separate `lambda` or `->` expression syntax. A trailing block is
+the same closure value as a standalone block, passed as the call's final
+argument.
+
 Brace and `do` blocks have identical call attachment and precedence; Dab does
 not reproduce Ruby's precedence difference between the forms. The canonical
 formatter uses braces only for a single expression and expands a multiline
@@ -1209,8 +1225,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define standalone first-class closure syntax, callable types, and capture
-  semantics.
+- Define callable types and closure capture semantics.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

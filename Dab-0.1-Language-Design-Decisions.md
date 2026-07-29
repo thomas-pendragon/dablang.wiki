@@ -1694,10 +1694,30 @@ representation. Namespaced functions are declarations resolved through the
 namespace, not methods on a hidden namespace object. The `module` keyword is
 reserved for a separate code, dependency, and loading system.
 
+`using` may import a namespace's direct declarations, one exact declaration,
+or declarations matching a simple pattern:
+
+```ruby
+using Foo.Bar              # all direct public declarations in Foo.Bar
+using Foo.Bar.Client       # exactly one declaration
+using Foo.Bar.*Client      # matching direct declarations
+using Foo.Bar.HTTP*        # matching direct declarations
+```
+
+The only pattern metacharacter is `*`, it is case-sensitive, and it may appear
+only in the final path segment. A pattern may match public classes, protocols,
+functions, and other declarations directly inside the named namespace. It
+does not recurse into child namespaces.
+
+An exact path that resolves to a declaration imports only that declaration.
+An exact path that resolves to a namespace imports its direct public
+declarations. Imports are resolved against the declaration world available to
+the current Ring.
+
 ## Known open design edges
 
-- Define `using` syntax and resolution for individual declarations, lists,
-  patterns, aliases, and collisions.
+- Define import alias syntax and restrictions.
+- Define imported-name precedence and collision diagnostics.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

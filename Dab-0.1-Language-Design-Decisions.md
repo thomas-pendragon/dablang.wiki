@@ -135,6 +135,8 @@ var d : const Foo    # reassignable binding, read-only reference
 
 ## 6. Methods, properties, and mutation
 
+- `def` always introduces an ordinary dispatchable method. Special
+  construction and equality declarations do not use it.
 - Properties are zero-argument methods, not a separate language feature.
 - A normal method is non-mutating by default.
 - `mutable def run` explicitly declares a mutation-capable method whose name is
@@ -244,7 +246,7 @@ Nontrivial defaults belong in the method body.
 ## 9. Object construction
 
 - Construction uses `Type.new(...)`.
-- Allocation invokes `initialize`.
+- Allocation invokes the class's construction-only `initialize` declaration.
 - `initialize` is implicitly mutation-capable.
 - A successful `initialize` returns the newly allocated instance, not an
   arbitrary return value.
@@ -252,6 +254,24 @@ Nontrivial defaults belong in the method body.
   initializing subclass fields.
 - The compiler may insert an argumentless `super()` automatically when valid;
   otherwise omission is an error.
+- `initialize` is absent from ordinary static and dynamic method dispatch.
+  `object.initialize(...)` is therefore invalid, including through `any`.
+- Ordinary reflection may describe initializer signatures but cannot invoke
+  them.
+- Only `Type.new(...)` and `super(...)` from another initializer may invoke an
+  initializer.
+
+Initializer declarations omit `def` because they are not ordinary methods:
+
+```ruby
+class IPAddress
+  var @ip : String
+
+  initialize(ip : String)
+    @ip = ip
+  end
+end
+```
 
 ## 10. Field model
 
@@ -399,14 +419,15 @@ Equality uses a dedicated declaration:
 
 ```ruby
 class IPAddress
-  def equality with String
+  equality with String
     @ip == other
   end
 end
 ```
 
-`def equality with Type` is distinct from an ordinary method parameter list.
-Its result type is implicitly and necessarily `Bool`. User-defined
+`equality with Type` is distinct from an ordinary method parameter list and
+does not use `def` because it is not an ordinary dispatchable method. Its
+result type is implicitly and necessarily `Bool`. User-defined
 `operator==` and `operator!=` declarations are not allowed. `==` invokes the
 matching equality relation, and `!=` is its exact logical negation.
 

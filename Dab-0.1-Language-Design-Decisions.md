@@ -1262,6 +1262,25 @@ non-reassignable. Reassignment outside the closure is visible inside it.
 An escaping closure keeps its captured bindings alive for as long as the
 closure can reach them.
 
+`return` always exits the innermost callable, whether that callable is a method
+or a closure:
+
+```ruby
+def process(value : Int) : String
+  let classify = do |number|
+    return "negative" if number < 0
+    "positive"
+  end
+
+  let result = classify(value)
+  "result: #{result}"
+end
+```
+
+The `return "negative"` statement exits `classify`, not `process`. Dab has no
+Ruby-style non-local block return. This remains valid for escaping closures and
+does not require a separate block-versus-lambda distinction.
+
 Brace and `do` blocks have identical call attachment and precedence; Dab does
 not reproduce Ruby's precedence difference between the forms. The canonical
 formatter uses braces only for a single expression and expands a multiline
@@ -1271,7 +1290,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define closure control-flow semantics, including `return`.
+- Define `break` and `next` behavior at closure boundaries.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

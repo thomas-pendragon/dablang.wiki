@@ -1294,6 +1294,21 @@ and types, result type, and invocation mutability. Merely declaring a compatible
 `call` method permits a direct call when the concrete type is known, but does
 not implicitly make the class assignable to a callable signature type.
 
+Callable signature parameters are contravariant and results are covariant:
+
+```ruby
+let implementation : (animal : Animal) -> Dog = ...
+
+let required : (animal : Dog) -> Animal =
+  implementation  # valid
+```
+
+The assignment is safe because `implementation` accepts every value permitted
+by `required` and returns a value within `required`'s result contract.
+Parameter names match exactly because they define the keyword-call interface.
+Arity and keyword structure must also be compatible. Invocation mutability is
+checked independently under the callable mutability rules below.
+
 Callable types mirror method mutability:
 
 ```ruby
@@ -1432,7 +1447,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define callable signature subtyping and variance.
+- Define defaulted and variadic parameter compatibility for callable types.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

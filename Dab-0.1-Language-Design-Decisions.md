@@ -146,6 +146,13 @@ implementation according to ordinary dispatch semantics. Removing a class
 ends that identity; a later declaration with the same name creates a new,
 unrelated class and does not rebind old references.
 
+Dab 0.1 introduces no dedicated class-layout migration syntax, automatic
+instance migration, or special compatibility restriction for in-place class
+replacement. A Ring may transform the class and its existing instances through
+ordinary VM-world APIs. The Ring author is responsible for making any desired
+data migration part of that transformation; the language does not require one
+without a demonstrated use case.
+
 The next Ring compiles against the declarations and signatures present in the
 transformed world. A transformation changes that new world and Rings derived
 from it, while earlier Ring snapshots remain unchanged. Annotations are one

@@ -1242,6 +1242,26 @@ same form:
 The `->` token appears here only in type syntax. It is not a closure-expression
 operator.
 
+Closures implicitly capture outer lexical bindings as shared cells:
+
+```ruby
+var count = 0
+
+let next = do
+  count += 1
+  count
+end
+
+next()  # 1
+next()  # 2
+count   # 2
+```
+
+A closure may reassign a captured `var`, while a captured `let` remains
+non-reassignable. Reassignment outside the closure is visible inside it.
+An escaping closure keeps its captured bindings alive for as long as the
+closure can reach them.
+
 Brace and `do` blocks have identical call attachment and precedence; Dab does
 not reproduce Ruby's precedence difference between the forms. The canonical
 formatter uses braces only for a single expression and expands a multiline
@@ -1251,7 +1271,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define closure capture semantics.
+- Define closure control-flow semantics, including `return`.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

@@ -882,19 +882,24 @@ ensure
 end
 ```
 
-The rescued object may be omitted or bound using Dab's ordinary
-`name : Type` order:
+Every `rescue` body implicitly defines a local named `error`. Its static
+contract is the type matched by that clause:
 
 ```ruby
 rescue NotMaterializedError
-  use_fallback
-
-rescue error : IOError
-  puts(error.message)
+  puts(error.message) # error : NotMaterializedError
 ```
 
-The binding has the rescued type as its static contract. Dab does not use
-Ruby's `Type => error` binding syntax.
+An explicit binding may provide an additional alias using Dab's ordinary
+`name : Type` order:
+
+```ruby
+rescue io_error : IOError
+  puts(io_error.message)
+  puts(error.message) # the same object
+```
+
+Dab does not use Ruby's `Type => error` binding syntax.
 
 Multiple `rescue` clauses are tested once in top-to-bottom source order, and
 the first matching clause runs. Matching uses ordinary Dab type contracts,
@@ -903,11 +908,11 @@ including nominal subclasses, unions, and `exact`:
 ```ruby
 begin
   operation
-rescue error : TimeoutError
+rescue TimeoutError
   retry_later(error)
-rescue error : IOError | ProtocolError
-  report(error)
-rescue error : Error
+rescue io_error : IOError | ProtocolError
+  report(io_error)
+rescue Error
   log(error)
 end
 ```
@@ -921,19 +926,18 @@ Bare `rescue` catches every catchable `Error` and is exactly equivalent to
 begin
   operation
 rescue
-  use_fallback
+  log(error) # error : Error
 end
 ```
 
-Binding a catch-all error remains explicit as `rescue error : Error`. Fatal VM
-corruption and process termination are outside the catchable `Error`
+Fatal VM corruption and process termination are outside the catchable `Error`
 mechanism.
 
 Within an active `rescue`, bare `raise` rethrows the same error object and
 preserves its original stack trace:
 
 ```ruby
-rescue error : IOError
+rescue IOError
   log(error)
   raise
 ```

@@ -729,7 +729,20 @@ end
 
 Classes, ranges, regular expressions, and user-defined pattern objects may
 override `matches?`. Dab does not expose Ruby's `===` as a second spelling for
-this protocol.
+this protocol. A class literal is itself an ordinary pattern object:
+
+```ruby
+case value
+when Dog
+  # Dog.matches?(value)
+when 3
+  # 3.matches?(value)
+end
+```
+
+Dab does not add a separate pattern-expression mini-language. In particular,
+`when is Dog` and comparison-like forms such as `when < 5` are not supported.
+Equivalent behavior is expressed by passing a suitable pattern object.
 
 A `case` without an explicit `else` has one implicit `else Nil`. Its inferred
 result therefore includes `NilClass` even when the compiler recognizes type
@@ -743,8 +756,6 @@ unless a later language feature explicitly establishes such a contract.
 ## Known open design edges
 
 - Define the hashing contract required by symmetric cross-type equality.
-- Select the canonical class/type pattern spelling inside `case`, including
-  the relationship between `when Dog` and `when is Dog`.
 - Define one uniform inference rule for generic class-member calls such as
   `Box.new(...)` and `Box.count!(...)`.
 - Decide how `exact` contract refinements affect applied generic type identity

@@ -466,6 +466,26 @@ type-overloaded methods.
 - A class implementation overrides a protocol default.
 - Parameter names and receiver mutability are part of a protocol requirement.
 
+Class inheritance and protocol conformance share one `<` clause. Multiple
+requirements use `&`, consistently with generic bounds:
+
+```ruby
+class CachedMultiplier <
+  Multiplier &
+  Function[(value : Int) -> Int] &
+  Hashable
+end
+```
+
+At most one entry may be a concrete superclass; every other entry must be a
+protocol. When the clause contains only protocols, the concrete superclass is
+implicitly `Object`:
+
+```ruby
+class Multiplier < Function[(value : Int) -> Int]
+end
+```
+
 ## 4. `Nil`, nullable access, and truthiness
 
 - `T?` is the union `T | NilClass`, not an Optional wrapper object.
@@ -1242,6 +1262,38 @@ same form:
 The `->` token appears here only in type syntax. It is not a closure-expression
 operator.
 
+`Function[signature]` is the built-in nominal protocol for callable objects.
+The arrow signature is its canonical shorthand:
+
+```ruby
+(value : Int) -> Int
+# exactly equivalent to:
+Function[(value : Int) -> Int]
+```
+
+`Function` is a protocol rather than a superclass so an instance of any class
+may also be callable. Compiler-created closure classes conform automatically.
+A user class declares conformance explicitly:
+
+```ruby
+class Multiplier < Function[(value : Int) -> Int]
+  let @factor : Int
+
+  initialize(factor : Int)
+    @factor = factor
+  end
+
+  def call(value : Int) : Int
+    value * @factor
+  end
+end
+```
+
+The conformance check includes the complete `call` signature: parameter names
+and types, result type, and invocation mutability. Merely declaring a compatible
+`call` method permits a direct call when the concrete type is known, but does
+not implicitly make the class assignable to a callable signature type.
+
 Callable types mirror method mutability:
 
 ```ruby
@@ -1380,7 +1432,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define nominal conformance between classes and callable signature types.
+- Define callable signature subtyping and variance.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

@@ -1281,6 +1281,31 @@ The `return "negative"` statement exits `classify`, not `process`. Dab has no
 Ruby-style non-local block return. This remains valid for escaping closures and
 does not require a separate block-versus-lambda distinction.
 
+`break` and `next` are strictly lexical. They may target only a loop inside the
+same callable and never cross a method or closure boundary:
+
+```ruby
+let callback = do |values|
+  for value in values
+    next if value < 0
+    break if value == 0
+  end
+end
+```
+
+Consequently, a `break` in an iterator closure with no loop of its own is a
+compile-time error:
+
+```ruby
+values.each do |value|
+  break if value == 0  # compile-time error
+end
+```
+
+Closure-local `return` skips the remainder of one closure invocation.
+Early-terminating iterator behavior must be exposed explicitly by the iterator
+API rather than by hidden non-local closure control flow.
+
 Brace and `do` blocks have identical call attachment and precedence; Dab does
 not reproduce Ruby's precedence difference between the forms. The canonical
 formatter uses braces only for a single expression and expands a multiline
@@ -1290,7 +1315,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define `break` and `next` behavior at closure boundaries.
+- Define how callable types express const and mutable invocation.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

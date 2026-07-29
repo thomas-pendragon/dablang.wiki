@@ -82,6 +82,34 @@ unions are normalized by flattening nested unions and removing duplicate
 members. `Optional[Bar]` is not an alias for `Bar?`; the name remains available
 for a possible explicit wrapper type in later design.
 
+Arbitrary unions are part of the public type system:
+
+```ruby
+let pet : Dog | Cat
+```
+
+Unions are reified contracts over transparent runtime values, not wrapper
+objects. Normalization flattens nested unions, removes duplicates, and removes
+members already covered by a broader member:
+
+```ruby
+Dog | Dog          == Dog
+Poodle | Dog       == Dog
+Dog | Animal       == Animal
+exact Dog | Dog    == Dog
+Dog | NilClass     == Dog?
+```
+
+A method call on a union is valid only when the exact positional/keyword call,
+argument types, parameter names, receiver constness, and mutability are valid
+independently for every member. Return types are combined into a normalized
+union:
+
+```ruby
+let pet : Dog | Cat
+let sound = pet.sound # Bark | Meow when the branch methods return those types
+```
+
 Type-level `!` is not used. It is reserved for mutation-capable method names.
 For a final class, `Bar` and `exact Bar` are equivalent.
 
@@ -269,6 +297,10 @@ type-overloaded methods.
   unknown-method failure on another object.
 - Nullable values use their contained object or `Nil` directly. The VM has no
   separate Optional instance dispatch or wrapper method table.
+- `is` accepts type expressions and narrows unions in both control-flow
+  branches. `is Dog` includes subclasses; `is exact Dog` tests only runtime
+  class `Dog`. The false branch subtracts the tested type as precisely as the
+  compiler's type algebra can represent.
 - Truthiness is a fixed language rule and cannot be customized by user-defined
   classes.
 
@@ -281,6 +313,39 @@ The following values are falsey:
 - an empty collection.
 
 Every other value is truthy.
+
+### Checked casts
+
+`as` is a checked type cast, not value conversion:
+
+```ruby
+let dog = pet as Dog
+let direct_dog = pet as exact Dog
+let nullable = value as Dog?
+let dynamic = value as any
+```
+
+A proven upcast needs no runtime check. A possible downcast or union extraction
+performs a runtime check and raises a catchable `TypeCastError` on failure. A
+provably disjoint plain `as` cast is a compile-time error. Successful results
+have exactly the requested static contract. Conversions such as String to
+number remain explicit methods.
+
+`as?` is the non-throwing safe cast:
+
+```ruby
+let dog = value as? Dog        # Dog?
+let exact_dog = value as? exact Dog # exact Dog?
+```
+
+The source is evaluated exactly once. Failure returns `Nil`, and nullable union
+normalization prevents another layer when the target already includes
+`NilClass`. A provably impossible `as?` cast emits a warning and is
+constant-folded to `Nil` rather than rejected.
+
+When the target already includes `NilClass`, a failed safe cast and a
+successfully cast `Nil` are intentionally indistinguishable. Code that needs
+the distinction uses `is` or a future explicit result type.
 
 ## 5. Bindings, fields, and reference mutability
 

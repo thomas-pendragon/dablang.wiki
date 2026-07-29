@@ -896,6 +896,17 @@ rescue error : IOError
 The binding has the rescued type as its static contract. Dab does not use
 Ruby's `Type => error` binding syntax.
 
+Within an active `rescue`, bare `raise` rethrows the same error object and
+preserves its original stack trace:
+
+```ruby
+rescue error : IOError
+  log(error)
+  raise
+```
+
+Bare `raise` outside an active `rescue` is a compile-time error.
+
 `ensure` is optional and runs when control leaves the protected region.
 `try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
 Catchable runtime errors are intended for exceptional failures, not ordinary

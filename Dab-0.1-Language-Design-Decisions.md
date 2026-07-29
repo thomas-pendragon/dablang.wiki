@@ -914,6 +914,21 @@ end
 
 The compiler warns when an earlier clause makes a later clause unreachable.
 
+Bare `rescue` catches every catchable `Error` and is exactly equivalent to
+`rescue Error`:
+
+```ruby
+begin
+  operation
+rescue
+  use_fallback
+end
+```
+
+Binding a catch-all error remains explicit as `rescue error : Error`. Fatal VM
+corruption and process termination are outside the catchable `Error`
+mechanism.
+
 Within an active `rescue`, bare `raise` rethrows the same error object and
 preserves its original stack trace:
 

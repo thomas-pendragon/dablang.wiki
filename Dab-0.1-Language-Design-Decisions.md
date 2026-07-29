@@ -82,6 +82,18 @@ materialization. Processor lookup and argument checking use ordinary callable
 rules. A missing processor or incompatible signature is a compilation error.
 Dab does not introduce a separate annotation-processor declaration form.
 
+Stacked annotations execute once in top-to-bottom source order. Each processor
+observes the declaration state produced by every preceding processor:
+
+```ruby
+[generate_accessors]
+[validate_api]
+class User
+end
+```
+
+Here `generate_accessors` runs first and `validate_api` sees its changes.
+
 `extern def` supplies a callable signature without a Dab body. Dab has no
 separate conventional build/link phase: lower Rings and their annotations
 provide concrete implementations, including platform-specific FFI bindings.
@@ -925,8 +937,7 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define annotation argument restrictions and the execution order of stacked
-  annotations.
+- Define annotation argument restrictions.
 - Define when an unresolved `extern def` becomes an error.
 
 Further design questions should be resolved one at a time in the MASTER THREAD

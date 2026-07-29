@@ -1446,6 +1446,26 @@ def execute
 end
 ```
 
+The `::` operator explicitly references a function or method without invoking
+it:
+
+```ruby
+let parser = ::parse
+let formatter = user::format
+let factory = User::build
+let current = self::run
+```
+
+`::parse` references a lexically resolved function. `receiver::method` creates
+a callable bound to that receiver, including class-object receivers such as
+`User`. An explicit `self::method` bypasses lexical-binding shadowing.
+Ordinary dot access retains its existing zero-argument invocation behavior:
+
+```ruby
+let result = user.format     # invokes user.format
+let callable = user::format  # references the bound method
+```
+
 Closures implicitly capture outer lexical bindings as shared cells:
 
 ```ruby
@@ -1519,7 +1539,8 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define explicit function and bound-method reference syntax.
+- Define how bound-method references preserve receiver constness and method
+  mutability.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

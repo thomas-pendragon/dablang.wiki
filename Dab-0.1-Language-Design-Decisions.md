@@ -1646,11 +1646,11 @@ Namespace paths use `.`, while `::` remains reserved for explicit callable
 references:
 
 ```ruby
-module Net.HTTP
-  class Client
-    def send(request : Request) : Response
-      # ...
-    end
+namespace Net.HTTP
+
+class Client
+  def send(request : Request) : Response
+    # ...
   end
 end
 
@@ -1664,9 +1664,40 @@ The forms have distinct meanings:
 - `Net.HTTP.Client::send` creates an unbound method reference;
 - `client.send(request)` performs ordinary method invocation.
 
+Namespaces are file-scoped lexical declaration containers, not runtime values:
+
+```ruby
+namespace Net.HTTP
+
+using Foo.Bar
+using Security.TLS
+
+class Downloader
+  def download(url : URL) : Response
+    # ...
+  end
+end
+```
+
+The namespace directive:
+
+- may appear at most once in a source file;
+- must precede `using` directives and declarations;
+- has no matching `end` and introduces no indentation;
+- applies to every declaration in that file;
+- gives the example class the full name `Net.HTTP.Downloader`;
+- permits multiple files to contribute declarations to the same namespace.
+
+A file without a namespace directive contributes to the root namespace.
+A namespace has no runtime identity, superclass, fields, methods, or value
+representation. Namespaced functions are declarations resolved through the
+namespace, not methods on a hidden namespace object. The `module` keyword is
+reserved for a separate code, dependency, and loading system.
+
 ## Known open design edges
 
-- Define whether modules are lexical namespaces, first-class objects, or both.
+- Define `using` syntax and resolution for individual declarations, lists,
+  patterns, aliases, and collisions.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

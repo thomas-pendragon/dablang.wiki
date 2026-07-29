@@ -958,6 +958,9 @@ error remains available through automatic cause chaining. The compiler warns,
 but does not reject, `return`, `break`, or `next` inside `ensure`.
 
 `try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
+There is no exception-specific `retry` keyword; retry policies use ordinary
+loop control with explicit state, limits, and delays.
+
 Catchable runtime errors are intended for exceptional failures, not ordinary
 branching.
 

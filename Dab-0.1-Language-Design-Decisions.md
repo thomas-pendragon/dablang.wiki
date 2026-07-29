@@ -1463,6 +1463,30 @@ Worker::run
 # (self : Worker, job : Job) -> Result
 ```
 
+An unbound method reference preserves ordinary virtual dispatch. It references
+the selector and its static receiver contract, not the implementation currently
+declared by the named type:
+
+```ruby
+class Worker
+  def run(job : Job) : Result
+    # ...
+  end
+end
+
+class FastWorker < Worker
+  def run(job : Job) : Result
+    # ...
+  end
+end
+
+let run = Worker::run
+run(self: FastWorker.new, job: job)  # invokes FastWorker.run
+```
+
+Final receiver or method information may permit the compiler to optimize this
+dispatch without changing its semantics.
+
 The receiver parameter preserves method mutability:
 
 ```ruby
@@ -1618,8 +1642,8 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define whether an unbound method reference performs ordinary virtual
-  dispatch or pins the implementation named by its declaring type.
+- Define module and namespace qualification syntax, including its interaction
+  with `::` callable references.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

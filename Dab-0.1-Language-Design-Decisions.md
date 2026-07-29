@@ -69,6 +69,19 @@ Bar?         # Bar, any subclass, or Nil
 exact Bar?   # exactly Bar or Nil
 ```
 
+Nullable syntax is union sugar:
+
+```ruby
+Bar?       == Bar | NilClass
+exact Bar? == exact Bar | NilClass
+Bar??      == Bar?
+```
+
+`Nil` is the singleton value whose runtime class is `NilClass`. Nullable
+unions are normalized by flattening nested unions and removing duplicate
+members. `Optional[Bar]` is not an alias for `Bar?`; the name remains available
+for a possible explicit wrapper type in later design.
+
 Type-level `!` is not used. It is reserved for mutation-capable method names.
 For a final class, `Bar` and `exact Bar` are equivalent.
 
@@ -115,6 +128,19 @@ Generic arguments are reified at runtime:
 - reflection and runtime type checks can inspect those arguments;
 - dynamic operations must preserve the reified argument contract;
 - implementations for different arguments may still share generated code.
+
+Every closed nominal generic application is an interned runtime class object.
+Applications with different nominal arguments have distinct type identity,
+reflection metadata, and `@@` class state even when they share executable code:
+
+```ruby
+Box[String] == Box[String] # true
+Box[String] == Box[Int]    # false
+Box == Box[any]            # true
+```
+
+Variance projections such as `Array[out Animal]` are type views, not
+constructible class objects.
 
 Generic parameters are invariant by default. Declaration-site variance is
 explicit:
@@ -172,18 +198,11 @@ Map[String]       # compile-time error: Map requires two arguments
 Map[String, any]  # valid
 ```
 
-The compiler infers generic arguments from constructor arguments and the
-expected type when the solution is unique:
-
-```ruby
-let box = Box.new(42)                   # Box[Int]
-let names : Array[String] = Array.new   # Array[String]
-let empty = Array.new                   # Array[any]
-```
-
-Explicit arguments remain available and override inference. Incompatible
-inference requirements are compile-time errors rather than a reason to fall
-back silently to `any`.
+Explicit generic arguments remain available. A previously considered rule
+that inferred class arguments only for `Box.new(...)` was rejected as
+inconsistent with ordinary class-method calls such as `Box.count!(...)`.
+Uniform generic class-member inference remains an open decision. Generic
+method inference, described below, is unaffected.
 
 Generic upper bounds use `<`, matching nominal subclass syntax and reserving
 `:` for value type annotations:
@@ -238,12 +257,18 @@ type-overloaded methods.
 
 ## 4. `Nil`, nullable access, and truthiness
 
+- `T?` is the union `T | NilClass`, not an Optional wrapper object.
 - Ordinary access through a nullable static type is forbidden until the
   compiler proves the value is non-`Nil`.
 - Supported ways to handle a nullable value include flow narrowing, optional
   chaining, and an explicit checked unwrap.
 - A dynamic call through `any` remains permitted; dispatching it on `Nil` may
   raise the normal catchable dispatch error.
+- Optional chaining on `any` first checks for `Nil` and then performs ordinary
+  dynamic dispatch. It suppresses only a Nil-receiver failure, not an
+  unknown-method failure on another object.
+- Nullable values use their contained object or `Nil` directly. The VM has no
+  separate Optional instance dispatch or wrapper method table.
 - Truthiness is a fixed language rule and cannot be customized by user-defined
   classes.
 
@@ -605,6 +630,10 @@ otherwise dispatch raises a catchable runtime `DispatchAmbiguityError`.
 ## Known open design edges
 
 - Define the hashing contract required by symmetric cross-type equality.
+- Define one uniform inference rule for generic class-member calls such as
+  `Box.new(...)` and `Box.count!(...)`.
+- Decide how `exact` contract refinements affect applied generic type identity
+  and `@@` state.
 - Define variadic parameter syntax.
 - Define the exact native-library/link annotation used with `extern def`.
 

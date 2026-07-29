@@ -237,13 +237,20 @@ Box.new(42)     # Box[Int].new(42)
 Box.count!(42)  # Box[Int].count!(42)
 ```
 
-The compiler infers every class argument from the call arguments and the
-selected member signature. If the complete application cannot be inferred
-uniquely, compilation fails and the caller must write the applied class
-explicitly. It never silently falls back to `any` at a class-member call.
-This call-site rule does not change the meaning of bare `Box` in a type
-annotation, which remains `Box[any]`. Generic method inference, described
-below, uses the same uniqueness requirement.
+The compiler infers every class argument from the call arguments, the selected
+member signature, and an expected result type supplied by the immediate
+expression context:
+
+```ruby
+let dogs : Box[Dog] = Box.empty  # Box[Dog].empty
+```
+
+If the complete application cannot be inferred uniquely, compilation fails
+and the caller must write the applied class explicitly. It never silently
+falls back to `any` at a class-member call. This call-site rule does not change
+the meaning of bare `Box` in a type annotation, which remains `Box[any]`.
+Generic method inference, described below, uses the same inputs and uniqueness
+requirement.
 
 Generic upper bounds use `<`, matching nominal subclass syntax and reserving
 `:` for value type annotations:

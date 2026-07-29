@@ -1348,6 +1348,39 @@ The element types and positional-versus-keyword roles are part of the callable
 contract. The local collector names, such as `values` and `options`, are not
 part of type identity because callers never use them as keyword labels.
 
+All callable compatibility follows one accepted-call-set rule: callable `A`
+may satisfy contract `B` only when every argument list accepted by `B` is also
+accepted by `A`, with compatible parameter types, result type, and invocation
+mutability.
+
+For example, this assignment is valid:
+
+```ruby
+let implementation : (
+  prefix : Object,
+  *values : Object,
+  **options : Object
+) -> Dog = ...
+
+let required : (
+  prefix : String,
+  value : Int
+) -> Animal = implementation
+```
+
+The implementation accepts every positional and keyword form exposed by
+`required`. In contrast, this assignment is invalid:
+
+```ruby
+let implementation : (*values : Object) -> Dog = ...
+let required : (value : Int) -> Animal = implementation
+```
+
+The required contract permits `value: 1`, while positional `*values` does not
+accept keyword arguments. The same universal rule covers fixed, defaulted,
+positional-variadic, and keyword-variadic parameters without separate
+assignability exceptions.
+
 Callable types mirror method mutability:
 
 ```ruby
@@ -1486,8 +1519,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define the complete callable compatibility rule across fixed, defaulted, and
-  variadic parameters.
+- Define explicit function and bound-method reference syntax.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

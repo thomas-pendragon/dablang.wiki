@@ -698,7 +698,10 @@ end
 
 `Object` does not conform to `Hashable` by default, and declaring an equality
 relation does not automatically make either participant hashable. APIs that
-require hash keys express that requirement with `Hashable`.
+require hash keys express that requirement with `Hashable`. The language gives
+`Hashable` no privileged relationship with equality: conformance,
+implementation, inheritance, and overriding follow the same rules as for any
+other protocol.
 
 Other binary operators may explicitly declare commutativity:
 
@@ -779,8 +782,6 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define the interaction between inherited `Hashable` conformance and a new
-  equality relation declared by a subclass.
 - Define one uniform inference rule for generic class-member calls such as
   `Box.new(...)` and `Box.count!(...)`.
 - Decide how `exact` contract refinements affect applied generic type identity

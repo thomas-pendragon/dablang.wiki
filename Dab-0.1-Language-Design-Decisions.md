@@ -740,10 +740,16 @@ guaranteed semantics:
 case value
 when Dog
   # Dog.matches?(value)
+when exact Cat
+  # exact runtime class Cat; subclasses do not match
 when 3
   # 3.matches?(value)
 end
 ```
+
+`when exact Dog` reuses the existing `exact Dog` type contract and matches only
+runtime class `Dog`, excluding subclasses. The compiler narrows the subject to
+that exact contract inside the branch.
 
 Dab does not add a separate pattern-expression mini-language. In particular,
 `when is Dog` and comparison-like forms such as `when < 5` are not supported.

@@ -26,12 +26,14 @@ the [Scenario B work log](Scenario-B-Modernization).
 - Semicolons are optional. During migration, the canonical formatter may
   preserve existing semicolons.
 - Native function declarations use bodyless `extern def`.
+- Declaration annotations use `[name]` or `[name(arguments)]`.
 - Class-object methods use `def self.name`.
 
 Example:
 
 ```ruby
 class Client
+  [from_libc]
   extern def socket(domain : Int32, type : Int32, protocol : Int32) : Int32
 
   def self.default
@@ -44,7 +46,24 @@ class Client
 end
 ```
 
-The exact native-library/link annotation remains undecided.
+Annotations are metadata attached to the immediately following declaration.
+They are general Ring inputs, not FFI-specific syntax:
+
+```ruby
+[from_libc]
+[deprecated("use receive")]
+extern def read(buffer : IntPtr, length : UInt64) : Int64
+```
+
+A lower Ring may interpret annotation metadata by running code that validates
+or transforms the declaration, generates additional declarations, records
+metadata, or installs an implementation through an FFI. `from_libc` is an
+ordinary annotation defined by a lower Ring, not a compiler-reserved
+annotation.
+
+`extern def` supplies a callable signature without a Dab body. Dab has no
+separate conventional build/link phase: lower Rings and their annotations
+provide concrete implementations, including platform-specific FFI bindings.
 
 ## 2. Universal object model and types
 
@@ -885,7 +904,10 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define the exact native-library/link annotation used with `extern def`.
+- Define how lower Rings declare and resolve annotation processors.
+- Define annotation argument restrictions and the execution order of stacked
+  annotations.
+- Define when an unresolved `extern def` becomes an error.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

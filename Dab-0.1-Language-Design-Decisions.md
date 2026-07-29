@@ -1216,6 +1216,32 @@ There is no separate `lambda` or `->` expression syntax. A trailing block is
 the same closure value as a standalone block, passed as the call's final
 argument.
 
+Callable types use signature syntax:
+
+```ruby
+let formatter : (user : User) -> String =
+  { |user| user.name }
+
+def apply(
+  user : User,
+  formatter : (user : User) -> String
+) : String
+  formatter(user: user)
+end
+```
+
+Parameter names are part of the callable contract because every parameter is
+keyword-addressable. Zero-argument and multi-argument callable types use the
+same form:
+
+```ruby
+() -> Int
+(left : Int, right : Int) -> Int
+```
+
+The `->` token appears here only in type syntax. It is not a closure-expression
+operator.
+
 Brace and `do` blocks have identical call attachment and precedence; Dab does
 not reproduce Ruby's precedence difference between the forms. The canonical
 formatter uses braces only for a single expression and expands a multiline
@@ -1225,7 +1251,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define callable types and closure capture semantics.
+- Define closure capture semantics.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

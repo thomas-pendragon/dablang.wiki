@@ -856,6 +856,23 @@ end
 - A dynamically resolved mutation-capable non-bang call through `const any`
   raises a catchable `MutabilityError`.
 
+Exception handling uses `begin`, `rescue`, `ensure`, and `end`:
+
+```ruby
+begin
+  socket.read
+rescue NotMaterializedError
+  use_fallback
+ensure
+  socket.close
+end
+```
+
+`ensure` is optional and runs when control leaves the protected region.
+`try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
+Catchable runtime errors are intended for exceptional failures, not ordinary
+branching.
+
 ## 14. Logical and Nil-coalescing operators
 
 The logical operators short-circuit and return operands rather than

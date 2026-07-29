@@ -1640,10 +1640,33 @@ body to `do ... end`.
 
 This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
+## 18. Modules and namespaces
+
+Namespace paths use `.`, while `::` remains reserved for explicit callable
+references:
+
+```ruby
+module Net.HTTP
+  class Client
+    def send(request : Request) : Response
+      # ...
+    end
+  end
+end
+
+let client = Net.HTTP.Client.new
+let send = Net.HTTP.Client::send
+```
+
+The forms have distinct meanings:
+
+- `Net.HTTP.Client` performs qualified namespace and type lookup;
+- `Net.HTTP.Client::send` creates an unbound method reference;
+- `client.send(request)` performs ordinary method invocation.
+
 ## Known open design edges
 
-- Define module and namespace qualification syntax, including its interaction
-  with `::` callable references.
+- Define whether modules are lexical namespaces, first-class objects, or both.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

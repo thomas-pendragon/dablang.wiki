@@ -1714,9 +1714,23 @@ An exact path that resolves to a namespace imports its direct public
 declarations. Imports are resolved against the declaration world available to
 the current Ring.
 
+An exact declaration or namespace import may use an `as` alias:
+
+```ruby
+using Foo.Bar.Client as BarClient
+using Foo.Bar as Bar
+
+let first = BarClient.new
+let second = Bar.Client.new
+```
+
+An aliased namespace remains a lexical qualifier and does not become a runtime
+value. Aliasing a namespace does not also import its members unqualified.
+Pattern imports cannot use `as`, because one alias cannot denote their
+potentially multiple matching declarations.
+
 ## Known open design edges
 
-- Define import alias syntax and restrictions.
 - Define imported-name precedence and collision diagnostics.
 
 Further design questions should be resolved one at a time in the MASTER THREAD

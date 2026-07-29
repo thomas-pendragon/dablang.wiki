@@ -130,6 +130,12 @@ Calling an unresolved external declaration raises a catchable runtime
 that Ring's resulting world and subsequent Rings use the installed
 implementation.
 
+A later Ring may explicitly replace an already materialized implementation.
+Ordinary materialization of an already materialized declaration fails rather
+than silently applying last-writer-wins behavior. Explicit replacement must
+preserve the declared signature, changes only the new Ring world and Rings
+derived from it, and leaves earlier Ring snapshots unchanged.
+
 ## 2. Universal object model and types
 
 - Everything is an `Object`, including `Nil`.

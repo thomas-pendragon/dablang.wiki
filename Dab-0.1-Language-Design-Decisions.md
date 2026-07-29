@@ -81,6 +81,82 @@ var object_only : Object          # only Object's static interface is visible
 let token : const exact Token?    # read-only exact Token or Nil
 ```
 
+### Generics and variance
+
+Dab uses nominal parametric generics with square-bracket syntax:
+
+```ruby
+class Box[T]
+  var @value : T
+
+  initialize(value : T)
+    @value = value
+  end
+
+  def value : T
+    @value
+  end
+end
+
+let names : Array[String]
+let lookup : Map[String, User]
+let box = Box[Int].new(42)
+```
+
+`class Box[T]` introduces a type parameter; `Box[String]` applies one.
+Equality intentionally retains the relational `equality with String` syntax.
+C++-style template metaprogramming, duck-typed instantiation, and semantic
+specialization are not part of Dab 0.1. A compiler may monomorphize generic
+code as an optimization, but this cannot change language semantics.
+
+Generic arguments are reified at runtime:
+
+- objects retain their applied generic arguments as runtime type metadata;
+- reflection and runtime type checks can inspect those arguments;
+- dynamic operations must preserve the reified argument contract;
+- implementations for different arguments may still share generated code.
+
+Generic parameters are invariant by default. Declaration-site variance is
+explicit:
+
+```ruby
+protocol ReadableArray[out T]
+  def at(index : Int) : T
+end
+
+protocol Sink[in T]
+  def push!(value : T) : Nil
+end
+
+class Array[T]
+  # Mutable Array both produces and consumes T, so T remains invariant.
+end
+```
+
+`out T` may appear only in type-safe output positions; `in T` may appear only
+in type-safe input positions. Dab also supports use-site variance projections:
+
+```ruby
+def inspect(animals : const Array[out Animal])
+  let animal : Animal = animals[0] # allowed
+  animals.push!(Dog.new)           # compile-time error
+end
+
+def add_dog(animals : Array[in Dog])
+  animals.push!(Dog.new)           # allowed
+  let value : Object = animals[0]  # only Object can be guaranteed
+end
+```
+
+An `out Animal` projection may refer to `Array[Dog]`, `Array[Poodle]`, or
+another unknown `Animal` subtype, so no value can be inserted through that
+projection. An `in Dog` projection may refer to `Array[Dog]` or a container of
+a Dog supertype, so it accepts `Dog` but can return only `Object`.
+
+`const Array[out Animal]` additionally prevents mutation of the array itself.
+Because `const` is shallow, a mutable element reference obtained from the array
+may still mutate the element.
+
 ## 3. Protocols
 
 - Protocol conformance is nominal.
@@ -260,6 +336,9 @@ Nontrivial defaults belong in the method body.
   them.
 - Only `Type.new(...)` and `super(...)` from another initializer may invoke an
   initializer.
+- Each class has at most one `initialize` declaration. Default parameters
+  represent optional construction inputs; named alternatives are ordinary
+  class methods that ultimately call `new`.
 
 Initializer declarations omit `def` because they are not ordinary methods:
 

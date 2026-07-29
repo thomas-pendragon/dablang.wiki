@@ -130,11 +130,19 @@ Calling an unresolved external declaration raises a catchable runtime
 that Ring's resulting world and subsequent Rings use the installed
 implementation.
 
-A later Ring may explicitly replace an already materialized implementation.
-Ordinary materialization of an already materialized declaration fails rather
-than silently applying last-writer-wins behavior. Explicit replacement must
-preserve the declared signature, changes only the new Ring world and Rings
-derived from it, and leaves earlier Ring snapshots unchanged.
+Rings are general VM-world transformations, not append-only linkage layers. A
+Ring program may inspect and process all objects in its input world; add,
+remove, replace, or mutate classes, functions, methods, implementations,
+metadata, and other persistent VM objects; and serialize the resulting world
+for the next Ring. Materializing or replacing an `extern def` implementation is
+an ordinary instance of this capability, not a privileged operation with a
+separate replacement rule.
+
+The next Ring compiles against the declarations and signatures present in the
+transformed world. A transformation changes that new world and Rings derived
+from it, while earlier Ring snapshots remain unchanged. Annotations are one
+metadata-driven way to request transformations, but Ring code may also perform
+them directly, as in Dab's ORM generator.
 
 ## 2. Universal object model and types
 

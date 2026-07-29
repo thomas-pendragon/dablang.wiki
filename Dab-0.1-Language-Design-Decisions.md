@@ -1729,9 +1729,28 @@ value. Aliasing a namespace does not also import its members unqualified.
 Pattern imports cannot use `as`, because one alias cannot denote their
 potentially multiple matching declarations.
 
+Unqualified imported-name lookup uses this precedence:
+
+1. declarations in the current namespace;
+2. exact imports and explicit aliases;
+3. namespace-wide and pattern imports.
+
+An exact import or alias that gives a different declaration the same visible
+name as a current declaration or another exact import is an immediate
+compile-time error. Repeated imports of the same declaration are harmless.
+An exact import wins over any matching namespace-wide or pattern import.
+
+When multiple namespace-wide or pattern imports provide the same name, the
+compiler reports an ambiguity only if code actually uses that name
+unqualified. Fully qualifying the declaration or adding an explicit alias
+resolves the ambiguity. Lexical value bindings continue to shadow declaration
+names in value and bare-call contexts under the general lexical-shadowing
+rule.
+
 ## Known open design edges
 
-- Define imported-name precedence and collision diagnostics.
+- Define modules as code, dependency, loading, and visibility units distinct
+  from namespaces.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

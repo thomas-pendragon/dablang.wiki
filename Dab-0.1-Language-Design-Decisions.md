@@ -152,6 +152,14 @@ already compiled for Ring N does not retroactively gain static knowledge of
 new names or signatures. The transformed declarations become statically
 visible when Ring N+1 is compiled.
 
+Producing a Ring is transactional with respect to VM state. Ring execution
+mutates an isolated candidate world. Only successful execution followed by
+successful world validation publishes the complete next snapshot. An uncaught
+error or invalid resulting world discards the candidate; the previous Ring
+snapshot remains unchanged, and no partial snapshot may become another Ring's
+input. Effects already performed outside the VM through FFI or I/O are not
+automatically rolled back.
+
 ## 2. Universal object model and types
 
 - Everything is an `Object`, including `Nil`.

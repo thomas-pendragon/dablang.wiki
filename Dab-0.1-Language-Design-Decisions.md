@@ -267,6 +267,18 @@ the meaning of bare `Box` in a type annotation, which remains `Box[any]`.
 Generic method inference, described below, uses the same inputs and uniqueness
 requirement.
 
+Inference preserves the most precise known argument contract, including
+`exact`:
+
+```ruby
+let precise = Box.new(Dog.new)              # Box[exact Dog]
+let widened : Box[Dog] = Box.new(Dog.new)   # expected type widens T
+```
+
+This precision remains compiler and VM contract metadata. It neither creates a
+new nominal generic class identity nor requires a source-level type-reflection
+operator.
+
 Generic upper bounds use `<`, matching nominal subclass syntax and reserving
 `:` for value type annotations:
 

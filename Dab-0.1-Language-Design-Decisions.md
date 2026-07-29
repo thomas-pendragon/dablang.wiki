@@ -1309,6 +1309,27 @@ Parameter names match exactly because they define the keyword-call interface.
 Arity and keyword structure must also be compatible. Invocation mutability is
 checked independently under the callable mutability rules below.
 
+Callable types record whether a parameter may be omitted, but not the concrete
+literal supplied by an implementation. The abstract signature uses
+`= default`:
+
+```ruby
+def format(value : Int, radix : Int = 10) : String
+
+(value : Int, radix : Int = default) -> String
+```
+
+`default` in a callable type means that the callee supplies the argument when
+it is omitted. The concrete literal is implementation behavior and is not part
+of type identity.
+
+Compatibility is based on the complete set of accepted call shapes. A callable
+declared as `(value : Int, radix : Int = 10) -> String` can satisfy
+`(value : Int) -> String`, because it accepts every call allowed by that
+narrower contract. The reverse is invalid: a one-parameter callable cannot
+satisfy `(value : Int, radix : Int = default) -> String`, because the latter
+also promises that callers may provide `radix`.
+
 Callable types mirror method mutability:
 
 ```ruby
@@ -1447,7 +1468,8 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define defaulted and variadic parameter compatibility for callable types.
+- Define representation and compatibility of variadic parameters in callable
+  types.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

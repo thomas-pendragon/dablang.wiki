@@ -1330,6 +1330,24 @@ narrower contract. The reverse is invalid: a one-parameter callable cannot
 satisfy `(value : Int, radix : Int = default) -> String`, because the latter
 also promises that callers may provide `radix`.
 
+Callable types use the same variadic parameter syntax as declarations:
+
+```ruby
+(*values : Int) -> Int
+
+(**options : String) -> String
+
+(
+  prefix : String,
+  *values : Int,
+  **options : String
+) -> String
+```
+
+The element types and positional-versus-keyword roles are part of the callable
+contract. The local collector names, such as `values` and `options`, are not
+part of type identity because callers never use them as keyword labels.
+
 Callable types mirror method mutability:
 
 ```ruby
@@ -1468,8 +1486,8 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define representation and compatibility of variadic parameters in callable
-  types.
+- Define the complete callable compatibility rule across fixed, defaulted, and
+  variadic parameters.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

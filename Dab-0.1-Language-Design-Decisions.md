@@ -727,9 +727,14 @@ class Object
 end
 ```
 
-Classes, ranges, regular expressions, and user-defined pattern objects may
-override `matches?`. Dab does not expose Ruby's `===` as a second spelling for
-this protocol. A class literal is itself an ordinary pattern object:
+Ranges, regular expressions, and user-defined pattern objects may override
+`matches?`. Dab does not expose Ruby's `===` as a second spelling for this
+protocol.
+
+`Class#matches?` is a final language-defined method. It returns `true` exactly
+when the subject is an instance of the represented class or one of its
+subclasses. A class literal is therefore an ordinary pattern object with
+guaranteed semantics:
 
 ```ruby
 case value
@@ -749,9 +754,10 @@ result therefore includes `NilClass` even when the compiler recognizes type
 patterns that appear to cover every current subtype. Dab 0.1 does not require
 exhaustive `case` expressions.
 
-The compiler may narrow the subject for a recognized type pattern. An
-arbitrary user-defined `matches?` implementation does not imply type narrowing
-unless a later language feature explicitly establishes such a contract.
+Because `Class#matches?` cannot be overridden, the compiler narrows the subject
+inside a class-pattern branch. An arbitrary user-defined `matches?`
+implementation does not imply type narrowing unless a later language feature
+explicitly establishes such a contract.
 
 ## Known open design edges
 

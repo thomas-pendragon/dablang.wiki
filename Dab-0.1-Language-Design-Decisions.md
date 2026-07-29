@@ -236,9 +236,10 @@ the public callable contract:
 - reflection exposes the canonical parameter names;
 - renaming a parameter of a public method is an API-breaking change.
 
-Default arguments are restricted to literals. Arbitrary default expressions
-are not allowed; nontrivial defaults belong in the method body. The exact set
-of permitted literal categories is still open, as recorded below.
+Default arguments are restricted to immutable scalar literals: `Nil`,
+booleans, numbers, and strings. Calls, variable references, computed
+expressions, arrays, maps, and object literals are not allowed as defaults.
+Nontrivial defaults belong in the method body.
 
 ## 9. Object construction
 
@@ -341,14 +342,92 @@ end
 - A dynamically resolved mutation-capable non-bang call through `const any`
   raises a catchable `MutabilityError`.
 
-## Open design edge
+## 14. Logical and Nil-coalescing operators
 
-Only this boundary of the decisions above remains unresolved:
+The logical operators short-circuit and return operands rather than
+automatically converting their results to `Bool`:
 
-- Default argument values must be literals, but Dab still needs to decide
-  whether mutable collection/object literals are forbidden or create a fresh
-  value for every call. The current recommendation is to allow only immutable
-  scalar literals such as `Nil`, booleans, numbers, and strings.
+```ruby
+a || b  # returns a when a is truthy; otherwise evaluates and returns b
+a && b  # returns a when a is falsey; otherwise evaluates and returns b
+a ?? b  # returns a unless a is Nil; otherwise evaluates and returns b
+```
+
+`!value` negates truthiness and always returns `Bool`; `!!value` is an explicit
+truthiness conversion to `Bool`.
+
+`and`, `or`, and `not` are strict aliases of `&&`, `||`, and `!`. Unlike Ruby,
+the word and symbolic forms have identical precedence:
+
+```text
+! / not
+&& / and
+|| / or
+??
+assignment forms
+```
+
+Therefore `a ?? b || c` means `a ?? (b || c)`. Mixing `??` with `&&` or `||`
+without parentheses is valid and well-defined, but the compiler emits a
+warning encouraging explicit grouping.
+
+All three short-circuiting operators have assignment forms:
+
+```ruby
+value ||= fallback   # assign only when value is falsey
+value &&= transform  # assign only when value is truthy
+value ??= fallback   # assign only when value is Nil
+```
+
+The assignable target is evaluated exactly once. The right side is evaluated
+only when assignment is required.
+
+## 15. Equality and binary operator relations
+
+- `==` is non-mutating value equality and always produces `Bool`.
+- `Object` defaults to identity equality when no value relation is declared.
+- Cross-type equality is an explicitly declared symmetric relation over an
+  unordered pair of runtime types.
+- The runtime invokes a matching equality relation exactly once regardless of
+  source operand order; it does not use `NotImplemented` or user-written
+  reverse delegation.
+- The object of the class owning the relation is normalized to `self`; the
+  other operand is available through the implicit name `other`.
+- Declaring the same unordered equality pair twice is an error.
+- The exact equality declaration keyword and spelling remain open. The rejected
+  `def equality(String)` form must not be used because it resembles an ordinary
+  method with a parameter named `String`.
+
+Other binary operators may explicitly declare commutativity:
+
+```ruby
+class Vector
+  def commutative operator*(Number) : Vector
+    Vector.new(@x * other, @y * other)
+  end
+
+  def operator/(Number) : Vector
+    Vector.new(@x / other, @y / other)
+  end
+end
+```
+
+The commutative multiplication relation handles both `vector * 3` and
+`3 * vector`, with `self` normalized to the `Vector`. Division remains
+directional.
+
+When several operator or equality relations match through nominal subtyping,
+the unique most-specific type pair wins. If applicable matches are
+incomparable, the compiler reports an ambiguity when it can prove one;
+otherwise dispatch raises a catchable runtime `DispatchAmbiguityError`.
+
+## Known open design edges
+
+- Select equality declaration syntax that is visibly distinct from an ordinary
+  method parameter list.
+- Define the hashing contract required by symmetric cross-type equality.
+- Define variadic parameter syntax.
+- Define the exact native-library/link annotation used with `extern def`.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

@@ -556,6 +556,18 @@ remaining positional arguments and exposes them inside the method as
 `Array[T]`. The splat is attached to a real parameter; Dab does not use a bare
 `*` as a keyword-only separator.
 
+Calls may expand an array into positional arguments:
+
+```ruby
+let values : Array[Object] = [1, "two", Dog.new]
+log("result", *values)
+```
+
+The `*expression` is evaluated exactly once and its `Array` elements are
+passed in order. Dab 0.1 does not implicitly expand arbitrary iterable objects.
+Because an expansion supplies positional arguments, it cannot appear after the
+first keyword argument.
+
 ## 9. Object construction
 
 - Construction uses `Type.new(...)`.

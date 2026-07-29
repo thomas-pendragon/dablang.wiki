@@ -568,6 +568,23 @@ passed in order. Dab 0.1 does not implicitly expand arbitrary iterable objects.
 Because an expansion supplies positional arguments, it cannot appear after the
 first keyword argument.
 
+Arbitrary keyword capture uses a named double-splat parameter:
+
+```ruby
+def request(url : String, **options : Object)
+  # options has type Map[String, Object]
+end
+
+request("/users", timeout: 5, cache: false)
+```
+
+`**options : T` must be the final parameter. Declared parameters bind first;
+otherwise-unmatched keyword arguments are collected as `Map[String, T]`.
+Without a double-splat parameter, an unknown keyword is a compile-time error
+when statically provable and an argument-binding error for a dynamic call.
+Keyword capture is intended for forwarding and genuinely open adapter APIs,
+not as the default replacement for declared parameters.
+
 ## 9. Object construction
 
 - Construction uses `Type.new(...)`.

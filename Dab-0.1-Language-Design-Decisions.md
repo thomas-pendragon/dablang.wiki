@@ -951,6 +951,12 @@ diagnostics print the complete cause chain. Bare rethrow does not create a new
 chain entry because it preserves the same error object.
 
 `ensure` is optional and runs when control leaves the protected region.
+If it completes normally, the pending return, loop transfer, or error
+continues. If `ensure` performs its own `return`, `break`, `next`, or `raise`,
+that new control flow replaces the pending one. An error replaced by another
+error remains available through automatic cause chaining. The compiler warns,
+but does not reject, `return`, `break`, or `next` inside `ensure`.
+
 `try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
 Catchable runtime errors are intended for exceptional failures, not ordinary
 branching.

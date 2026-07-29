@@ -907,6 +907,12 @@ rescue error : IOError
 
 Bare `raise` outside an active `rescue` is a compile-time error.
 
+Raising a different `Error` while handling an active rescued error
+automatically records the handled error as the new error's `cause`. `Error`
+exposes the cause as an optional `Error?` zero-argument method, and uncaught
+diagnostics print the complete cause chain. Bare rethrow does not create a new
+chain entry because it preserves the same error object.
+
 `ensure` is optional and runs when control leaves the protected region.
 `try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
 Catchable runtime errors are intended for exceptional failures, not ordinary

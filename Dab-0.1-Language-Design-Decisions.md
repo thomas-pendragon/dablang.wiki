@@ -688,6 +688,18 @@ result type is implicitly and necessarily `Bool`. User-defined
 `operator==` and `operator!=` declarations are not allowed. `==` invokes the
 matching equality relation, and `!=` is its exact logical negation.
 
+Hashability is optional nominal protocol conformance:
+
+```ruby
+protocol Hashable
+  def hash : UInt64
+end
+```
+
+`Object` does not conform to `Hashable` by default, and declaring an equality
+relation does not automatically make either participant hashable. APIs that
+require hash keys express that requirement with `Hashable`.
+
 Other binary operators may explicitly declare commutativity:
 
 ```ruby
@@ -716,8 +728,9 @@ otherwise dispatch raises a catchable runtime `DispatchAmbiguityError`.
 `case` evaluates its subject exactly once. It tests `when` entries lazily in
 source order and selects the first successful match.
 
-An ordinary `when pattern` entry calls `pattern.matches?(subject)`.
-`Object#matches?` defaults to equality:
+For a pattern other than a class or an `exact` type contract, a
+`when pattern` entry calls `pattern.matches?(subject)`. `Object#matches?`
+defaults to equality:
 
 ```ruby
 class Object
@@ -731,15 +744,14 @@ Ranges, regular expressions, and user-defined pattern objects may override
 `matches?`. Dab does not expose Ruby's `===` as a second spelling for this
 protocol.
 
-`Class#matches?` is a final language-defined method. It returns `true` exactly
-when the subject is an instance of the represented class or one of its
-subclasses. A class literal is therefore an ordinary pattern object with
-guaranteed semantics:
+A `Class` pattern is handled directly by `case`, without calling `matches?`.
+It succeeds exactly when the subject `is` the represented class, including its
+subclasses:
 
 ```ruby
 case value
 when Dog
-  # Dog.matches?(value)
+  # equivalent to: value is Dog
 when exact Cat
   # exact runtime class Cat; subclasses do not match
 when 3
@@ -760,14 +772,15 @@ result therefore includes `NilClass` even when the compiler recognizes type
 patterns that appear to cover every current subtype. Dab 0.1 does not require
 exhaustive `case` expressions.
 
-Because `Class#matches?` cannot be overridden, the compiler narrows the subject
-inside a class-pattern branch. An arbitrary user-defined `matches?`
-implementation does not imply type narrowing unless a later language feature
-explicitly establishes such a contract.
+Because class-pattern behavior is a language guarantee rather than overridable
+dispatch, the compiler narrows the subject inside a class-pattern branch. An
+arbitrary user-defined `matches?` implementation does not imply type narrowing
+unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define the hashing contract required by symmetric cross-type equality.
+- Define the interaction between inherited `Hashable` conformance and a new
+  equality relation declared by a subclass.
 - Define one uniform inference rule for generic class-member calls such as
   `Box.new(...)` and `Box.count!(...)`.
 - Decide how `exact` contract refinements affect applied generic type identity

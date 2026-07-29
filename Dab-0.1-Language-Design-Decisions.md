@@ -301,10 +301,27 @@ type-overloaded methods.
   branches. `is Dog` includes subclasses; `is exact Dog` tests only runtime
   class `Dog`. The false branch subtracts the tested type as precisely as the
   compiler's type algebra can represent.
-- Truthiness is a fixed language rule and cannot be customized by user-defined
-  classes.
+- Every condition and logical truthiness check invokes `truthy?`.
+- `Object#truthy?` returns `true` by default. Built-in and user-defined classes
+  may override it.
+- `truthy?` is non-mutating, must return exactly `Bool`, is callable through a
+  `const` receiver, and may raise an ordinary catchable runtime error.
 
-The following values are falsey:
+```ruby
+class Object
+  def truthy? : Bool
+    true
+  end
+end
+
+class QueryResults
+  def truthy? : Bool
+    !empty?
+  end
+end
+```
+
+The standard built-in behavior makes the following values falsey:
 
 - `false`;
 - `Nil`;
@@ -312,7 +329,7 @@ The following values are falsey:
 - an empty string;
 - an empty collection.
 
-Every other value is truthy.
+Every other built-in value is truthy.
 
 ### Checked casts
 
@@ -612,7 +629,9 @@ a ?? b  # returns a unless a is Nil; otherwise evaluates and returns b
 ```
 
 `!value` negates truthiness and always returns `Bool`; `!!value` is an explicit
-truthiness conversion to `Bool`.
+truthiness conversion to `Bool`. Conditions, `!`, `&&`, and `||` use the
+dynamically dispatched `truthy?` hook. `??` never calls `truthy?`; it tests
+only whether its left operand is `Nil`.
 
 `and`, `or`, and `not` are strict aliases of `&&`, `||`, and `!`. Unlike Ruby,
 the word and symbolic forms have identical precedence:
@@ -692,9 +711,40 @@ the unique most-specific type pair wins. If applicable matches are
 incomparable, the compiler reports an ambiguity when it can prove one;
 otherwise dispatch raises a catchable runtime `DispatchAmbiguityError`.
 
+## 16. Case matching
+
+`case` evaluates its subject exactly once. It tests `when` entries lazily in
+source order and selects the first successful match.
+
+An ordinary `when pattern` entry calls `pattern.matches?(subject)`.
+`Object#matches?` defaults to equality:
+
+```ruby
+class Object
+  def matches?(subject) : Bool
+    self == subject
+  end
+end
+```
+
+Classes, ranges, regular expressions, and user-defined pattern objects may
+override `matches?`. Dab does not expose Ruby's `===` as a second spelling for
+this protocol.
+
+A `case` without an explicit `else` has one implicit `else Nil`. Its inferred
+result therefore includes `NilClass` even when the compiler recognizes type
+patterns that appear to cover every current subtype. Dab 0.1 does not require
+exhaustive `case` expressions.
+
+The compiler may narrow the subject for a recognized type pattern. An
+arbitrary user-defined `matches?` implementation does not imply type narrowing
+unless a later language feature explicitly establishes such a contract.
+
 ## Known open design edges
 
 - Define the hashing contract required by symmetric cross-type equality.
+- Select the canonical class/type pattern spelling inside `case`, including
+  the relationship between `when Dog` and `when is Dog`.
 - Define one uniform inference rule for generic class-member calls such as
   `Box.new(...)` and `Box.count!(...)`.
 - Decide how `exact` contract refinements affect applied generic type identity

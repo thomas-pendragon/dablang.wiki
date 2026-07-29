@@ -157,6 +157,75 @@ a Dog supertype, so it accepts `Dog` but can return only `Object`.
 Because `const` is shallow, a mutable element reference obtained from the array
 may still mutate the element.
 
+An unapplied generic type supplies `any` for every parameter:
+
+```ruby
+Array       # Array[any]
+Map         # Map[any, any]
+```
+
+This is deliberate dynamic typing, not erasure; the `any` arguments remain
+reified. Partial application is invalid:
+
+```ruby
+Map[String]       # compile-time error: Map requires two arguments
+Map[String, any]  # valid
+```
+
+The compiler infers generic arguments from constructor arguments and the
+expected type when the solution is unique:
+
+```ruby
+let box = Box.new(42)                   # Box[Int]
+let names : Array[String] = Array.new   # Array[String]
+let empty = Array.new                   # Array[any]
+```
+
+Explicit arguments remain available and override inference. Incompatible
+inference requirements are compile-time errors rather than a reason to fall
+back silently to `any`.
+
+Generic upper bounds use `<`, matching nominal subclass syntax and reserving
+`:` for value type annotations:
+
+```ruby
+class Kennel[T < Animal]
+end
+
+class Index[K < Hashable, V]
+end
+```
+
+A bound includes the named type itself as well as its nominal subtypes or
+implementations. Multiple bounds use `&`:
+
+```ruby
+class Kennel[T < Animal & Trainable & Serializable]
+end
+```
+
+A bound list may contain at most one concrete class and any number of
+protocols. In this context, `&` is constraint conjunction; it does not
+introduce general-purpose intersection types.
+
+Methods may introduce their own generic parameters:
+
+```ruby
+def identity[T](value : T) : T
+  value
+end
+
+def sort[T < Comparable](values : Array[T]) : Array[T]
+  # ...
+end
+
+let inferred = identity(42)
+let explicit = identity[Int](42)
+```
+
+A generic method is one parametrically checked implementation, not a family of
+type-overloaded methods.
+
 ## 3. Protocols
 
 - Protocol conformance is nominal.

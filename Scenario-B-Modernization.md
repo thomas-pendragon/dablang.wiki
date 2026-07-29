@@ -7,16 +7,21 @@ owner-selected incremental modernization of Dab.
 planned work is not represented as completed behavior. The repository charter
 and contributor rules are reviewed in [PR #11](https://github.com/thomas-pendragon/dablang/pull/11).
 
+**Target language design:** owner-confirmed Dab 0.1 decisions are maintained in
+[Dab 0.1 Language Design Decisions](Dab-0.1-Language-Design-Decisions). They
+describe intended semantics, not behavior already implemented by the current
+prototype.
+
 ## Current baseline — verified 2026-07-29
 
 | Classification | Current statement | Evidence |
 | --- | --- | --- |
-| Verified fact | Default branch `master` is `5dc68e141c3f2274b3f38750b511ff6fffb9c8db`. | [commit](https://github.com/thomas-pendragon/dablang/commit/5dc68e141c3f2274b3f38750b511ff6fffb9c8db) |
+| Verified fact | Default branch `master` is `0e986c7b4a77ddb01fccfaeab22e63a856aa79fa`. | [commit](https://github.com/thomas-pendragon/dablang/commit/0e986c7b4a77ddb01fccfaeab22e63a856aa79fa) |
 | Verified fact | `master` is currently unprotected. This is a governance gap to report, not a request to change repository settings. | [branch API view](https://github.com/thomas-pendragon/dablang/branches/master) |
 | Verified fact | The active `CI` workflow runs only for pull requests and executes `bundle exec rake` with Premake beta8 on Ruby 3.3.12, 3.4.9, and 4.0.5. It does not explicitly run standalone RSpec, examples, sanitizers, or fuzzing. | [workflow](https://github.com/thomas-pendragon/dablang/blob/master/.github/workflows/ruby.yml) |
 | Verified fact | In a disposable checkout of the current `master`, the default Rake task passed when supplied the CI Premake binary. It can rewrite tracked generated documentation, so run it outside a change worktree. | [Rakefile](https://github.com/thomas-pendragon/dablang/blob/master/Rakefile) |
 | Verified fact | Standalone RSpec reported `70 examples, 1 failure, 16 pending`; the active failure is `spec/compiler/readbin_spec.rb:155`. | [spec](https://github.com/thomas-pendragon/dablang/blob/master/spec/compiler/readbin_spec.rb#L155) |
-| Verified fact | There are no open issues. The only open PR is governance PR [#11](https://github.com/thomas-pendragon/dablang/pull/11), whose checked head is `1a688145086aed85571a0de8d8e861839707772f`. | [open PRs](https://github.com/thomas-pendragon/dablang/pulls) |
+| Verified fact | There are no open issues or pull requests. Governance PR [#11](https://github.com/thomas-pendragon/dablang/pull/11) was merged as `0e986c7b4a77ddb01fccfaeab22e63a856aa79fa`. | [open issues](https://github.com/thomas-pendragon/dablang/issues), [open PRs](https://github.com/thomas-pendragon/dablang/pulls) |
 | Completed maintenance | PR [#9](https://github.com/thomas-pendragon/dablang/pull/9) updated dependencies/toolchain work and fixed the Rings stale-index defect. PR [#10](https://github.com/thomas-pendragon/dablang/pull/10) removed legacy CI. | [#9](https://github.com/thomas-pendragon/dablang/pull/9), [#10](https://github.com/thomas-pendragon/dablang/pull/10) |
 
 The audit at [commit `e3796a6`](https://github.com/thomas-pendragon/dablang/blob/e3796a69c3ac1c0a2cf0c2ffc268a45cfc5acf9d/DABLANG_AUDIT.md) is a baseline risk ledger, not a substitute for live verification.
@@ -60,7 +65,7 @@ criteria, never assumptions.
 
 | ID | Stage | Checkable outcome / TODO | Dependencies | Status | Evidence or blocker |
 | --- | --- | --- | --- | --- | --- |
-| B0-01 | 0 | Publish the Scenario B charter and root contributor rules. | Owner decision | Done in PR | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11) at `1a688145` |
+| B0-01 | 0 | Publish the Scenario B charter and root contributor rules. | Owner decision | Done | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11), merged as `0e986c7b` |
 | B0-02 | 0 | Keep this Wiki page as the persistent work log and TODO source. | Wiki initialized | Done | This page; Home preserved; sidebar link added |
 | B0-03 | 0 | Write a first truth table for implemented syntax, types, `nil`, dispatch, classes, errors, and Rings. Each unknown needs an executable acceptance criterion. | Current source and fixtures | Not started | Must not copy aspirational README semantics |
 | B1-01 | 1 | Record a supported toolchain/bootstrap command and isolate generated-doc effects from normal change worktrees. | B0-03 | Not started | Current Rake behavior is documented above |
@@ -111,8 +116,9 @@ criteria, never assumptions.
 | 2026-07-29 | Owner selected Scenario B despite the audit's narrower recommendation. | Owner decision; this page |
 | 2026-07-29 | Verified the current `master`, open PR/issue state, active workflows, protection gap, Rake baseline, and standalone RSpec result. | Baseline table above |
 | 2026-07-29 | Completed maintenance already on `master`: PR #9 and PR #10. | Links above |
-| 2026-07-29 | Published the Scenario B charter/contributor governance in PR #11; CI and current-head Copilot review are green/clean. | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11) |
+| 2026-07-29 | Merged the Scenario B charter/contributor governance from PR #11 after green CI and current-head Copilot review. | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11), merge `0e986c7b` |
 | 2026-07-29 | Initialized the persistent Scenario B work log and TABELKA after the user-created Wiki Home page. | This page and sidebar |
+| 2026-07-29 | Recorded the owner-confirmed Dab 0.1 target language decisions separately from current implementation truth. | [Dab 0.1 Language Design Decisions](Dab-0.1-Language-Design-Decisions) |
 
 ## How to update this page
 

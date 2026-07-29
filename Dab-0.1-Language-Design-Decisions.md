@@ -856,6 +856,20 @@ end
 - A dynamically resolved mutation-capable non-bang call through `const any`
   raises a catchable `MutabilityError`.
 
+Only instances of `Error` or its subclasses may be raised:
+
+```ruby
+class ParseError < Error
+end
+
+raise ParseError.new("invalid token")
+```
+
+Raising a statically known non-`Error` value is a compile-time error. Raising
+such a value through `any` raises a catchable runtime `TypeError` instead.
+`Error` supplies the common exception contract used for diagnostics and stack
+traces.
+
 Exception handling uses `begin`, `rescue`, `ensure`, and `end`:
 
 ```ruby

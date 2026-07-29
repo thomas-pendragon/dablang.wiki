@@ -1466,6 +1466,25 @@ let result = user.format     # invokes user.format
 let callable = user::format  # references the bound method
 ```
 
+A bound-method reference preserves the referenced method's invocation
+mutability:
+
+```ruby
+let buffer : Buffer = Buffer.new
+let readonly : const Buffer = buffer
+
+let size : () -> Int = buffer::size
+let clear : mutable () -> Nil = buffer::clear
+let clear_bang : mutable () -> Nil = buffer::clear!
+
+let invalid = readonly::clear  # compile-time error
+```
+
+A non-mutating method produces a non-mutating `Function`. A `mutable def`
+method or bang method produces a `mutable Function` and requires mutable
+receiver access when the reference is created. A method reference therefore
+cannot launder mutation capability through an apparently const-callable value.
+
 Closures implicitly capture outer lexical bindings as shared cells:
 
 ```ruby
@@ -1539,8 +1558,7 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define how bound-method references preserve receiver constness and method
-  mutability.
+- Define receiver evaluation and lifetime for bound-method references.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

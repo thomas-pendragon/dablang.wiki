@@ -896,6 +896,24 @@ rescue error : IOError
 The binding has the rescued type as its static contract. Dab does not use
 Ruby's `Type => error` binding syntax.
 
+Multiple `rescue` clauses are tested once in top-to-bottom source order, and
+the first matching clause runs. Matching uses ordinary Dab type contracts,
+including nominal subclasses, unions, and `exact`:
+
+```ruby
+begin
+  operation
+rescue error : TimeoutError
+  retry_later(error)
+rescue error : IOError | ProtocolError
+  report(error)
+rescue error : Error
+  log(error)
+end
+```
+
+The compiler warns when an earlier clause makes a later clause unreachable.
+
 Within an active `rescue`, bare `raise` rethrows the same error object and
 preserves its original stack trace:
 

@@ -494,8 +494,7 @@ Receiver mutability is part of override and protocol compatibility:
 - Different accepted runtime types are handled explicitly inside one
   dynamically typed method.
 - Different supported arities are represented with default parameters or
-  explicit argument handling rather than multiple declarations. Variadic
-  parameter syntax has not yet been decided.
+  a final variadic parameter rather than multiple declarations.
 
 ## 8. Arguments and callable contracts
 
@@ -541,6 +540,21 @@ Default arguments are restricted to immutable scalar literals: `Nil`,
 booleans, numbers, and strings. Calls, variable references, computed
 expressions, arrays, maps, and object literals are not allowed as defaults.
 Nontrivial defaults belong in the method body.
+
+Positional variadics use a named splat parameter:
+
+```ruby
+def log(prefix : String, *values : Object)
+  # values has type Array[Object]
+end
+
+log("result", 1, "two", Dog.new)
+```
+
+`*values : T` must be the final positional parameter. It accepts zero or more
+remaining positional arguments and exposes them inside the method as
+`Array[T]`. The splat is attached to a real parameter; Dab does not use a bare
+`*` as a keyword-only separator.
 
 ## 9. Object construction
 
@@ -829,7 +843,6 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define variadic parameter syntax.
 - Define the exact native-library/link annotation used with `extern def`.
 
 Further design questions should be resolved one at a time in the MASTER THREAD

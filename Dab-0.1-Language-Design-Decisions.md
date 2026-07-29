@@ -144,6 +144,14 @@ from it, while earlier Ring snapshots remain unchanged. Annotations are one
 metadata-driven way to request transformations, but Ring code may also perform
 them directly, as in Dab's ORM generator.
 
+Every successfully completed Ring produces a complete, runnable VM world.
+Source for Ring N is compiled against the static declaration world produced by
+Ring N-1. While Ring N executes, it may dynamically use objects and
+declarations it creates through returned references and reflection, but code
+already compiled for Ring N does not retroactively gain static knowledge of
+new names or signatures. The transformed declarations become statically
+visible when Ring N+1 is compiled.
+
 ## 2. Universal object model and types
 
 - Everything is an `Object`, including `Nil`.

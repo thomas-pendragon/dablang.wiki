@@ -585,6 +585,19 @@ when statically provable and an argument-binding error for a dynamic call.
 Keyword capture is intended for forwarding and genuinely open adapter APIs,
 not as the default replacement for declared parameters.
 
+Calls may expand a keyword map:
+
+```ruby
+def proxy(**options : Object)
+  target.request(**options)
+end
+```
+
+`**expression` is evaluated exactly once, must produce a `Map` with `String`
+keys, and binds its entries as keyword arguments. Supplying the same parameter
+explicitly and through an expansion, or through multiple expansions, is an
+argument-binding error.
+
 ## 9. Object construction
 
 - Construction uses `Type.new(...)`.

@@ -94,6 +94,30 @@ end
 
 Here `generate_accessors` runs first and `validate_api` sees its changes.
 
+Annotation arguments are restricted to immutable metadata expressions:
+
+- scalar literals;
+- compile-time-resolvable declaration references;
+- recursively immutable array and map literals containing permitted metadata
+  values.
+
+Named annotation arguments use ordinary keyword syntax. Calls, construction,
+assignment, mutation, field access, and other arbitrary expressions are not
+valid annotation arguments:
+
+```ruby
+[deprecated("use receive", since: "0.2")]
+[from_library(LibC, symbol: "read")]
+[roles(["admin", "editor"])]
+
+[from_library(find_library())] # compile-time error
+[generated(counter += 1)]      # compile-time error
+```
+
+Annotation processors may still perform arbitrary work permitted to their
+Ring. The restriction keeps attached metadata declarative and inspectable
+without implicitly evaluating user code.
+
 `extern def` supplies a callable signature without a Dab body. Dab has no
 separate conventional build/link phase: lower Rings and their annotations
 provide concrete implementations, including platform-specific FFI bindings.
@@ -937,7 +961,6 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define annotation argument restrictions.
 - Define when an unresolved `extern def` becomes an error.
 
 Further design questions should be resolved one at a time in the MASTER THREAD

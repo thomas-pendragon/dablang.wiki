@@ -61,6 +61,27 @@ metadata, or installs an implementation through an FFI. `from_libc` is an
 ordinary annotation defined by a lower Ring, not a compiler-reserved
 annotation.
 
+An annotation processor is an ordinary function visible from a lower Ring:
+
+```ruby
+def from_libc(declaration : Function, symbol : String? = Nil)
+  # attach an FFI implementation
+end
+```
+
+The annotated declaration is passed implicitly as the first argument, followed
+by the arguments written in the annotation. Therefore:
+
+```ruby
+[from_libc("read")]
+extern def system_read(buffer : IntPtr, length : UInt64) : Int64
+```
+
+invokes the equivalent of `from_libc(declaration, "read")` during Ring
+materialization. Processor lookup and argument checking use ordinary callable
+rules. A missing processor or incompatible signature is a compilation error.
+Dab does not introduce a separate annotation-processor declaration form.
+
 `extern def` supplies a callable signature without a Dab body. Dab has no
 separate conventional build/link phase: lower Rings and their annotations
 provide concrete implementations, including platform-specific FFI bindings.
@@ -904,7 +925,6 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Define how lower Rings declare and resolve annotation processors.
 - Define annotation argument restrictions and the execution order of stacked
   annotations.
 - Define when an unresolved `extern def` becomes an error.

@@ -167,6 +167,15 @@ Box[String] == Box[Int]    # false
 Box == Box[any]            # true
 ```
 
+An `exact` refinement does not create another nominal generic class object.
+`Box[exact Dog]` and `Box[Dog]` share their class identity and `@@` state, but
+retain different reified argument contracts. The former accepts only values
+whose runtime class is exactly `Dog`; the latter also accepts subclasses.
+Invariant generic assignability continues to distinguish these contracts, so
+neither application is implicitly assignable to the other. Reflection exposes
+both the shared nominal application and the complete reified argument
+contracts.
+
 Variance projections such as `Array[out Animal]` are type views, not
 constructible class objects.
 
@@ -802,8 +811,6 @@ unless a later language feature explicitly establishes such a contract.
 
 ## Known open design edges
 
-- Decide how `exact` contract refinements affect applied generic type identity
-  and `@@` state.
 - Define variadic parameter syntax.
 - Define the exact native-library/link annotation used with `extern def`.
 

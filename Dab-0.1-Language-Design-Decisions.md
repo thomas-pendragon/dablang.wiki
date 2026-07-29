@@ -957,6 +957,22 @@ that new control flow replaces the pending one. An error replaced by another
 error remains available through automatic cause chaining. The compiler warns,
 but does not reject, `return`, `break`, or `next` inside `ensure`.
 
+`begin` / `rescue` is an expression. Its value is the last expression from the
+successful protected body or from the selected rescue clause:
+
+```ruby
+let config = begin
+  load_config
+rescue FileNotFoundError
+  default_config
+end
+```
+
+Its static result contract is the normalized union of all normally completing
+body and rescue results. An unmatched propagated error contributes no result
+type. The value produced by `ensure` is ignored unless `ensure` performs abrupt
+control flow as described above.
+
 `try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
 There is no exception-specific `retry` keyword; retry policies use ordinary
 loop control with explicit state, limits, and delays.

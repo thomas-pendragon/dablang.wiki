@@ -121,6 +121,14 @@ without implicitly evaluating user code.
 `extern def` supplies a callable signature without a Dab body. Dab has no
 separate conventional build/link phase: lower Rings and their annotations
 provide concrete implementations, including platform-specific FFI bindings.
+An unresolved `extern def` may persist across any number of Rings and be
+materialized by a much later Ring. Its signature remains available for static
+checking throughout that period.
+
+Calling an unresolved external declaration raises a catchable runtime
+`NotMaterializedError`. Once a later Ring installs an implementation, calls in
+that Ring's resulting world and subsequent Rings use the installed
+implementation.
 
 ## 2. Universal object model and types
 
@@ -958,10 +966,6 @@ Because class-pattern behavior is a language guarantee rather than overridable
 dispatch, the compiler narrows the subject inside a class-pattern branch. An
 arbitrary user-defined `matches?` implementation does not imply type narrowing
 unless a later language feature explicitly establishes such a contract.
-
-## Known open design edges
-
-- Define when an unresolved `extern def` becomes an error.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

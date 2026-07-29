@@ -1194,11 +1194,21 @@ transaction do
 end
 ```
 
+Canonical Dab also provides a single-expression brace shorthand:
+
+```ruby
+let names = users.map { |user| user.name }
+```
+
+Brace and `do` blocks have identical call attachment and precedence; Dab does
+not reproduce Ruby's precedence difference between the forms. The canonical
+formatter uses braces only for a single expression and expands a multiline
+body to `do ... end`.
+
 This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Decide whether canonical Dab also provides a brace shorthand for blocks.
 - Define standalone first-class closure syntax, callable types, and capture
   semantics.
 

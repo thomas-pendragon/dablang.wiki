@@ -1451,39 +1451,99 @@ it:
 
 ```ruby
 let parser = ::parse
-let formatter = user::format
-let factory = User::build
-let current = self::run
+let run = Worker::run
 ```
 
-`::parse` references a lexically resolved function. `receiver::method` creates
-a callable bound to that receiver, including class-object receivers such as
-`User`. An explicit `self::method` bypasses lexical-binding shadowing.
-Ordinary dot access retains its existing zero-argument invocation behavior:
+`::parse` references a lexically resolved function. `Type::method` creates an
+unbound method reference whose callable signature has a compiler-generated
+first parameter named `self`:
 
 ```ruby
-let result = user.format     # invokes user.format
-let callable = user::format  # references the bound method
+Worker::run
+# (self : Worker, job : Job) -> Result
 ```
 
-A bound-method reference preserves the referenced method's invocation
-mutability:
+The receiver parameter preserves method mutability:
 
 ```ruby
-let buffer : Buffer = Buffer.new
-let readonly : const Buffer = buffer
+Worker::size
+# (self : const Worker) -> Int
 
-let size : () -> Int = buffer::size
-let clear : mutable () -> Nil = buffer::clear
-let clear_bang : mutable () -> Nil = buffer::clear!
-
-let invalid = readonly::clear  # compile-time error
+Worker::run
+# (self : Worker, job : Job) -> Result
 ```
 
-A non-mutating method produces a non-mutating `Function`. A `mutable def`
-method or bang method produces a `mutable Function` and requires mutable
-receiver access when the reference is created. A method reference therefore
-cannot launder mutation capability through an apparently const-callable value.
+A normal method accepts a `const` receiver; a `mutable def` or bang method
+requires a mutable-capable receiver. The unbound callable itself is not
+mutation-capable merely because invoking it may mutate its explicit `self`
+argument.
+
+The synthetic receiver is an ordinary keyword-addressable parameter:
+
+```ruby
+run(worker, job)
+run(worker, job: job)
+run(self: worker, job: job)
+```
+
+As with every call, a positional argument may not follow the first keyword
+argument. `run(self: worker, job)` is therefore invalid.
+
+An instance expression may not appear to the left of `::`; `worker::run` is a
+compile-time error. Binding a receiver requires an explicit closure, making
+capture and lifetime behavior visible:
+
+```ruby
+let run = { |job| worker.run(job) }
+```
+
+The distinguished `self` parameter is also available to any callable. An
+expected receiver-callable type lets a trailing block adopt a statically typed
+context without naming context variables:
+
+```ruby
+class Routes
+  def self.draw(block : (self : RouteScope) -> Nil) : Nil
+    let root = RouteScope.new
+    block(self: root)
+  end
+end
+
+class RouteScope
+  def scope(
+    path : String,
+    block : (self : RouteScope) -> Nil
+  ) : Nil
+    let nested = RouteScope.new(path)
+    block(self: nested)
+  end
+
+  def post(path : String) : Nil
+    # ...
+  end
+end
+
+Routes.draw do
+  scope("api") do
+    post("create")
+  end
+end
+```
+
+Inside a receiver closure, bare method calls use its contextual `self`.
+Nested receiver closures receive their own `self`, while lexical bindings
+continue to shadow implicit-receiver methods. This is an ordinary statically
+typed argument, not a dynamic context stack. Code that needs the enclosing
+receiver captures it explicitly before the context changes:
+
+```ruby
+let controller = self
+
+Routes.draw do
+  controller.log("creating routes")
+  post("create")
+end
+```
 
 Closures implicitly capture outer lexical bindings as shared cells:
 
@@ -1558,7 +1618,8 @@ This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 
 ## Known open design edges
 
-- Define receiver evaluation and lifetime for bound-method references.
+- Define whether an unbound method reference performs ordinary virtual
+  dispatch or pins the implementation named by its declaring type.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

@@ -1,0 +1,122 @@
+# Scenario B Modernization
+
+**Purpose:** persistent, English work log and checkable TODO source for the
+owner-selected incremental modernization of Dab.
+
+**Operating rule:** facts are dated and linked; owner decisions are labeled;
+planned work is not represented as completed behavior. The repository charter
+and contributor rules are reviewed in [PR #11](https://github.com/thomas-pendragon/dablang/pull/11).
+
+## Current baseline — verified 2026-07-29
+
+| Classification | Current statement | Evidence |
+| --- | --- | --- |
+| Verified fact | Default branch `master` is `5dc68e141c3f2274b3f38750b511ff6fffb9c8db`. | [commit](https://github.com/thomas-pendragon/dablang/commit/5dc68e141c3f2274b3f38750b511ff6fffb9c8db) |
+| Verified fact | `master` is currently unprotected. This is a governance gap to report, not a request to change repository settings. | [branch API view](https://github.com/thomas-pendragon/dablang/branches/master) |
+| Verified fact | The active `CI` workflow runs only for pull requests and executes `bundle exec rake` with Premake beta8 on Ruby 3.3.12, 3.4.9, and 4.0.5. It does not explicitly run standalone RSpec, examples, sanitizers, or fuzzing. | [workflow](https://github.com/thomas-pendragon/dablang/blob/master/.github/workflows/ruby.yml) |
+| Verified fact | In a disposable checkout of the current `master`, the default Rake task passed when supplied the CI Premake binary. It can rewrite tracked generated documentation, so run it outside a change worktree. | [Rakefile](https://github.com/thomas-pendragon/dablang/blob/master/Rakefile) |
+| Verified fact | Standalone RSpec reported `70 examples, 1 failure, 16 pending`; the active failure is `spec/compiler/readbin_spec.rb:155`. | [spec](https://github.com/thomas-pendragon/dablang/blob/master/spec/compiler/readbin_spec.rb#L155) |
+| Verified fact | There are no open issues. The only open PR is governance PR [#11](https://github.com/thomas-pendragon/dablang/pull/11), whose checked head is `1a688145086aed85571a0de8d8e861839707772f`. | [open PRs](https://github.com/thomas-pendragon/dablang/pulls) |
+| Completed maintenance | PR [#9](https://github.com/thomas-pendragon/dablang/pull/9) updated dependencies/toolchain work and fixed the Rings stale-index defect. PR [#10](https://github.com/thomas-pendragon/dablang/pull/10) removed legacy CI. | [#9](https://github.com/thomas-pendragon/dablang/pull/9), [#10](https://github.com/thomas-pendragon/dablang/pull/10) |
+
+The audit at [commit `e3796a6`](https://github.com/thomas-pendragon/dablang/blob/e3796a69c3ac1c0a2cf0c2ffc268a45cfc5acf9d/DABLANG_AUDIT.md) is a baseline risk ledger, not a substitute for live verification.
+
+## Owner decisions
+
+1. **Scenario B is selected.** Incrementally modernize the existing Ruby
+   compiler, DAB bytecode format, C++ VM, test corpus, and Rings concept toward
+   a usable general-purpose language. The audit recommended a narrower Scenario
+   D; that recommendation remains relevant risk evidence but is not the chosen
+   direction.
+2. **Implementation and tests define current semantics.** README, historical
+   design documentation, and TODOs are intent until a characterization test and
+   accepted compatibility decision establish a contract.
+3. **Safety comes before reach.** Until a later gate proves otherwise, Dab is
+   for trusted local source and artifacts. Bytecode loading, Rings, pointer and
+   string conversions, ownership, and FFI are safety-sensitive.
+4. **Documentation and the Wiki are English.** New planning, governance, and
+   contributor material must be English.
+5. **No scope expansion by default.** New syntax, package management, IDE work,
+   broad standard-library growth, a new backend, or a full rewrite require the
+   relevant gate and an explicit decision record.
+
+## Ordered stages and exit gates
+
+| Stage | Outcome | Dependencies | Checkable exit gate |
+| --- | --- | --- | --- |
+| 0 — Governance and truth | Charter, work log, truth-table plan, dated baseline | owner decision; audit risk ledger | Current behavior, failures, toolchain, and supported scope have current evidence. |
+| 1 — Reproducible developer loop | One repeatable build/test route and classified failures | Stage 0 | A clean supported checkout has a documented full gate; RSpec status and generated-file effects are explicit. |
+| 2 — Runtime and artifact safety | Bounded artifact, loader, ownership, error, and FFI boundaries | Stage 1 characterization suite | Supported artifacts are validated within stated bounds; unsafe modes are explicit and focused safety evidence is green. |
+| 3 — Implemented language core | Small documented and tested subset for types, `nil`, calls, classes, and diagnostics | Stage 2; accepted semantic records | Normative subset docs, positive and negative tests, and compatibility statement exist. |
+| 4 — Controlled usability | Only user-backed modules, library APIs, Rings metadata, or tools | Stage 3; one named workflow per feature | A contributor reproduces and maintains the named workflow with the documented gate. |
+| 5 — General-purpose reassessment | Continue, narrow, or archive decision | Stages 0–4 and external-use evidence | No critical boundary debt is hidden; the decision cites current evidence. |
+
+## TABELKA — controlled work queue
+
+The MASTER THREAD owns this table and stage advancement. A SUBWORK may claim
+one row only; it reports exact SHAs, changed paths, validation, risks, and
+blockers. Unknown semantics must become decision questions with acceptance
+criteria, never assumptions.
+
+| ID | Stage | Checkable outcome / TODO | Dependencies | Status | Evidence or blocker |
+| --- | --- | --- | --- | --- | --- |
+| B0-01 | 0 | Publish the Scenario B charter and root contributor rules. | Owner decision | Done in PR | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11) at `1a688145` |
+| B0-02 | 0 | Keep this Wiki page as the persistent work log and TODO source. | Wiki initialized | Done | This page; Home preserved; sidebar link added |
+| B0-03 | 0 | Write a first truth table for implemented syntax, types, `nil`, dispatch, classes, errors, and Rings. Each unknown needs an executable acceptance criterion. | Current source and fixtures | Not started | Must not copy aspirational README semantics |
+| B1-01 | 1 | Record a supported toolchain/bootstrap command and isolate generated-doc effects from normal change worktrees. | B0-03 | Not started | Current Rake behavior is documented above |
+| B1-02 | 1 | Define the test matrix: default Rake tasks, standalone RSpec, examples, pending tests, timeout behavior, and ownership. | B1-01 | Not started | Current standalone RSpec failure must be classified |
+| B1-03 | 1 | Classify or resolve `readbin_spec.rb:155` without redefining semantics accidentally. | B0-03, B1-02 | Blocked by decision | Determine expected class-name parsing behavior with characterization tests |
+| B2-01 | 2 | Specify DAB artifact versioning, byte order, size/count limits, and malformed-input rejection. | B1 gate | Not started | Loader and binary-format contract required first |
+| B2-02 | 2 | Define ownership and unsafe FFI capabilities, including error behavior and tests. | B2-01 | Not started | Do not broaden raw FFI while boundary is unknown |
+| B2-03 | 2 | Add focused malformed-artifact and native-boundary evidence (including sanitizers/fuzzing when the gate is designed). | B2-01, B2-02 | Not started | No claim of hostile-bytecode safety before this completes |
+| B3-01 | 3 | Accept the small implemented-language subset and compatibility policy. | B0-03, B2 gate | Not started | Includes `nil`, types, calls, classes, and diagnostics |
+| B4-01 | 4 | Propose one user-backed workflow and only the minimal features it needs. | B3 gate | Not started | Target user and reproducible acceptance test required |
+| B5-01 | 5 | Perform a documented continue/narrow/archive reassessment. | Stages 0–4 evidence | Not started | Independent contributor/user evidence required |
+
+## Decision register
+
+| ID | Decision needed | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| D-001 | What does the current supported type and `nil` behavior actually guarantee? | Characterization fixtures cover accepted/rejected assignments and calls; a compatibility decision states prior and target behavior. | Open |
+| D-002 | What is the DAB v3 artifact trust boundary? | Version, byte order, limits, validation failures, and malformed corpus are specified and tested. | Open |
+| D-003 | What memory ownership and FFI capability model is supported? | Ownership/lifetime rules, unsafe opt-in behavior, error model, and tests are accepted. | Open |
+| D-004 | What Rings metadata and invalidation behavior is promised? | Manifest/provenance/determinism/invalidation claims have artifacts and tests; otherwise they remain experimental. | Open |
+| D-005 | Which one user workflow justifies Stage 4 investment? | Named user, minimal task, reproducible success measure, and explicit out-of-scope list. | Open |
+
+## Risks and guardrails
+
+| Risk | Guardrail |
+| --- | --- |
+| Historical documentation overstates semantics. | Code and tests first; record unknowns as decisions. |
+| A “modernization” becomes broad feature expansion. | Stage gates and one-row SUBWORK ownership. |
+| Loader, FFI, or ownership work creates unsafe claims. | Trusted-only default until bounded contracts and evidence exist. |
+| Green Rake output hides test coverage gaps. | Maintain the explicit test matrix; keep standalone RSpec and generated-file effects visible. |
+| Rings promise cache/provenance behavior not implemented. | Treat Rings as experimental until artifact metadata and invalidation tests exist. |
+| Single-maintainer or contributor bottleneck. | Record reproducible onboarding and seek independent walkthrough evidence before broadening scope. |
+| Rewrite trap or premature optimization. | No full rewrite/new backend/performance drive before the earlier contracts and user workflow pass. |
+
+## Evidence links
+
+- [Scenario B charter PR #11](https://github.com/thomas-pendragon/dablang/pull/11)
+- [Root contributor guide in PR #11](https://github.com/thomas-pendragon/dablang/pull/11/files#diff-c7dca0b2f3b40aadd6fe9fe1a833ad2bb489530587b4772c00bcb53b6b30daff)
+- [Audit baseline](https://github.com/thomas-pendragon/dablang/blob/e3796a69c3ac1c0a2cf0c2ffc268a45cfc5acf9d/DABLANG_AUDIT.md)
+- [Current CI workflow](https://github.com/thomas-pendragon/dablang/blob/master/.github/workflows/ruby.yml)
+- [Current Rake task definition](https://github.com/thomas-pendragon/dablang/blob/master/Rakefile)
+- [Current RSpec failure location](https://github.com/thomas-pendragon/dablang/blob/master/spec/compiler/readbin_spec.rb#L155)
+
+## Dated work log
+
+| Date | Entry | Evidence |
+| --- | --- | --- |
+| 2026-07-29 | Owner selected Scenario B despite the audit's narrower recommendation. | Owner decision; this page |
+| 2026-07-29 | Verified the current `master`, open PR/issue state, active workflows, protection gap, Rake baseline, and standalone RSpec result. | Baseline table above |
+| 2026-07-29 | Completed maintenance already on `master`: PR #9 and PR #10. | Links above |
+| 2026-07-29 | Published the Scenario B charter/contributor governance in PR #11; CI and current-head Copilot review are green/clean. | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11) |
+| 2026-07-29 | Initialized the persistent Scenario B work log and TABELKA after the user-created Wiki Home page. | This page and sidebar |
+
+## How to update this page
+
+Update the affected TABELKA row after a bounded SUBWORK finishes. Include the
+exact head SHA, PR or issue URL, validation, decision reference, and a precise
+blocker when applicable. The MASTER THREAD, not a worker, marks a stage gate
+complete after re-verifying current evidence.

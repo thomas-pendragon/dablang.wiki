@@ -868,6 +868,20 @@ ensure
 end
 ```
 
+The rescued object may be omitted or bound using Dab's ordinary
+`name : Type` order:
+
+```ruby
+rescue NotMaterializedError
+  use_fallback
+
+rescue error : IOError
+  puts(error.message)
+```
+
+The binding has the rescued type as its static contract. Dab does not use
+Ruby's `Type => error` binding syntax.
+
 `ensure` is optional and runs when control leaves the protected region.
 `try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
 Catchable runtime errors are intended for exceptional failures, not ordinary

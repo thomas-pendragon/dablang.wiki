@@ -973,6 +973,26 @@ body and rescue results. An unmatched propagated error contributes no result
 type. The value produced by `ensure` is ignored unless `ensure` performs abrupt
 control flow as described above.
 
+An optional `else` clause runs only when the protected body completes without
+raising:
+
+```ruby
+begin
+  raw = read_config
+rescue IOError
+  default_config
+else
+  parse_config(raw)
+ensure
+  close_file
+end
+```
+
+Errors raised inside `else` are not handled by the preceding rescue clauses;
+`ensure` still runs. When present, the `else` value replaces the protected
+body's value on the successful path and participates in result-contract
+inference instead of that body value.
+
 `try`, `catch`, and `finally` are not alternate spellings in canonical Dab.
 There is no exception-specific `retry` keyword; retry policies use ordinary
 loop control with explicit state, limits, and delays.

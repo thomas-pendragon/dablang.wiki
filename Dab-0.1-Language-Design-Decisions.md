@@ -1838,12 +1838,69 @@ end
 `Net.HTTP.Client` class. The target class must resolve successfully; class
 replacement remains a distinct explicit Ring transformation.
 
+The pair consisting of the target class identity and extension name is unique
+within one VM world. A second declaration of `Client+SSL` is a
+duplicate-declaration error.
+
+An extension is an explicit named VM patch and supports these method
+operations:
+
+```ruby
+extension Client+SSL
+  replace function
+    puts("new")
+  end
+
+  prepend connect
+    puts("before")
+  end
+
+  append close
+    puts("after")
+  end
+
+  around request
+    puts("before")
+    let result = super()
+    puts("after")
+    result
+  end
+
+  delete obsolete_function
+
+  def new_function : Nil
+    # ...
+  end
+end
+```
+
+- `def` adds a selector that does not currently exist.
+- `replace` preserves the existing method signature and replaces its
+  implementation.
+- `prepend` runs its body before the next implementation and then invokes that
+  implementation automatically. An explicit return or raised error prevents
+  the later invocation.
+- `append` invokes the next implementation first, then runs its body after a
+  successful return. It preserves the earlier result unless its body explicitly
+  returns another value.
+- `around` controls exactly when or whether `super()` invokes the next
+  implementation in the method chain.
+- `delete` removes the selector.
+
+After the final extension layer, `super()` reaches the class's original method;
+ordinary superclass dispatch follows from that implementation. Extension
+operations that target an existing selector reuse its parameter bindings,
+types, result, visibility, and mutability contract. Changing a signature
+requires an explicit `delete` followed by an ordinary `def`, rather than hiding
+the contract change inside `replace`.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define which declarations and state changes a named class extension may
-  contain.
+- Define deterministic composition order when multiple named extensions patch
+  the same selector.
+- Define whether extensions may add fields or protocol conformances.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

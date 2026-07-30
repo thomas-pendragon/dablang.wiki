@@ -301,8 +301,18 @@ let normalized_fixture = (
 
 `normalized` returns a new Path and performs no filesystem access. In
 particular, it does not inspect or resolve symlinks, require the path to exist,
-or serve as filesystem canonicalization. Those behaviors require separate
-operations if the standard library later provides them.
+or serve as filesystem canonicalization. Unresolved leading `..` segments are
+preserved for relative paths, while an absolute path cannot traverse above its
+root:
+
+```ruby
+Path.new("../../foo").normalized   # "../../foo"
+Path.new("/../../foo").normalized  # "/foo"
+```
+
+Filesystem canonicalization and symlink resolution require separate operations
+if the standard library later provides them. Further general-purpose Path
+design is outside the `wordfreq` acceptance-program discussion.
 
 `env` is a `const Map[String, String]` snapshot captured at CLI startup.
 Process-global environment mutation, if any, is a separate future API and

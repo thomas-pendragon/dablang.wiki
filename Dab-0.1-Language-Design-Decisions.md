@@ -891,8 +891,17 @@ let cleaned = path.normalized
 `normalized : Path` is a zero-argument method that returns a new Path. It
 performs lexical normalization only: it does not access the filesystem, inspect
 symlinks, require the path to exist, or claim to produce a canonical filesystem
-identity. Filesystem canonicalization and symlink resolution, if provided, are
-separate operations.
+identity. Leading `..` segments that cannot be resolved are preserved in a
+relative Path. An absolute Path cannot traverse above its root, so excess
+leading `..` segments collapse at that root:
+
+```ruby
+Path.new("../../foo").normalized   # "../../foo"
+Path.new("/../../foo").normalized  # "/foo"
+```
+
+Filesystem canonicalization and symlink resolution, if provided, are separate
+operations.
 
 Dab 0.1 standardizes locale-independent Unicode default case folding:
 
@@ -2983,10 +2992,11 @@ confirmation.
     `Path.new(String)` and `/` are fixed as non-accessing lexical construction
     and relative-only joining that preserve literal `.` and `..` segments.
     Explicit `normalized` performs lexical cleanup without filesystem access or
-    symlink resolution. Platform representation, the precise normalization of
-    root and leading `..` cases, filesystem resolution, comparison, exact
-    errors, and filesystem interaction remain to be specified. Concrete
-    programs and library contracts are developed in
+    symlink resolution. Relative normalization preserves unresolved leading
+    `..`, while absolute normalization cannot traverse above its root. Platform
+    representation, filesystem resolution, comparison, exact errors, and
+    filesystem interaction remain to be specified. Concrete programs and
+    library contracts are developed in
     [Dab 0.1 Standard Library and Acceptance
     Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
 

@@ -132,6 +132,16 @@ native Unicode FFI provider. The provider is not exposed to application code,
 and all three wordfreq implementations must produce identical results for the
 Unicode data version pinned by the Dab release.
 
+The exact word-key pipeline is:
+
+1. normalize the extracted word to canonical NFC;
+2. apply locale-independent Unicode default case folding;
+3. normalize the folded result to NFC again.
+
+Canonically equivalent spellings therefore share one count, and emitted words
+are NFC. For example, precomposed `café` and `cafe` followed by a combining
+acute accent produce the same `café` row.
+
 This deliberately makes `wordfreq` an acceptance test for native library
 materialization, UTF-8 buffer passing, returned-buffer ownership and cleanup,
 native-error translation, cross-platform packaging, and deterministic Unicode

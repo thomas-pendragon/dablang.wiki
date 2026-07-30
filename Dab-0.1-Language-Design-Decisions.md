@@ -861,6 +861,12 @@ String and may expand one input scalar into several output scalars. Its result
 is defined by a Unicode data version pinned for the Dab release and cannot vary
 with the host locale or platform Unicode version.
 
+The same standard-library Unicode surface provides canonical NFC normalization
+that returns a new immutable String. Dab 0.1 does not treat canonically
+equivalent scalar sequences as different text when an API explicitly requests
+NFC. The exact general-purpose normalization-method spelling and representation
+of normalization forms remain open.
+
 The initial implementation is intentionally materialized by a lower Ring
 through a pinned native Unicode FFI provider. The provider, native ABI, and
 allocation strategy are implementation details; Dab code observes only the
@@ -2814,9 +2820,10 @@ confirmation.
    collection must raise the specified dangling-reference error without first
    dereferencing reclaimed storage. The language need not mandate tombstones,
    dependent-pointer tables, or another specific VM representation. The first
-   concrete acceptance slice is the pinned native provider behind the String
-   `casefold` method; specify its UTF-8 buffer and length ABI, output ownership,
-   cleanup, provider discovery and packaging, and native-failure translation.
+   concrete acceptance slice is the pinned native provider behind String case
+   folding and NFC normalization; specify its UTF-8 buffer and length ABI,
+   output ownership, cleanup, provider discovery and packaging, and
+   native-failure translation.
 9. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
    `Resource` or `Closable` protocol and whether statically visible abandoned
    resources produce a compiler warning. Scoped block cleanup, explicit
@@ -2907,9 +2914,11 @@ confirmation.
     semantics, and their equality and hashing interaction.
 15. **String contract.** String instances are immutable, and
     their `casefold` method provides release-pinned, locale-independent Unicode
-    default case folding through a standard-library contract. Define encoding,
-    Unicode validity, indexing units, slicing, normalization policy, iteration,
-    and the remaining FFI conversion boundaries.
+    default case folding through a standard-library contract. Canonical NFC
+    normalization is also required, while its general API spelling remains
+    open. Define encoding, Unicode validity, indexing units, slicing, support
+    for other normalization forms, iteration, and the remaining FFI conversion
+    boundaries.
 16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and element, key, and value type inference. Literal

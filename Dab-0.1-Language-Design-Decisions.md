@@ -1763,15 +1763,10 @@ export list, separate linker, or conventional build phase. Access control
 determines whether a source unit may resolve a declaration. Successful source
 processing participates in the ordinary transactional Ring publication model.
 
-Each source unit is processed in two declaration phases. The compiler first
-collects every declaration name, generic parameter list, inheritance and
-protocol clause, and callable signature. It then resolves and checks
-declaration bodies against that complete header set.
-
-Declaration order inside a source unit is therefore semantically irrelevant.
-Functions may reference later functions, mutually recursive functions are
-valid, and classes or protocols may refer to declarations appearing later in
-the same unit:
+Declaration availability does not depend on textual order. Functions may
+reference later functions, mutually recursive functions are valid, and classes
+or protocols may refer to declarations appearing later in the same source
+unit:
 
 ```ruby
 def even(value : Int) : Bool
@@ -1783,15 +1778,39 @@ def odd(value : Int) : Bool
 end
 ```
 
-Duplicate or incompatible headers fail before any source-unit body or
-top-level statement executes. Header collection does not reorder executable
-top-level statements and does not make an uninitialized binding readable.
+This is a semantic guarantee, not a requirement for C++-style source headers or
+a prescribed compiler algorithm. An implementation may use deferred
+resolution, declaration placeholders, multiple internal passes, or another
+equivalent strategy. Parsing source does not require a declaration to have
+appeared earlier.
 
-The VM processor may accept an atomic batch of source units. It collects
-declaration headers across the entire batch before checking any body. Each
-source unit retains its own file-scoped namespace and `using` lookup
-environment, while declarations from every unit in the batch participate in
-body resolution.
+Every declaration in an atomic source batch is available before top-level
+execution begins. A top-level call may therefore target a declaration written
+later:
+
+```ruby
+foo()
+
+def foo : Nil
+  puts("foo")
+end
+```
+
+Executable bindings are different. Their initializers run in textual order,
+and a binding cannot be read before initialization:
+
+```ruby
+puts(value)  # compile-time error: value is not initialized
+let value = 42
+```
+
+Duplicate or incompatible declarations fail before any top-level statement
+executes.
+
+The VM processor may accept an atomic batch of source units. Declaration
+resolution spans the complete batch. Each source unit retains its own
+file-scoped namespace and `using` lookup environment, while declarations from
+every unit in the batch participate in body resolution.
 
 Declaration visibility and type checking do not depend on source-unit order,
 and cross-unit mutual recursion is valid within one batch. The complete batch

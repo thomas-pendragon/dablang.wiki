@@ -1046,6 +1046,40 @@ strings, and recursively literal Array, Set, and Map values. Calls, variable
 references, computed expressions, and object construction are not allowed as
 defaults. Nontrivial defaults belong in the method body.
 
+Conditional keyword arguments forward a nullable value while preserving the
+callee's declared default:
+
+```ruby
+def connect(host : String, timeout : Int = 5)
+end
+
+var timeout : Int? = nil
+connect(host: "example.com", timeout?: timeout) # equivalent to omitting timeout
+
+timeout = 0
+connect(host: "example.com", timeout?: timeout) # passes timeout: 0
+```
+
+The `?` belongs to the argument label: `name?: expression` means “supply
+`name:` only when the expression is not `nil`.” Its rules are:
+
+- the expression is evaluated exactly once at its ordinary argument-evaluation
+  position;
+- only `nil` causes omission; falsey values such as `false`, `0`, `""`, and
+  empty collections are passed normally;
+- after excluding `Nil`, the expression's remaining type must satisfy the
+  declared parameter contract;
+- the target parameter must declare a default, because omission must be a valid
+  call;
+- the default is materialized exactly as if the argument had not appeared; and
+- supplying both `name:` and `name?:`, or two conditional arguments for the
+  same parameter, is a compile-time duplicate-argument error regardless of
+  their runtime values.
+
+Conditional keyword arguments do not make explicit `nil` mean omission:
+`name: nil` remains an ordinary supplied value and must satisfy the parameter's
+declared type.
+
 Collection literal syntax is:
 
 ```ruby

@@ -88,9 +88,10 @@ def parse_arguments(values : const Array[out String]) : CommandLine
     end
   end
 
-  return CommandLine.new(files: files) if top.nil?
-
-  CommandLine.new(top: top, files: files)
+  CommandLine.new(
+    top?: top,
+    files: files
+  )
 end
 
 def counted_segment?(segment : String) : Bool
@@ -250,6 +251,9 @@ end
 - Options are recognized anywhere before `--`.
 - `--top`, `--top=`, and `-n` share one non-negative integer limit and reject
   duplicates.
+- The nullable parsed limit is forwarded through the confirmed `top?: top`
+  conditional-keyword syntax, so `nil` selects the initializer's declared
+  default while `0` remains an explicitly supplied limit.
 - `--help` and `-h` return immediately without opening input or constructing
   the Unicode decoder and segmenter.
 - All files contribute to one `Map[String, Int]`.

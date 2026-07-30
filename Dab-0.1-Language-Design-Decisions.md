@@ -2456,14 +2456,18 @@ confirmation.
 
 6. **Dispatch on partially initialized `self`.** Resolve the conflict between
    dynamic dispatch and subclass fields that remain uninitialized while
-   `super(...)` executes. The parked recommendation is a strict two-phase
-   initialization rule rather than C++-style hidden dispatch changes: until
-   every required field across the most-derived object is initialized, `self`
-   may be used only by the initialization machinery for field writes and the
-   required `super(...)` chain; it cannot escape or receive an ordinary method
-   call. A superclass initializer calling `self.setup()` is therefore a
-   compile-time error. Once initialization is complete, ordinary dynamic
-   dispatch begins with no constructor-specific lookup behavior.
+   `super(...)` executes. The parked recommendation is whole-image,
+   flow-checked two-phase initialization rather than C++-style hidden dispatch
+   changes. An ordinary method call on `self` is allowed only when final-image
+   analysis proves that, for every possible most-derived construction path
+   reaching that call, all required fields are initialized and `self` has not
+   escaped prematurely. If `Parent` has no subclasses in the sealed image, its
+   initializer may call `self.setup()` after completing all `Parent` fields.
+   If a later Ring adds a subclass with still-uninitialized required fields,
+   final validation must re-evaluate the call and reject the candidate unless
+   the complete construction flow is safe. Once initialization is complete,
+   ordinary dynamic dispatch begins with no constructor-specific lookup
+   behavior.
 
 ### Runtime and native boundary
 

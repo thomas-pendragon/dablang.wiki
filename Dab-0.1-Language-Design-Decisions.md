@@ -1937,11 +1937,36 @@ def function(value : String) : Result
 end
 ```
 
+Extensions may declare typed associated fields:
+
+```ruby
+extension Client+SSL
+  var @tls_enabled : Bool = false
+  var @tls_session : Session? = Nil
+  let @protocol_name : String = "TLS"
+end
+```
+
+Extension fields never alter inline class layout. They use the class's
+`EXTRA_INSTVARS` side-table storage for existing and future instances. Their
+names participate in the class-wide field namespace, so collisions with the
+class or another extension are compile-time errors.
+
+Associated fields use ordinary `let` and `var`, visibility, shallow constness,
+and type checking. Every extension field requires a default value valid for its
+declared type. Defaults are restricted to the already approved immutable scalar
+literals, including `Nil`. Missing side-table storage reads as the declared
+default, allowing lazy allocation on first write.
+
+A required non-null field without a valid literal default is rejected. Code
+instead uses a nullable field with lazy initialization or performs an explicit
+Ring migration before publishing a stronger invariant.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define whether extensions may add fields or protocol conformances.
+- Define whether and how extensions may add protocol conformances.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

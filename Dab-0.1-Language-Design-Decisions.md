@@ -2592,7 +2592,10 @@ confirmation.
 11. **Runtime reflection.** Define the read-only reflection surface of the
    sealed application image, dynamic invocation contracts, metadata
    availability, and exact failure behavior. Runtime structural mutation is
-   already forbidden.
+   already forbidden. Include inspection of the effective ordered method chain
+   and each layer's extension and Ring provenance so developers can explain
+   `replace`, `prepend`, `append`, and `around` composition without
+   reconstructing installation history manually.
 12. **Runtime error taxonomy.** Assign exact public error classes to structural
     mutation, dangling `unowned` access, dispatch ambiguity, failed dynamic
     argument binding, and native-boundary failures where the current text names
@@ -2674,7 +2677,13 @@ confirmation.
 
 18. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
     compatibility with the common `weak` and `unowned` contracts. Per-class and
-    per-object GC/ARC mixing remains excluded.
+    per-object GC/ARC mixing remains excluded. GC-authored programs may contain
+    strong reference cycles that are correct under tracing GC but leak under
+    ARC, so selecting ARC cannot be advertised as operationally transparent
+    without an ownership audit. Define an opt-in ARC-readiness analyzer,
+    including diagnostics for statically evident cycles and guidance for
+    intentional cycles that require `weak` or `unowned`; ordinary Dab 0.1 GC
+    builds should not warn merely because a sound GC-managed cycle exists.
 19. **Explicit wrapper results.** Decide whether later Dab adds nominal
     `Optional[T]`, `Result[T, E]`, or similar wrappers alongside transparent
     unions and `as?`.

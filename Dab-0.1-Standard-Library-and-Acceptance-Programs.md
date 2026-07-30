@@ -95,6 +95,8 @@ These two invocations have identical behavior.
 
 `-n N` is an exact short alias for `--top N`. Both forms use the same integer
 parsing, validation, defaulting, error classification, and output semantics.
+The long option also accepts an attached value: `--top=N` is exactly
+equivalent to `--top N`.
 
 `N` must be a non-negative integer. `--top 0` is valid, succeeds, and emits no
 frequency rows. A negative or non-integer value is a command-line validation

@@ -2527,18 +2527,52 @@ confirmation.
     randomness, runtime reflection, or other effectful state. The compiler
     verifies purity transitively and may evaluate a pure call at compile time
     when every input is a compile-time value; the same function remains callable
-    at runtime. Still decide whether pure functions may allocate values, raise
-    deterministic errors, accept pure callable parameters, read immutable
-    image constants, or appear in defaults and annotation arguments. Keep this
-    semantic purity guarantee distinct from a possible later `constexpr` or
-    compile-time-required spelling. A `pure def` written lexically inside a
-    class is a type-scoped function, not an instance or class method: it has no
-    receiver, is available through bare lexical lookup inside that class, and
-    may be explicitly type-qualified from outside according to its visibility.
-    Built-in arithmetic and other compiler-verified pure primitives remain
-    usable from pure functions. Still define qualification syntax, collision
-    rules with instance and class methods, generic-type-parameter access, and
-    how user-defined operators prove purity.
+    at runtime.
+
+    The parked proposal allows a pure call in a default value, declared field
+    default, or annotation argument when every argument is itself a compile-time
+    value and evaluation produces a value permitted in that context:
+
+    ```ruby
+    pure def default_port(scheme : String) : Int
+      scheme == "https" ? 443 : 80
+    end
+
+    pure def replacement_message(name : String) : String
+      "use " + name
+    end
+
+    def connect(port : Int = default_port("https"))
+      # ...
+    end
+
+    [deprecated(replacement_message("send"))]
+    def receive
+      # ...
+    end
+    ```
+
+    Such a context requires compile-time completion. Exceeding the deterministic
+    evaluator budget, raising an error, or producing a nonrepresentable result
+    is a compilation error; it never silently becomes runtime default or
+    metadata evaluation. A collection result is stored as immutable image data
+    and freshly materialized for each defaulted call under the existing
+    no-shared-default rule.
+
+    A `pure def` written lexically inside a class is a type-scoped function, not
+    an instance or class method: it has no receiver, is available through bare
+    lexical lookup inside that class, and may be explicitly type-qualified from
+    outside according to its visibility. Built-in arithmetic and other
+    compiler-verified pure primitives remain usable from pure functions.
+
+    Still decide whether pure functions may allocate non-literal values, raise
+    deterministic errors during ordinary runtime calls, accept pure callable
+    parameters, read immutable image constants, or evaluate a pure declaration
+    introduced in the same Ring without violating the candidate non-execution
+    boundary. Also define qualification syntax, collision rules with instance
+    and class methods, generic-type-parameter access, evaluator budgets, and
+    how user-defined operators prove purity. Keep semantic purity distinct from
+    a possible later compile-time-required declaration spelling.
 13. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.

@@ -24,6 +24,7 @@ class CommandLine
   public let @top : Int = 20
   public let @files : const Array[String] = []
   public let @help : Bool = false
+  public let @stdin : Bool = false
 
   autoinitialize
 end
@@ -63,11 +64,10 @@ class CommandLineParser
       end
     end
 
-    @files.push!("-") if @files.empty?
-
     CommandLine.new(
       top?: @top,
-      files: @files
+      files: @files,
+      stdin: @files.empty?
     )
   end
 
@@ -218,6 +218,8 @@ begin
 
   let counter = Counter.new(stdin)
 
+  counter.process!("-") if command_line.stdin?
+
   for filename in command_line.files
     counter.process!(filename)
   end
@@ -235,8 +237,9 @@ end
 
 ## Behavior represented by the source
 
-- The parser normalizes no file arguments to one `"-"` source, so the
-  processing layer does not make a separate stdin-selection decision.
+- `CommandLine.stdin?` is set by the parser when no file arguments were
+  supplied; the processing layer follows that decision without inspecting the
+  file list.
 - Each `-` reads from the current position of the same borrowed `stdin`.
 - Files are opened in argument order and closed by the scoped `File.open`
   block.

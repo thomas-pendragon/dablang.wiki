@@ -190,6 +190,7 @@ def write_help!(output : OutputStream)
     Repeated identical filename arguments are processed once.
     Repeated '-' arguments before '--' select standard input once.
     Input must be valid UTF-8.
+    Tied counts are ordered by normalized Unicode scalar sequence.
   HELP
 end
 

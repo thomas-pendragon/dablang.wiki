@@ -2066,11 +2066,40 @@ extension atomically reverses its contributions across all affected
 applications and removes its rule for applications materialized later. The
 complete affected candidate world must validate before publication.
 
+Named extensions may target a protocol's stateless default-method surface:
+
+```ruby
+extension Iterable[T]+Algorithms
+  def to_array : Array[T]
+    let result = Array[T].new
+
+    each do |value|
+      result.push!(value)
+    end
+
+    result
+  end
+end
+```
+
+A protocol extension may add a default method or use `replace`, `prepend`,
+`append`, `around`, and `delete` on an existing protocol default
+implementation. It cannot declare fields, constructors, associated storage,
+protocol inheritance changes, or new abstract requirements in Dab 0.1.
+
+A concrete class implementation continues to override a protocol default.
+Existing and future conforming classes receive the extended default only when
+they do not provide their own implementation. Generic-family, uniqueness,
+installation-order, and reversible-removal rules work as for class-family
+extensions. Candidate-world validation ensures that no active conformance loses
+its required callable contract.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define whether named extensions may target protocols and their defaults.
+- Define whether top-level `let` and `var` bindings persist as namespace-scoped
+  VM state or remain source-unit locals.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

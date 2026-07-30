@@ -152,8 +152,8 @@ The entry unit uses a bare standard-library process scope:
 
 ```ruby
 arguments         : const Array[String]
-program_name      : String
-startup_directory : Path
+program_name      : const String
+startup_directory : const Path
 env               : const Map[String, String]
 stdin             : InputStream
 stdout            : OutputStream

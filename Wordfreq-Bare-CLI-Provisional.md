@@ -48,51 +48,53 @@ class CommandLine
   end
 end
 
-def parse_top(text : String) : Int
-  let value : Int? = Int.parse?(text)
+class CommandLineParser
+  def parse_arguments(values : const Array[out String]) : CommandLine
+    var top : Int? = nil
+    let files : Array[String] = []
+    let remaining : Array[String] = values.shallow_copy
+    var option_mode = true
 
-  raise UsageError.new("invalid value for --top: '#{text}'") if value.nil?
-  raise UsageError.new("--top must be non-negative: '#{text}'") if value < 0
+    while !remaining.empty?
+      let argument = remaining.shift!
 
-  value
-end
+      unless option_mode
+        files.push!(argument)
+        next
+      end
 
-def parse_arguments(values : const Array[out String]) : CommandLine
-  var top : Int? = nil
-  let files : Array[String] = []
-  let remaining : Array[String] = values.shallow_copy
-  var option_mode = true
-
-  while !remaining.empty?
-    let argument = remaining.shift!
-
-    unless option_mode
-      files.push!(argument)
-      next
+      if argument == "--"
+        option_mode = false
+      elsif argument == "--help" || argument == "-h"
+        return CommandLine.new(help: true)
+      elsif argument == "--top" || argument == "-n"
+        raise UsageError.new("--top may be specified only once") unless top.nil?
+        raise UsageError.new("missing value for #{argument}") if remaining.empty?
+        top = parse_top(remaining.shift!)
+      elsif argument.start_with?("--top=")
+        raise UsageError.new("--top may be specified only once") unless top.nil?
+        top = parse_top(argument.delete_prefix("--top="))
+      elsif argument.start_with?("-") && argument != "-"
+        raise UsageError.new("unknown option: '#{argument}'")
+      else
+        files.push!(argument)
+      end
     end
 
-    if argument == "--"
-      option_mode = false
-    elsif argument == "--help" || argument == "-h"
-      return CommandLine.new(help: true)
-    elsif argument == "--top" || argument == "-n"
-      raise UsageError.new("--top may be specified only once") unless top.nil?
-      raise UsageError.new("missing value for #{argument}") if remaining.empty?
-      top = parse_top(remaining.shift!)
-    elsif argument.start_with?("--top=")
-      raise UsageError.new("--top may be specified only once") unless top.nil?
-      top = parse_top(argument.delete_prefix("--top="))
-    elsif argument.start_with?("-") && argument != "-"
-      raise UsageError.new("unknown option: '#{argument}'")
-    else
-      files.push!(argument)
-    end
+    CommandLine.new(
+      top?: top,
+      files: files
+    )
   end
 
-  CommandLine.new(
-    top?: top,
-    files: files
-  )
+  private def parse_top(text : String) : Int
+    let value : Int? = Int.parse?(text)
+
+    raise UsageError.new("invalid value for --top: '#{text}'") if value.nil?
+    raise UsageError.new("--top must be non-negative: '#{text}'") if value < 0
+
+    value
+  end
 end
 
 def counted_segment?(segment : String) : Bool
@@ -225,7 +227,7 @@ def write_processing_error!(
 end
 
 begin
-  let command_line = parse_arguments(arguments)
+  let command_line = CommandLineParser.new.parse_arguments(arguments)
 
   if command_line.help?
     write_help!(stdout)

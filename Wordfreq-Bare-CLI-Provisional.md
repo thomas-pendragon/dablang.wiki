@@ -122,8 +122,8 @@ class Counter
   end
 
   private def counted_segment?(segment : String)
-    segment.unicode_scalars.any? do |scalar|
-      scalar.letter? || scalar.number?
+    segment.any? do |character|
+      character.letter? || character.number?
     end
   end
 
@@ -219,7 +219,11 @@ begin
     end
   end
 
-  write_results!(counter.counts, command_line.top, stdout)
+  write_results!(
+    counts: counter.counts,
+    limit: command_line.top,
+    output: stdout
+  )
   return 0
 rescue usage_error : UsageError
   write_usage_error!(program_name, usage_error, stderr)
@@ -269,8 +273,8 @@ The program makes the following design proposals visible:
 | --- | --- |
 | Integer parsing | `Int.parse(text, base: 10) : Int?` and strict `Int.parse!(text, base: 10) : Int`; omitting `base` selects decimal |
 | String prefixes | `start_with?` and immutable `delete_prefix` |
-| String Unicode | `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
-| Unicode scalar | `letter?` and `number?` |
+| String Unicode | default Character iteration, explicit low-level `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
+| Character | one extended grapheme cluster; `letter?` and `number?` inspect its constituent Unicode properties |
 | Map | `get`, `set!`, and an `entries` array whose elements expose `key` and `value` |
 | Array | `shallow_copy`, `shift!`, `empty?`, `any?`, and comparator-based `sort!` |
 | Set | the empty literal `{,}`, `add!`, `empty?`, and iteration over unique values |
@@ -292,16 +296,16 @@ an alternate interpretation selected by context.
 
 `UTF8.strict_decoder` returns the incremental decoder object itself. It does
 not return or yield one Unicode code point at a time. Its `push!` blocks receive
-decoded String chunks; code-point iteration begins later through
-`string.unicode_scalars`.
+decoded String chunks. Ordinary text iteration begins later through
+the String itself; `string.unicode_scalars` is an explicit lower-level view.
 
 `for value in collection` and `collection.each do |value|` consume the same
 iteration protocol, but they are not syntactic synonyms. A `for` body is a
 lexical loop body, so its `break` and `next` target that loop and `return`
 returns from the enclosing callable. An `each` body is a closure under Dab's
 confirmed closure rules; its `return` returns only from that closure, and it
-cannot use `break` or `next` to control the iterator. The scalar predicate uses
-`any?` because that directly expresses the required Boolean reduction.
+cannot use `break` or `next` to control the iterator. The Character predicate
+uses `any?` because that directly expresses the required Boolean reduction.
 
 ## Deliberately provisional choices
 

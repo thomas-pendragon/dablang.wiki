@@ -872,6 +872,23 @@ post-construction instance mutation. The precise field, initializer, subclass,
 dynamic-field, internal-cache, and class-object-state restrictions remain in
 parked question 7G.
 
+Ordinary String operations are character-oriented. A `Character` is one
+extended grapheme cluster according to the Unicode data version pinned for the
+Dab release. Iterating a String yields those Character values, so a
+user-perceived character such as a base letter plus combining marks is not
+silently split into unrelated elements. Collection-style String operations
+such as `any?` use the same Character iteration.
+
+`String#unicode_scalars` remains available as an explicitly lower-level view
+for algorithms whose contract is defined in Unicode scalar values, such as the
+locale-independent tie-break ordering used by `wordfreq`. Byte access is a
+separate encoding operation and is not the default String iteration model.
+
+`Character#letter?` and `Character#number?` return true when the grapheme
+cluster contains at least one scalar with the corresponding Unicode Letter or
+Number general category. They use the same pinned Unicode data as segmentation
+and normalization.
+
 `Path` is also immutable:
 
 ```ruby

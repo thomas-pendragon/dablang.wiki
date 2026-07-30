@@ -1,0 +1,79 @@
+# Dab 0.1 Standard Library and Acceptance Programs
+
+**Status:** active example-driven design track<br>
+**Scenario:** B — incremental modernization of the existing Dab implementation<br>
+**Started:** 2026-07-30
+
+This page designs the Dab 0.1 standard library through complete representative
+programs. It complements the
+[language design baseline](Dab-0.1-Language-Design-Decisions): the language page
+owns general semantics, while this page owns concrete library contracts and the
+programs that exercise them.
+
+## Method
+
+Each acceptance program must produce:
+
+- canonical Dab source that reads as a complete program rather than an isolated
+  syntax example;
+- the standard-library types and callable contracts required by that source;
+- any language semantics exposed or challenged by the program;
+- the compiler and VM capabilities required to execute it;
+- behavioral acceptance tests, including failures and edge cases.
+
+Examples drive design but do not silently decide it. An API or semantic choice
+remains proposed until the owner confirms it in the MASTER THREAD. Confirmed
+general language semantics are copied into the language design baseline;
+confirmed library contracts remain here.
+
+## Program sequence
+
+1. **Word-frequency CLI — confirmed first program.** Exercise command-line
+   arguments, files and standard input, UTF-8 text, iteration, strings,
+   collections, sorting, errors, resource cleanup, standard output and error,
+   and process exit status.
+2. **JSON HTTP service — proposed later program.** Exercise networking,
+   serialization, routing, concurrency, cancellation, and structured errors.
+3. **SQLite-backed application — proposed later program.** Exercise FFI,
+   resource lifetimes, transactions, timestamps, and domain modeling.
+4. **Reusable library plus executable — proposed later program.** Exercise
+   namespaces, public API design, testing, packaging, and documentation.
+
+Only the first program is currently selected. The later sequence is a working
+proposal and may change as the first program exposes dependencies.
+
+## Program 1: word-frequency CLI
+
+### Confirmed purpose
+
+Build a Unix-style command-line program that reads text from files or standard
+input and prints the most frequent words. It must be substantial enough to
+force coherent foundational library contracts while remaining small enough to
+specify and implement end to end.
+
+### Design areas
+
+- executable entry point and process exit contract;
+- command-line argument representation and parsing;
+- stdin, stdout, stderr, and filesystem paths;
+- deterministic file ownership and cleanup;
+- buffered byte and text streams;
+- UTF-8 decoding and invalid-input behavior;
+- word segmentation, case handling, and normalization;
+- `Map` counting, sorting, and deterministic tie-breaking;
+- integer parsing and numeric failure behavior;
+- user-facing diagnostics and testability.
+
+### Open design sequence
+
+Resolve these one at a time:
+
+1. exact command invocation, inputs, outputs, and exit statuses;
+2. command-line argument API;
+3. path, file, and stream API;
+4. UTF-8 decoding and word definition;
+5. collection and sorting API;
+6. error and diagnostic mapping;
+7. complete canonical Dab source;
+8. behavioral acceptance suite.
+

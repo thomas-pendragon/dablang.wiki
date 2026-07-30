@@ -2706,7 +2706,9 @@ confirmation.
 17. **Minimum standard library.** Define the Dab 0.1 supported contracts for
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose
-    acceptance programs.
+    acceptance programs. Concrete programs and library contracts are developed
+    in [Dab 0.1 Standard Library and Acceptance
+    Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
 
 ### Explicitly deferred beyond Dab 0.1
 

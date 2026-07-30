@@ -1894,12 +1894,33 @@ types, result, visibility, and mutability contract. Changing a signature
 requires an explicit `delete` followed by an ordinary `def`, rather than hiding
 the contract change inside `replace`.
 
+Method layers compose in VM installation order, with the newest layer
+outermost. For example, if `Client+Tracing` installs an `around request` layer
+and `Client+SSL` installs another one later, invocation enters `SSL`, then
+`Tracing`, then the original method, and unwinds in the opposite order:
+
+```text
+ssl before
+trace before
+original
+trace after
+ssl after
+```
+
+Consequently, `super()` walks from newer layers through older layers to the
+original implementation. Later `prepend` bodies run earlier, and later
+`append` bodies run later. Extension names provide stable identity and audit
+metadata but do not establish alphabetical priority.
+
+Across Rings, persistent VM installation history defines the order. Within one
+atomic source batch, supplied source-unit order and textual extension order
+define installation order.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define deterministic composition order when multiple named extensions patch
-  the same selector.
+- Define how `replace` and `delete` affect an existing layered method chain.
 - Define whether extensions may add fields or protocol conformances.
 
 Further design questions should be resolved one at a time in the MASTER THREAD

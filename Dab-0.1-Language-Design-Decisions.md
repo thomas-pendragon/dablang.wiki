@@ -866,6 +866,17 @@ performs no filesystem access, does not require the path to exist, and preserves
 whether the supplied form is relative or absolute. Filesystem errors belong to
 later operations that actually open, inspect, or modify a path.
 
+Path uses `/` for lexical joining:
+
+```ruby
+let config = current_directory / "config" / "dab.toml"
+```
+
+The operator has one callable contract whose right operand is `Path | String`;
+this is union-typed argument handling, not overloading. It returns a new Path
+and performs no filesystem access. The behavior of an absolute right operand
+remains to be decided.
+
 Dab 0.1 standardizes locale-independent Unicode default case folding:
 
 ```ruby
@@ -2952,9 +2963,10 @@ confirmation.
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose
     acceptance programs. `Path` is already fixed as an immutable class, while
-    `Path.new(String)` is fixed as non-accessing lexical construction. Platform
-    representation, resolution, comparison, and filesystem interaction remain
-    to be specified. Concrete programs and library contracts are developed in
+    `Path.new(String)` and `/` are fixed as non-accessing lexical construction
+    and joining. Absolute-right-operand behavior, platform representation,
+    resolution, comparison, and filesystem interaction remain to be specified.
+    Concrete programs and library contracts are developed in
     [Dab 0.1 Standard Library and Acceptance
     Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
 

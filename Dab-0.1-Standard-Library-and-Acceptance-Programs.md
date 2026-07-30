@@ -277,6 +277,16 @@ It does not require the path to exist and preserves relative versus absolute
 form. The bare `wordfreq` implementation converts each non-`-` positional input
 with this constructor before attempting to open it.
 
+Path uses `/` for lexical joining with a `Path | String` component and returns
+a new value:
+
+```ruby
+let fixture = startup_directory / "fixtures" / "novel.txt"
+```
+
+Joining does not touch the filesystem. Absolute-right-operand behavior remains
+open.
+
 `env` is a `const Map[String, String]` snapshot captured at CLI startup.
 Process-global environment mutation, if any, is a separate future API and
 cannot be performed through this Map.

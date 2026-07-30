@@ -25,7 +25,11 @@ class CommandLine
   let @files : const Array[String]
   let @help : Bool
 
-  initialize(top : Int, files : const Array[String], help : Bool)
+  initialize(
+    top : Int = 20,
+    files : const Array[String] = [],
+    help : Bool = false
+  )
     @top = top
     @files = files
     @help = help
@@ -65,7 +69,7 @@ def parse_arguments(values : const Array[out String]) : CommandLine
     if option_mode && argument == "--"
       option_mode = false
     elsif option_mode && (argument == "--help" || argument == "-h")
-      return CommandLine.new(20, [], true)
+      return CommandLine.new(help: true)
     elsif option_mode && argument == "--top"
       raise UsageError.new("--top may be specified only once") unless top.nil?
       raise UsageError.new("missing value for --top") if remaining.empty?
@@ -84,7 +88,9 @@ def parse_arguments(values : const Array[out String]) : CommandLine
     end
   end
 
-  CommandLine.new(top ?? 20, files, false)
+  return CommandLine.new(files: files) if top.nil?
+
+  CommandLine.new(top: top, files: files)
 end
 
 def counted_segment?(segment : String) : Bool

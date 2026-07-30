@@ -49,7 +49,9 @@ class CommandLineParser
         next
       end
 
-      if argument == "--"
+      if argument == "-"
+        @stdin = true
+      elsif argument == "--"
         @option_mode = false
       elsif argument == "--help" || argument == "-h"
         return CommandLine.new(help: true)
@@ -58,28 +60,22 @@ class CommandLineParser
         @top = parse_top(@remaining.shift!)
       elsif argument.start_with?("--top=")
         @top = parse_top(argument.delete_prefix("--top="))
-      elsif argument.start_with?("-") && argument != "-"
+      elsif argument.start_with?("-")
         raise UsageError.new("unknown option: '#{argument}'")
       else
         add_source!(argument)
       end
     end
 
-    @stdin = true if @files.empty?
-
     CommandLine.new(
       top?: @top,
       files: @files,
-      stdin: stdin?
+      stdin: stdin? || @files.empty?
     )
   end
 
   private def add_source!(argument : String)
-    if argument == "-"
-      @stdin = true
-    else
-      @files.add!(argument)
-    end
+    @files.add!(argument)
   end
 
   private def parse_top(text : String) : Int
@@ -248,11 +244,11 @@ end
 
 ## Behavior represented by the source
 
-- `CommandLine.stdin?` is set by the parser when no file arguments were
-  supplied or when at least one explicit `-` was present; `-` is not retained
-  in `CommandLine.files`.
-- Multiple `-` arguments select the same borrowed `stdin` once. It is processed
-  before the named files.
+- Before `--`, one or more explicit `-` arguments select the same borrowed
+  `stdin` once and are not retained in `CommandLine.files`. If the resulting
+  file Set is empty, stdin is also selected by default.
+- After `--`, every token is a literal filename, including `-`; a literal `-`
+  is retained in `CommandLine.files`.
 - Repeated occurrences of the same named file collapse to one Set member, just
   as repeated `-` arguments collapse to one stdin selection.
 - Named files are closed by the scoped `File.open` block. Their processing
@@ -323,7 +319,8 @@ This specimen makes several concrete choices solely so it can be complete:
 
 - encountering `--help` returns immediately and ignores every later argument;
 - an attached short form such as `-n10` is rejected as an unknown option;
-- one or more `-` arguments select a single stdin pass before the named files;
+- before `--`, one or more `-` arguments select a single stdin pass before the
+  named files; after `--`, `-` is a literal filename;
 - `File.open(Path)` means read-only binary input and its block argument
   conforms to `InputStream`;
 - exact diagnostic text is shown but is not yet a confirmed stable interface;

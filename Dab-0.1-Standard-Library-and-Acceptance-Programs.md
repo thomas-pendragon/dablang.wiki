@@ -70,17 +70,19 @@ and emits one aggregate frequency table:
 wordfreq chapter1.txt chapter2.txt chapter3.txt
 ```
 
-A positional `-` represents `stdin`, including when mixed with file paths. All
-sources contribute to the same aggregate corpus:
+Before `--`, a positional `-` represents `stdin`, including when mixed with
+file paths. All sources contribute to the same aggregate corpus:
 
 ```text
 cat notes.txt | wordfreq chapter.txt - appendix.txt
 ```
 
 The parsed named-file collection is a `Set[String]`. Repeating the same path
-selects that named source once, and one or more positional `-` arguments select
-one stdin pass. The Set iteration-order contract remains an explicit standard
-library decision; aggregate frequency results do not depend on that order.
+selects that named source once, and one or more pre-terminator `-` arguments
+select one stdin pass. After `--`, every token is a literal path, so `-` names a
+file rather than stdin. The Set iteration-order contract remains an explicit
+standard library decision; aggregate frequency results do not depend on that
+order.
 
 The aggregate is all-or-nothing. If any requested file cannot be opened,
 cannot be read completely, or fails strict UTF-8 decoding, the complete

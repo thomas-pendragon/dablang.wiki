@@ -118,6 +118,11 @@ The process status contract is:
 All three implementations use the same classification. Expected failures are
 reported through `stderr`; frequency rows belong only on `stdout`.
 
+`--help` is a successful early-exit path. It writes the command's help text to
+`stdout`, returns status `0`, and does not open or read any input or initialize
+the Unicode provider. The bare implementation's committed help bytes are the
+golden result that the structured parser and declarative DSL must generate.
+
 Rows are ordered by descending count. Equal counts are ordered by ascending,
 locale-independent Unicode scalar sequence of the normalized word. The
 normalization algorithm remains to be selected, but output ordering never

@@ -1691,8 +1691,7 @@ The namespace directive:
 A file without a namespace directive contributes to the root namespace.
 A namespace has no runtime identity, superclass, fields, methods, or value
 representation. Namespaced functions are declarations resolved through the
-namespace, not methods on a hidden namespace object. The `module` keyword is
-reserved for a separate code, dependency, and loading system.
+namespace, not methods on a hidden namespace object.
 
 `using` may import a namespace's direct declarations, one exact declaration,
 or declarations matching a simple pattern:
@@ -1747,10 +1746,27 @@ resolves the ambiguity. Lexical value bindings continue to shadow declaration
 names in value and bare-call contexts under the general lexical-shadowing
 rule.
 
+Namespaces and `using` directives exist only to resolve names inside one source
+unit. A source unit is processed directly against the current VM world:
+
+1. its names resolve against declarations available in the input VM state and
+   declarations supplied by the source unit;
+2. processing installs the resulting classes, protocols, functions, and other
+   declarations into the isolated candidate VM state;
+3. namespace-qualified declaration identities, such as
+   `Net.HTTP.Downloader`, persist in that VM state;
+4. `using` directives do not persist as runtime dependencies because every
+   reference has already been resolved.
+
+Dab 0.1 has no language-level module object, module loader, dependency graph,
+export list, separate linker, or conventional build phase. Access control
+determines whether a source unit may resolve a declaration. Successful source
+processing participates in the ordinary transactional Ring publication model.
+
 ## Known open design edges
 
-- Define modules as code, dependency, loading, and visibility units distinct
-  from namespaces.
+- Define declaration collection, forward references, and mutual recursion
+  within a source unit.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

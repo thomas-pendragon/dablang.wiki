@@ -66,23 +66,24 @@ def parse_arguments(values : const Array[out String]) : CommandLine
   while !remaining.empty?
     let argument = remaining.shift!
 
-    if option_mode
-      if argument == "--"
-        option_mode = false
-      elsif argument == "--help" || argument == "-h"
-        return CommandLine.new(help: true)
-      elsif argument == "--top" || argument == "-n"
-        raise UsageError.new("--top may be specified only once") unless top.nil?
-        raise UsageError.new("missing value for #{argument}") if remaining.empty?
-        top = parse_top(remaining.shift!)
-      elsif argument.start_with?("--top=")
-        raise UsageError.new("--top may be specified only once") unless top.nil?
-        top = parse_top(argument.delete_prefix("--top="))
-      elsif argument.start_with?("-") && argument != "-"
-        raise UsageError.new("unknown option: '#{argument}'")
-      else
-        files.push!(argument)
-      end
+    unless option_mode
+      files.push!(argument)
+      next
+    end
+
+    if argument == "--"
+      option_mode = false
+    elsif argument == "--help" || argument == "-h"
+      return CommandLine.new(help: true)
+    elsif argument == "--top" || argument == "-n"
+      raise UsageError.new("--top may be specified only once") unless top.nil?
+      raise UsageError.new("missing value for #{argument}") if remaining.empty?
+      top = parse_top(remaining.shift!)
+    elsif argument.start_with?("--top=")
+      raise UsageError.new("--top may be specified only once") unless top.nil?
+      top = parse_top(argument.delete_prefix("--top="))
+    elsif argument.start_with?("-") && argument != "-"
+      raise UsageError.new("unknown option: '#{argument}'")
     else
       files.push!(argument)
     end

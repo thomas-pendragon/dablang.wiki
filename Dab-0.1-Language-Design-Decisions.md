@@ -861,6 +861,11 @@ operations return new Path values. A Path does not mutate merely because the
 process working directory changes; resolution against a working directory is
 an explicit operation that produces another value.
 
+`Path.new(text : String)` constructs a lexical Path value. Construction
+performs no filesystem access, does not require the path to exist, and preserves
+whether the supplied form is relative or absolute. Filesystem errors belong to
+later operations that actually open, inspect, or modify a path.
+
 Dab 0.1 standardizes locale-independent Unicode default case folding:
 
 ```ruby
@@ -2947,9 +2952,10 @@ confirmation.
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose
     acceptance programs. `Path` is already fixed as an immutable class, while
-    its construction, platform representation, resolution, comparison, and
-    filesystem interaction remain to be specified. Concrete programs and
-    library contracts are developed in [Dab 0.1 Standard Library and Acceptance
+    `Path.new(String)` is fixed as non-accessing lexical construction. Platform
+    representation, resolution, comparison, and filesystem interaction remain
+    to be specified. Concrete programs and library contracts are developed in
+    [Dab 0.1 Standard Library and Acceptance
     Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
 
 ### Explicitly deferred beyond Dab 0.1

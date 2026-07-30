@@ -272,6 +272,11 @@ let observed_now = current_directory
 Joining, normalization, and component operations produce new values rather
 than changing an existing path.
 
+`Path.new(text : String)` constructs a lexical path without filesystem access.
+It does not require the path to exist and preserves relative versus absolute
+form. The bare `wordfreq` implementation converts each non-`-` positional input
+with this constructor before attempting to open it.
+
 `env` is a `const Map[String, String]` snapshot captured at CLI startup.
 Process-global environment mutation, if any, is a separate future API and
 cannot be performed through this Map.

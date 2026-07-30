@@ -21,19 +21,11 @@ class UsageError < Error
 end
 
 class CommandLine
-  public let @top : Int
-  public let @files : const Array[String]
-  public let @help : Bool
+  public let @top : Int = 20
+  public let @files : const Array[String] = []
+  public let @help : Bool = false
 
-  initialize(
-    top : Int = 20,
-    files : const Array[String] = [],
-    help : Bool = false
-  )
-    @top = top
-    @files = files
-    @help = help
-  end
+  autoinitialize
 end
 
 class CommandLineParser

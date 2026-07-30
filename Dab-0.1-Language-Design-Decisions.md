@@ -1254,6 +1254,57 @@ class IPAddress
 end
 ```
 
+For data-carrying classes, `autoinitialize` generates the initializer from
+public instance fields:
+
+```ruby
+class CommandLine
+  public let @top : Int = 20
+  public let @files : const Array[String] = []
+  public let @help : Bool = false
+
+  autoinitialize
+end
+```
+
+This is equivalent to:
+
+```ruby
+initialize(
+  top : Int = 20,
+  files : const Array[String] = [],
+  help : Bool = false
+)
+  @top = top
+  @files = files
+  @help = help
+end
+```
+
+The generated-construction rules are:
+
+- public instance fields declared directly in the class become parameters in
+  field declaration order;
+- a field without a default produces a required parameter;
+- a field with a default produces an optional parameter with the same default;
+- collection defaults follow the ordinary fresh-per-omitted-call
+  materialization rule, so separate objects do not share a default collection;
+- the generated initializer assigns each parameter directly to its field and
+  is checked by the ordinary field-initialization invariant;
+- non-public fields are not exposed as parameters and must already have valid
+  field defaults, otherwise `autoinitialize` is a compile-time error;
+- ordinary superclass initialization rules still apply, including the need for
+  a valid implicit `super()` when one is required;
+- `autoinitialize` and an explicit `initialize` declaration are mutually
+  exclusive; and
+- the generated parameters use the normal positional and keyword argument
+  rules, including conditional keyword arguments.
+
+`autoinitialize` is construction shorthand, not a new object category. Dab 0.1
+does not introduce `struct` as an alias for this feature. A future `struct`
+design would require an independent decision about value semantics, copying,
+identity, equality, layout, boxing, GC, FFI, and inheritance.
+
 ## 10. Field model
 
 Fields use the same declaration syntax as local variables, with mandatory `@`

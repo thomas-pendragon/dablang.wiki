@@ -126,9 +126,11 @@ materialized by a much later Ring. Its signature remains available for static
 checking throughout that period.
 
 Calling an unresolved external declaration raises a catchable runtime
-`NotMaterializedError`. Once a later Ring installs an implementation, calls in
-that Ring's resulting world and subsequent Rings use the installed
-implementation.
+`NotMaterializedError`. If Ring N installs an implementation into its output
+image, Ring N itself still observes the unresolved input declaration. The
+implementation becomes callable only when Ring N+1 starts from that output
+image, and remains callable in subsequent Rings and the final application
+unless another later transformation changes it.
 
 Rings are general transformations of a structural VM definition image, not
 append-only linkage layers and not successive periods of application
@@ -142,6 +144,26 @@ The scratch VM has a temporary heap so transformation code can use ordinary Dab
 objects. That heap is never serialized into the next Ring. Arbitrary instances
 created while a Ring runs, their identities, and their object graphs disappear
 when that Ring finishes.
+
+Each Ring therefore has two strictly separated worlds:
+
+- an immutable execution world loaded from the previous Ring's image;
+- a mutable candidate-output image initialized from that input and populated
+  through transformation APIs.
+
+Ordinary name lookup, dispatch, reflection, allocation, and type checks during
+Ring N consult only its immutable input world. Candidate definitions may be
+inspected and composed through explicit transformation handles, but those
+handles are image-builder metadata, not runtime class or function objects.
+They cannot be instantiated, invoked, or discovered through ordinary
+reflection in Ring N.
+
+Transformation queries such as `class_exists?` observe the evolving candidate
+image, including mutations already recorded earlier in the same Ring. This
+allows generators to conditionally create, inspect, extend, or connect
+candidate definitions. It does not make those definitions executable in the
+current Ring. Every executable mutation becomes observable only after the
+candidate has been validated, published, and loaded as Ring N+1's input.
 
 The persisted Ring result contains only validated structural state needed to
 construct the next VM image: declaration identities and contracts, layouts and
@@ -160,8 +182,8 @@ creates a new, unrelated class and does not rebind old references.
 Dab 0.1 introduces no dedicated class-layout migration syntax, automatic
 instance migration, or migration hook for in-place class replacement because
 no application instance heap crosses a Ring boundary. Scratch objects remain
-tied to the class layout active when they were allocated and are never
-reinterpreted in place under a replacement layout.
+tied to Ring N's immutable input class layout. A replacement recorded in Ring
+N's candidate output never changes or reinterprets those scratch objects.
 
 A replacement may change declared fields, byte layout, or the GC tracing map.
 Before the application image can be sealed, the VM must validate the final
@@ -179,19 +201,19 @@ them directly, as in Dab's ORM generator.
 Every successfully completed Ring produces a complete, internally valid
 structural image capable of booting the next scratch transformation VM. It does
 not start the application. Source for Ring N is compiled against the static
-declaration world produced by Ring N-1. While Ring N executes, it may
-dynamically use scratch objects and candidate declarations through returned
-references and reflection, but code already compiled for Ring N does not
-retroactively gain static knowledge of new names or signatures. The transformed
-declarations become statically visible when Ring N+1 is compiled.
+declaration world produced by Ring N-1. Ring N cannot use a class, method,
+function, implementation, extension, or other structural change that it adds
+to its candidate output. Those transformed declarations become both
+statically and dynamically visible only when Ring N+1 is compiled and started.
 
 Producing a Ring is transactional with respect to VM state. Ring execution
-mutates an isolated candidate world. Only successful execution followed by
-successful world validation publishes the complete next snapshot. An uncaught
-error or invalid resulting world discards the candidate; the previous Ring
-snapshot remains unchanged, and no partial snapshot may become another Ring's
-input. Effects already performed outside the VM through FFI or I/O are not
-automatically rolled back.
+records mutations in an isolated candidate-output builder without mutating its
+execution world. Only successful execution followed by successful world
+validation publishes the complete next snapshot. An uncaught error or invalid
+resulting world discards the candidate; the previous Ring snapshot remains
+unchanged, and no partial snapshot may become another Ring's input. Effects
+already performed outside the VM through FFI or I/O are not automatically
+rolled back.
 
 Ring code has exactly the runtime capabilities exposed by its input VM world.
 Rings receive no additional implicit access to host APIs and are not subject to

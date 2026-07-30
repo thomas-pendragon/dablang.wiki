@@ -193,16 +193,18 @@ def write_results!(
 end
 
 def write_help!(output : OutputStream)
-  output.puts("Usage: wordfreq [options] [file...]")
-  output.puts("")
-  output.puts("Count Unicode words from files or standard input.")
-  output.puts("")
-  output.puts("Options:")
-  output.puts("  -n N, --top N, --top=N  output at most N words (default: 20)")
-  output.puts("  -h, --help              show this help and exit")
-  output.puts("")
-  output.puts("A file named '-' reads standard input.")
-  output.puts("With no file arguments, standard input is read.")
+  output.write(<<~HELP)
+    Usage: wordfreq [options] [file...]
+
+    Count Unicode words from files or standard input.
+
+    Options:
+      -n N, --top N, --top=N  output at most N words (default: 20)
+      -h, --help              show this help and exit
+
+    A file named '-' reads standard input.
+    With no file arguments, standard input is read.
+  HELP
 end
 
 def write_usage_error!(

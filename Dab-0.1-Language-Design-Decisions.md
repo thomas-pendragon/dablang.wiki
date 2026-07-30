@@ -54,6 +54,8 @@ a finished specification.
   formatter may preserve existing condition parentheses.
 - Semicolons are optional. During migration, the canonical formatter may
   preserve existing semicolons.
+- Canonical multiline text uses dedenting heredocs written as
+  `<<~IDENTIFIER`.
 - Native function declarations use bodyless `extern def`.
 - Declaration annotations use `[name]` or `[name(arguments)]`.
 - Class-object methods use `def self.name`.
@@ -74,6 +76,25 @@ class Client
   end
 end
 ```
+
+A dedenting heredoc is one String expression:
+
+```ruby
+output.write(<<~HELP)
+  Usage: tool [options]
+
+  Options:
+    -h, --help  show help
+HELP
+```
+
+The body starts after the opening line and ends before a line containing only
+the chosen identifier, with optional indentation. The common leading
+indentation of nonblank body lines is removed. All remaining line breaks are
+preserved, including the final line break immediately before the terminator.
+`<<~IDENTIFIER` uses the same escapes and `#{...}` interpolation as an ordinary
+double-quoted String. Raw heredoc syntax, if needed, remains a separate design
+choice rather than changing this form contextually.
 
 Annotations are metadata attached to the immediately following declaration.
 They are general Ring inputs, not FFI-specific syntax:

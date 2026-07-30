@@ -1769,6 +1769,26 @@ Ranges, regular expressions, and user-defined pattern objects may override
 `matches?`. Dab does not expose Ruby's `===` as a second spelling for this
 protocol.
 
+A `when` branch may contain comma-separated alternatives. They are evaluated
+lazily from left to right through the same matching rules, and the branch is
+selected when the first alternative succeeds:
+
+```ruby
+case argument
+when "--help", "-h"
+  show_help!
+when /^--top=/
+  parse_limit!(argument)
+when /^-/
+  raise UsageError.new("unknown option: '#{argument}'")
+end
+```
+
+The `/pattern/` form is the canonical regular-expression literal syntax. It
+produces a regular-expression pattern object whose `matches?` implementation
+matches a String subject. The standard-library class name and full expression
+syntax, flags, escaping, and Unicode contract remain to be specified.
+
 A `Class` pattern is handled directly by `case`, without calling `matches?`.
 It succeeds exactly when the subject `is` the represented class, including its
 subclasses:

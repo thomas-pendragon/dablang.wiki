@@ -49,18 +49,19 @@ class CommandLineParser
         next
       end
 
-      if argument == "-"
+      case argument
+      when "-"
         @stdin = true
-      elsif argument == "--"
+      when "--"
         @option_mode = false
-      elsif argument == "--help" || argument == "-h"
+      when "--help", "-h"
         return CommandLine.new(help: true)
-      elsif argument == "--top" || argument == "-n"
+      when "--top", "-n"
         raise UsageError.new("missing value for #{argument}") if @remaining.empty?
         @top = parse_top(@remaining.shift!)
-      elsif argument.start_with?("--top=")
+      when /^--top=/
         @top = parse_top(argument.delete_prefix("--top="))
-      elsif argument.start_with?("-")
+      when /^-/
         raise UsageError.new("unknown option: '#{argument}'")
       else
         add_source!(argument)

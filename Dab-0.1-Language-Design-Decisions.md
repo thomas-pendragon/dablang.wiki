@@ -2080,19 +2080,27 @@ The CLI entry callable receives a bare standard-library runtime scope:
 ```ruby
 arguments         : const Array[String]
 program_name      : String
-current_directory : Path
+startup_directory : Path
 env               : const Map[String, String]
 stdin             : InputStream
 stdout            : OutputStream
 stderr            : OutputStream
+
+def current_directory : Path
 ```
 
 `arguments` contains only user-supplied arguments and never includes the
-program name. `program_name` and `current_directory` are separate bindings.
-Filesystem paths are represented by the first-class `Path` type rather than
-platform-formatted strings. `program_name` is the basename of the name used to
-invoke the program. It removes directory components but preserves an alias or
-symlink name and does not resolve the canonical executable path.
+program name. `program_name` and `startup_directory` are separate fixed
+bindings. Filesystem paths are represented by the first-class `Path` type
+rather than platform-formatted strings. `program_name` is the basename of the
+name used to invoke the program. It removes directory components but preserves
+an alias or symlink name and does not resolve the canonical executable path.
+
+`startup_directory` captures the process working directory when CLI execution
+begins. `current_directory` is a zero-argument method that queries the live
+process working directory on every call. Property-style call syntax keeps bare
+`current_directory` readable; a program may retain any later directory value
+by assigning it to an ordinary binding.
 
 Top-level `return` from that implicit callable supplies the process exit status
 as an `Int`. No source-level `main` declaration or `[entrypoint]` annotation is

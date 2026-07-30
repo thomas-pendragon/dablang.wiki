@@ -63,21 +63,33 @@ The entry unit uses a bare standard-library process scope:
 ```ruby
 arguments         : const Array[String]
 program_name      : String
-current_directory : Path
+startup_directory : Path
 env               : const Map[String, String]
 stdin             : InputStream
 stdout            : OutputStream
 stderr            : OutputStream
+
+def current_directory : Path
 ```
 
 `arguments` excludes the executable name. `program_name` and
-`current_directory` are provided separately, and filesystem paths use a
+`startup_directory` are provided separately, and filesystem paths use a
 first-class `Path` value rather than a `String`. `program_name` is the basename
 used to invoke the program: directory components are removed, while aliases
 and symlink names are preserved without canonical executable resolution.
 
 For example, invoking `/usr/local/bin/wordfreq` exposes `"wordfreq"`. A
 canonical executable path, if Dab later needs one, is a separate API.
+
+`startup_directory` is the fixed launch-time working directory.
+`current_directory` is a zero-argument method that returns the live process
+working directory, while property-style syntax allows it to be read without
+parentheses:
+
+```ruby
+let original = startup_directory
+let observed_now = current_directory
+```
 
 It returns an `Int` process status directly:
 

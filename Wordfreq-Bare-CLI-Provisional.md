@@ -95,7 +95,7 @@ end
 def count_segment!(
   segment : String,
   counts : Map[String, Int]
-) : Nil
+)
   if counted_segment?(segment)
     let word = segment.nfc.casefold.nfc
     let previous = counts.get(word) ?? 0
@@ -106,7 +106,7 @@ end
 def count_words!(
   input : InputStream,
   counts : Map[String, Int]
-) : Nil
+)
   let decoder = UTF8.strict_decoder
   let segmenter = Unicode.default_word_segmenter
 
@@ -133,7 +133,7 @@ def count_sources!(
   files : const Array[out String],
   standard_input : InputStream,
   counts : Map[String, Int]
-) : Nil
+)
   if files.empty?
     count_words!(standard_input, counts)
     return Nil
@@ -172,7 +172,7 @@ def write_results!(
   counts : Map[String, Int],
   limit : Int,
   output : OutputStream
-) : Nil
+)
   let rows = sorted_counts(counts)
   var emitted = 0
 
@@ -183,7 +183,7 @@ def write_results!(
   end
 end
 
-def write_help!(output : OutputStream) : Nil
+def write_help!(output : OutputStream)
   output.puts("Usage: wordfreq [options] [file...]")
   output.puts("")
   output.puts("Count Unicode words from files or standard input.")
@@ -200,7 +200,7 @@ def write_usage_error!(
   name : String,
   usage_error : UsageError,
   output : OutputStream
-) : Nil
+)
   output.puts("#{name}: #{usage_error.message}")
   output.puts("Try '#{name} --help' for more information.")
 end
@@ -209,7 +209,7 @@ def write_processing_error!(
   name : String,
   processing_error : Error,
   output : OutputStream
-) : Nil
+)
   output.puts("#{name}: #{processing_error.message}")
 end
 

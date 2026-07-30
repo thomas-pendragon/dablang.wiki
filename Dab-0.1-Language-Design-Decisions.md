@@ -943,6 +943,12 @@ stable String `casefold` contract and ordinary Dab errors.
 - A bang method cannot be declared const and cannot be called through a const
   reference.
 - `def run!` and `mutable def run` are different methods.
+- Return annotations are optional. When omitted, the compiler uses the most
+  precise safe return contract it can prove and falls back to `any` when it
+  cannot prove a narrower contract. A method whose normally completing paths
+  produce only `Nil` therefore needs no explicit `: Nil`.
+- An explicit return annotation remains a checked callable contract: every
+  normally returned value must satisfy it.
 
 Examples:
 
@@ -951,11 +957,11 @@ def size : Int
   # callable through Foo and const Foo
 end
 
-mutable def clear : Nil
+mutable def clear
   # callable only through Foo
 end
 
-def run! : Nil
+def run!
   # selector is run! and the method is always mutation-capable
 end
 ```
@@ -2840,9 +2846,9 @@ confirmation.
 7C. **Nullable and omitted-annotation surface.** Define concrete optional
     chaining and checked-unwrap syntax, result typing, evaluation order, and
     failure class. Decide whether type-position `Nil` is an alias for
-    `exact NilClass`. Specify the defaults for omitted parameter and return
-    annotations, which are currently used by examples but not defined
-    consistently.
+    `exact NilClass`. Specify the default for omitted parameter annotations.
+    Omitted return annotations already use the most precise safe compiler-proven
+    contract and fall back to `any`.
 7D. **Protocol default conflicts.** When several active protocols provide the
     same selector and a class supplies no implementation, define an explicit
     conflict rule. The parked recommendation rejects installation-order

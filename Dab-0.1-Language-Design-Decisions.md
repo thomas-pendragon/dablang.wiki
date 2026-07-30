@@ -1763,10 +1763,34 @@ export list, separate linker, or conventional build phase. Access control
 determines whether a source unit may resolve a declaration. Successful source
 processing participates in the ordinary transactional Ring publication model.
 
+Each source unit is processed in two declaration phases. The compiler first
+collects every declaration name, generic parameter list, inheritance and
+protocol clause, and callable signature. It then resolves and checks
+declaration bodies against that complete header set.
+
+Declaration order inside a source unit is therefore semantically irrelevant.
+Functions may reference later functions, mutually recursive functions are
+valid, and classes or protocols may refer to declarations appearing later in
+the same unit:
+
+```ruby
+def even(value : Int) : Bool
+  value == 0 || odd(value - 1)
+end
+
+def odd(value : Int) : Bool
+  value != 0 && even(value - 1)
+end
+```
+
+Duplicate or incompatible headers fail before any source-unit body or
+top-level statement executes. Header collection does not reorder executable
+top-level statements and does not make an uninitialized binding readable.
+
 ## Known open design edges
 
-- Define declaration collection, forward references, and mutual recursion
-  within a source unit.
+- Define whether declaration collection may span an atomic batch of multiple
+  source units.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

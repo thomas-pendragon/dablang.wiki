@@ -63,6 +63,8 @@ class CommandLineParser
       end
     end
 
+    @files.push!("-") if @files.empty?
+
     CommandLine.new(
       top?: @top,
       files: @files
@@ -216,12 +218,8 @@ begin
 
   let counter = Counter.new(stdin)
 
-  if command_line.files.empty?
-    counter.process!("-")
-  else
-    for filename in command_line.files
-      counter.process!(filename)
-    end
+  for filename in command_line.files
+    counter.process!(filename)
   end
 
   write_results!(counter.counts, command_line.top, stdout)
@@ -237,7 +235,8 @@ end
 
 ## Behavior represented by the source
 
-- No file arguments read `stdin`.
+- The parser normalizes no file arguments to one `"-"` source, so the
+  processing layer does not make a separate stdin-selection decision.
 - Each `-` reads from the current position of the same borrowed `stdin`.
 - Files are opened in argument order and closed by the scoped `File.open`
   block.

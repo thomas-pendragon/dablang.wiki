@@ -56,7 +56,7 @@ end
 def parse_arguments(values : const Array[out String]) : CommandLine
   var top : Int? = Nil
   let files : Array[String] = []
-  let remaining : Array[String] = values.copy
+  let remaining : Array[String] = values.shallow_copy
   var option_mode = true
 
   while !remaining.empty?
@@ -265,7 +265,7 @@ The program makes the following design proposals visible:
 | String Unicode | `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
 | Unicode scalar | `letter?` and `number?` |
 | Map | `get`, `set!`, and an `entries` array whose elements expose `key` and `value` |
-| Array | mutable `copy`, `shift!`, `push!`, `empty?`, `any?`, and comparator-based `sort!` |
+| Array | `shallow_copy`, `shift!`, `push!`, `empty?`, `any?`, and comparator-based `sort!` |
 | Input stream | `each_chunk`, yielding byte buffers in source order |
 | UTF-8 decoder | `UTF8.strict_decoder` returns a stateful decoder; `push!` accepts bytes and yields zero or more decoded String chunks, while `finish!` validates and yields any remaining text |
 | Word segmentation | `Unicode.default_word_segmenter`, incremental `push!`, and `finish!` |
@@ -275,6 +275,12 @@ The program makes the following design proposals visible:
 The comparator passed to `sort!` follows the familiar negative/zero/positive
 contract. `compare_unicode_scalars` is locale-independent and compares the NFC
 keys by Unicode scalar value.
+
+`shallow_copy` creates a new mutable Array while preserving references to the
+same elements. That is sufficient here because String is immutable and the
+parser mutates only the outer Array. Dab does not provide an ambiguous bare
+`copy` alias. `deep_copy` is a distinct future graph-copy contract rather than
+an alternate interpretation selected by context.
 
 `UTF8.strict_decoder` returns the incremental decoder object itself. It does
 not return or yield one Unicode code point at a time. Its `push!` blocks receive

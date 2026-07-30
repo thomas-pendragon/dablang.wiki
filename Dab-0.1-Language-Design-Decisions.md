@@ -1085,6 +1085,17 @@ Outside a default or metadata expression, collection elements and entries may
 be arbitrary ordinary expressions. Inside a default or metadata expression,
 they must recursively be permitted literals.
 
+Collection copying uses explicit depth terminology from the start. A bare
+`copy` method is not part of the Dab 0.1 collection contract:
+
+- `shallow_copy` creates a new outer collection and preserves references to its
+  existing elements, keys, and values;
+- `deep_copy` is a separate graph-copy operation whose availability and exact
+  identity, cycle, resource, and unsupported-object behavior must be defined
+  before it is added.
+
+APIs never choose between shallow and deep copying from context.
+
 Positional variadics use a named splat parameter:
 
 ```ruby
@@ -2986,8 +2997,11 @@ confirmation.
 16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and element, key, and value type inference. Literal
-    syntax and fresh default materialization are already fixed. Decide the
-    normative hash-collection law for separately defined equality and
+    syntax, fresh default materialization, explicit `shallow_copy`, and the
+    absence of an ambiguous bare `copy` alias are already fixed. Define the
+    separate `deep_copy` graph contract, including alias preservation, cycles,
+    resources, and unsupported object kinds. Decide the normative
+    hash-collection law for separately defined equality and
     `Hashable`: when two values compare equal and both are valid hash keys,
     whether they must produce the same hash, including across different runtime
     classes participating in a symmetric equality relation.

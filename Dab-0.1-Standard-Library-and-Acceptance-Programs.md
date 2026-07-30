@@ -274,8 +274,9 @@ than changing an existing path.
 
 `Path.new(text : String)` constructs a lexical path without filesystem access.
 It does not require the path to exist and preserves relative versus absolute
-form. The bare `wordfreq` implementation converts each non-`-` positional input
-with this constructor before attempting to open it.
+form. It also preserves literal `.` and `..` segments. The bare `wordfreq`
+implementation converts each non-`-` positional input with this constructor
+before attempting to open it.
 
 Path uses `/` for lexical joining with a `Path | String` component and returns
 a new value:
@@ -286,7 +287,22 @@ let fixture = startup_directory / "fixtures" / "novel.txt"
 
 Joining does not touch the filesystem. The right operand must be relative; an
 absolute right operand is an invalid join and never silently discards the left
-side. Its exact error class remains open.
+side. Its exact error class remains open. Joining preserves literal `.` and
+`..` segments rather than cleaning them automatically.
+
+Lexical cleanup is available only through the explicit zero-argument
+`normalized : Path` method:
+
+```ruby
+let normalized_fixture = (
+  startup_directory / "fixtures" / "." / "drafts" / ".." / "novel.txt"
+).normalized
+```
+
+`normalized` returns a new Path and performs no filesystem access. In
+particular, it does not inspect or resolve symlinks, require the path to exist,
+or serve as filesystem canonicalization. Those behaviors require separate
+operations if the standard library later provides them.
 
 `env` is a `const Map[String, String]` snapshot captured at CLI startup.
 Process-global environment mutation, if any, is a separate future API and

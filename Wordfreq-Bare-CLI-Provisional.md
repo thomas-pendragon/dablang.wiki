@@ -22,7 +22,7 @@ end
 
 class CommandLine
   public let @top : Int = 20
-  public let @files : const Array[String] = []
+  public let @files : const Set[String] = {,}
   public let @help : Bool = false
   public let @stdin : Bool = false
 
@@ -31,7 +31,7 @@ end
 
 class CommandLineParser
   private writable var @top : Int? = nil
-  private let @files : Array[String] = []
+  private let @files : Set[String] = {,}
   private let @remaining : Array[String]
   private writable var @option_mode = true
   private writable var @stdin = false
@@ -78,7 +78,7 @@ class CommandLineParser
     if argument == "-"
       @stdin = true
     else
-      @files.push!(argument)
+      @files.add!(argument)
     end
   end
 
@@ -253,8 +253,10 @@ end
   in `CommandLine.files`.
 - Multiple `-` arguments select the same borrowed `stdin` once. It is processed
   before the named files.
-- Named files retain their relative argument order and are closed by the scoped
-  `File.open` block.
+- Repeated occurrences of the same named file collapse to one Set member, just
+  as repeated `-` arguments collapse to one stdin selection.
+- Named files are closed by the scoped `File.open` block. Their processing
+  order follows the still-provisional iteration contract of `Set`.
 - One `Counter` owns the aggregate map; each `process!(filename)` call consumes
   exactly one named source and adds its words to that shared result.
 - Options are recognized anywhere before `--`.
@@ -284,7 +286,8 @@ The program makes the following design proposals visible:
 | String Unicode | `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
 | Unicode scalar | `letter?` and `number?` |
 | Map | `get`, `set!`, and an `entries` array whose elements expose `key` and `value` |
-| Array | `shallow_copy`, `shift!`, `push!`, `empty?`, `any?`, and comparator-based `sort!` |
+| Array | `shallow_copy`, `shift!`, `empty?`, `any?`, and comparator-based `sort!` |
+| Set | the empty literal `{,}`, `add!`, `empty?`, and iteration over unique values |
 | Input stream | `each_chunk`, yielding byte buffers in source order |
 | UTF-8 decoder | `UTF8.strict_decoder` returns a stateful decoder; `push!` accepts bytes and yields zero or more decoded String chunks, while `finish!` validates and yields any remaining text |
 | Word segmentation | `Unicode.default_word_segmenter`, incremental `push!`, and `finish!` |

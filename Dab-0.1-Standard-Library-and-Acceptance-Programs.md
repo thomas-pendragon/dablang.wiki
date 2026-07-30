@@ -77,6 +77,11 @@ sources contribute to the same aggregate corpus:
 cat notes.txt | wordfreq chapter.txt - appendix.txt
 ```
 
+The parsed named-file collection is a `Set[String]`. Repeating the same path
+selects that named source once, and one or more positional `-` arguments select
+one stdin pass. The Set iteration-order contract remains an explicit standard
+library decision; aggregate frequency results do not depend on that order.
+
 The aggregate is all-or-nothing. If any requested file cannot be opened,
 cannot be read completely, or fails strict UTF-8 decoding, the complete
 invocation fails and emits no frequency rows on `stdout`. The error is reported

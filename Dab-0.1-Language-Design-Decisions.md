@@ -1543,7 +1543,8 @@ end
 
 - Failed dynamic dispatch raises a catchable dispatch/no-method error.
 - If uncaught, the error terminates execution with a diagnostic and stack
-  trace.
+  trace, except for the explicitly silent CLI-boundary handling of
+  `BrokenPipeError` defined below.
 - A dynamically resolved mutation-capable non-bang call through `const any`
   raises a catchable `MutabilityError`.
 
@@ -1566,10 +1567,19 @@ code are nominal `Error` subclasses:
 
 - `PathError` reports invalid lexical path values;
 - `IOError` reports file and stream open, read, write, and close failures;
+- `BrokenPipeError < IOError` reports a write whose pipe reader has closed;
 - `UnicodeError` reports Unicode-provider, normalization, segmentation, and
   decoding failures; and
 - `UTF8DecodeError < UnicodeError` reports malformed or incomplete strict UTF-8
   input.
+
+`BrokenPipeError` remains catchable when an application deliberately wants to
+handle a closed pipe. If it reaches a CLI process boundary uncaught, the runner
+terminates silently rather than printing the ordinary uncaught-Error
+diagnostic. On POSIX this uses native `SIGPIPE` semantics: the producer is
+signal-terminated, shells conventionally expose status `141`, and a pipeline
+without `pipefail` normally reports the final consumer's status. A non-POSIX
+runner uses its platform's silent broken-pipe termination equivalent.
 
 Exception handling uses `begin`, `rescue`, `ensure`, and `end`:
 

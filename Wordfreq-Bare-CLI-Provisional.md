@@ -268,6 +268,8 @@ begin
 rescue usage_error : UsageError
   write_usage_error!(program_name, usage_error, stderr)
   return 2
+rescue BrokenPipeError
+  raise
 rescue processing_error : InputError | IOError
   write_processing_error!(program_name, processing_error, stderr)
   return 1
@@ -306,6 +308,8 @@ end
 - Expected path, I/O, and Unicode input failures are reported with either the
   filename or `standard input` as context. Unexpected `Error` subclasses are
   not converted into ordinary processing failures.
+- A broken output pipe is rethrown to the CLI boundary, which terminates
+  silently with native `SIGPIPE` behavior on POSIX.
 - No output rows are written until every input has been consumed successfully.
 - Rows use descending count and ascending Unicode-scalar key order.
 - A zero output limit returns before materializing or sorting count entries.
@@ -328,7 +332,7 @@ The program makes the following design proposals visible:
 | Input stream | `each_chunk`, yielding byte buffers in source order |
 | UTF-8 decoder | `UTF8.strict_decoder` returns a stateful decoder; `on_decode` receives decoded String chunks, `push!` accepts bytes, and `process do ... end` validates and flushes the final chunk |
 | Word segmentation | `Unicode.default_word_segmenter`; `on_segment` receives complete segments, `push!` accepts decoded text, and `process do ... end` flushes the final segment |
-| Errors | `PathError`, `IOError`, and `UnicodeError`; `InputError` adds source context while preserving the original error as its automatic cause |
+| Errors | `PathError`, `IOError`, `BrokenPipeError < IOError`, and `UnicodeError`; `InputError` adds source context while preserving the original error as its automatic cause, while a broken output pipe escapes silently to the CLI boundary |
 | Files | scoped, read-only `File.open(Path) do ... end` |
 | Output stream | `write` and `puts`, both raising on output failure |
 

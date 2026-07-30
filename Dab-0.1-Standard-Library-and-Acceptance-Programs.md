@@ -162,6 +162,13 @@ in the message. Dab's automatic cause chain retains the original error.
 Output `IOError` values are reported directly. Other `Error` subclasses are
 not caught by the program's ordinary processing-failure handler.
 
+A closed output pipe is the deliberate exception. Wordfreq does not print a
+`BrokenPipeError` diagnostic and does not convert it to ordinary status `1`.
+The error escapes to the CLI runner's silent broken-pipe boundary. On POSIX,
+`wordfreq huge.txt | head` therefore behaves like `cat`, `yes`, and `seq`: the
+producer ends through `SIGPIPE` (conventionally observed as `141`), while the
+pipeline without `pipefail` reports the successful final consumer.
+
 `--help` is a successful early-exit path. It writes the command's help text to
 `stdout`, returns status `0`, and does not open or read any input or initialize
 the Unicode provider. The bare implementation's committed help bytes are the

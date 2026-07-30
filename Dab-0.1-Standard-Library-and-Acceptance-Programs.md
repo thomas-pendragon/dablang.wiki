@@ -70,6 +70,13 @@ and emits one aggregate frequency table:
 wordfreq chapter1.txt chapter2.txt chapter3.txt
 ```
 
+A positional `-` represents `stdin`, including when mixed with file paths. All
+sources contribute to the same aggregate corpus:
+
+```text
+cat notes.txt | wordfreq chapter.txt - appendix.txt
+```
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

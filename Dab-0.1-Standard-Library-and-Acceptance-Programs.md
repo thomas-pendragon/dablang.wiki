@@ -122,6 +122,8 @@ reported through `stderr`; frequency rows belong only on `stdout`.
 `stdout`, returns status `0`, and does not open or read any input or initialize
 the Unicode provider. The bare implementation's committed help bytes are the
 golden result that the structured parser and declarative DSL must generate.
+`-h` is an exact alias: both forms produce byte-for-byte identical output and
+behavior.
 
 Rows are ordered by descending count. Equal counts are ordered by ascending,
 locale-independent Unicode scalar sequence of the normalized word. The

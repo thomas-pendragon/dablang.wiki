@@ -45,80 +45,51 @@ class CommandLine
 end
 
 def parse_top(text : String) : Int
-  let value : Int? = Int.parse?(text, base: 10)
+  let value : Int? = Int.parse?(text)
 
-  if value == Nil
-    raise UsageError.new("invalid value for --top: '#{text}'")
-  end
-
-  if value < 0
-    raise UsageError.new("--top must be non-negative: '#{text}'")
-  end
-
+  raise UsageError.new("invalid value for --top: '#{text}'") if value.nil?
+  raise UsageError.new("--top must be non-negative: '#{text}'") if value < 0
   value
 end
 
 def parse_arguments(values : const Array[out String]) : CommandLine
   var top : Int? = Nil
   let files : Array[String] = []
+  let remaining : Array[String] = values.copy
   var option_mode = true
-  var index = 0
 
-  while index < values.size
-    let argument = values[index]
+  while !remaining.empty?
+    let argument = remaining.shift!
 
     if option_mode && argument == "--"
       option_mode = false
     elsif option_mode && (argument == "--help" || argument == "-h")
       return CommandLine.new(20, [], true)
     elsif option_mode && argument == "--top"
-      if top != Nil
-        raise UsageError.new("--top may be specified only once")
-      end
-
-      index += 1
-      if index >= values.size
-        raise UsageError.new("missing value for --top")
-      end
-
-      top = parse_top(values[index])
+      raise UsageError.new("--top may be specified only once") unless top.nil?
+      raise UsageError.new("missing value for --top") if remaining.empty?
+      top = parse_top(remaining.shift!)
     elsif option_mode && argument.start_with?("--top=")
-      if top != Nil
-        raise UsageError.new("--top may be specified only once")
-      end
-
+      raise UsageError.new("--top may be specified only once") unless top.nil?
       top = parse_top(argument.delete_prefix("--top="))
     elsif option_mode && argument == "-n"
-      if top != Nil
-        raise UsageError.new("--top may be specified only once")
-      end
-
-      index += 1
-      if index >= values.size
-        raise UsageError.new("missing value for -n")
-      end
-
-      top = parse_top(values[index])
+      raise UsageError.new("--top may be specified only once") unless top.nil?
+      raise UsageError.new("missing value for -n") if remaining.empty?
+      top = parse_top(remaining.shift!)
     elsif option_mode && argument.start_with?("-") && argument != "-"
       raise UsageError.new("unknown option: '#{argument}'")
     else
       files.push!(argument)
     end
-
-    index += 1
   end
 
   CommandLine.new(top ?? 20, files, false)
 end
 
 def counted_segment?(segment : String) : Bool
-  for scalar in segment.unicode_scalars
-    if scalar.letter? || scalar.number?
-      return true
-    end
+  segment.unicode_scalars.any? do |scalar|
+    scalar.letter? || scalar.number?
   end
-
-  false
 end
 
 def count_segment!(
@@ -288,14 +259,14 @@ The program makes the following design proposals visible:
 
 | Surface | Provisional contract used here |
 | --- | --- |
-| Integer parsing | `Int.parse?(text, base: 10) : Int?` |
+| Integer parsing | `Int.parse?(text, base: 10) : Int?`; omitting `base` selects decimal |
 | String prefixes | `start_with?` and immutable `delete_prefix` |
 | String Unicode | `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
 | Unicode scalar | `letter?` and `number?` |
 | Map | `get`, `set!`, and an `entries` array whose elements expose `key` and `value` |
-| Array | `push!`, indexed reads, `size`, `empty?`, and comparator-based `sort!` |
+| Array | mutable `copy`, `shift!`, `push!`, `empty?`, `any?`, and comparator-based `sort!` |
 | Input stream | `each_chunk`, yielding byte buffers in source order |
-| UTF-8 decoder | `UTF8.strict_decoder`, incremental `push!`, and validating `finish!` |
+| UTF-8 decoder | `UTF8.strict_decoder` returns a stateful decoder; `push!` accepts bytes and yields zero or more decoded String chunks, while `finish!` validates and yields any remaining text |
 | Word segmentation | `Unicode.default_word_segmenter`, incremental `push!`, and `finish!` |
 | Files | scoped, read-only `File.open(Path) do ... end` |
 | Output stream | `write` and `puts`, both raising on output failure |
@@ -303,6 +274,19 @@ The program makes the following design proposals visible:
 The comparator passed to `sort!` follows the familiar negative/zero/positive
 contract. `compare_unicode_scalars` is locale-independent and compares the NFC
 keys by Unicode scalar value.
+
+`UTF8.strict_decoder` returns the incremental decoder object itself. It does
+not return or yield one Unicode code point at a time. Its `push!` blocks receive
+decoded String chunks; code-point iteration begins later through
+`string.unicode_scalars`.
+
+`for value in collection` and `collection.each do |value|` consume the same
+iteration protocol, but they are not syntactic synonyms. A `for` body is a
+lexical loop body, so its `break` and `next` target that loop and `return`
+returns from the enclosing callable. An `each` body is a closure under Dab's
+confirmed closure rules; its `return` returns only from that closure, and it
+cannot use `break` or `next` to control the iterator. The scalar predicate uses
+`any?` because that directly expresses the required Boolean reduction.
 
 ## Deliberately provisional choices
 
@@ -315,8 +299,8 @@ This specimen makes several concrete choices solely so it can be complete:
 - `File.open(Path)` means read-only binary input and its block argument
   conforms to `InputStream`;
 - exact diagnostic text is shown but is not yet a confirmed stable interface;
-- `Int.parse?` determines whether leading `+`, non-ASCII digits, or surrounding
-  whitespace are accepted; that parsing contract still needs a decision;
+- decimal is the default for `Int.parse?`; whether it accepts leading `+`,
+  non-ASCII digits, or surrounding whitespace still needs a decision;
 - the decoder and segmenter callback APIs are proposals, including how
   `finish!` yields any remaining text or segment; and
 - `File.open` still exposes the known no-overloading question between scoped

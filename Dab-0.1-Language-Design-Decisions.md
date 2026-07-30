@@ -2467,9 +2467,16 @@ confirmation.
    forbidden and hook order cannot be skipped or rearranged. Only after every
    setup hook succeeds does `Type.new(...)` return the object. This means a
    parent setup observes final field values written by the child initializer.
-   Still decide what happens when setup raises, whether `self` may escape before
-   the complete setup chain succeeds, and whether extensions may contribute
-   setup hooks.
+   An explicit `initialize` is optional when declaration defaults initialize
+   every required field and the superclass provides an argumentless
+   construction path. In that case the compiler synthesizes the argumentless
+   initializer and required `super()` call; `new()` still runs the complete
+   setup chain. A class must declare `initialize` when it needs constructor
+   arguments, imperative field initialization, or arguments for a superclass
+   initializer. Still decide the evaluation restrictions and ordering of
+   declared field defaults, what happens when setup raises, whether `self` may
+   escape before the complete setup chain succeeds, and whether extensions may
+   contribute setup hooks.
 
 ### Runtime and native boundary
 

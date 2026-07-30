@@ -895,19 +895,15 @@ Collection literal syntax is:
 {"host": "localhost", "port": 80} # Map[String, Object]
 
 []  # empty Array[any]
-{}  # empty Set[any] without a more specific expected type
-{:} # explicitly empty Map[any, any]
+{}  # empty Map[any, any]
+{,} # empty Set[any]
 ```
 
-Set and Map literals share braces. The presence of a key-value colon
-distinguishes a non-empty Map from a Set. The explicit empty-Map spelling is
-`{:}`.
-
-The empty `{}` literal is contextually resolved without a warning. An expected
-`Set[T]` materializes an empty Set, and an expected `Map[K, V]` materializes an
-empty Map. Without one unique Set-or-Map expectation, it defaults to
-`Set[any]`; `{:}` always forces Map. This is literal materialization, not a
-runtime Set-to-Map conversion.
+Set and Map literals share braces. A key-value colon distinguishes a non-empty
+Map from a non-empty Set. Empty literals are never contextually reinterpreted:
+`{}` is always Map and `{,}` is always Set. Expected types may infer their
+generic arguments, but cannot change which collection class the literal
+materializes.
 
 Every evaluation of a collection literal creates a fresh collection. In
 particular, a collection used as a default argument is created separately for
@@ -922,7 +918,7 @@ def configure(options : Map[String, Object] = {})
   # ...
 end
 
-def authorize(roles : Set[String] = {})
+def authorize(roles : Set[String] = {,})
   # ...
 end
 ```
@@ -2705,8 +2701,8 @@ confirmation.
     slicing, normalization policy, iteration, and FFI conversion boundaries.
 16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
-    during iteration, and empty-literal inference in ambiguous union contexts.
-    Literal syntax and fresh default materialization are already fixed.
+    during iteration, and element, key, and value type inference. Literal
+    syntax and fresh default materialization are already fixed.
 17. **Minimum standard library.** Define the Dab 0.1 supported contracts for
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose

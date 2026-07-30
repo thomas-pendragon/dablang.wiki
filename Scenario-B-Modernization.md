@@ -7,10 +7,12 @@ owner-selected incremental modernization of Dab.
 planned work is not represented as completed behavior. The repository charter
 and contributor rules are reviewed in [PR #11](https://github.com/thomas-pendragon/dablang/pull/11).
 
-**Target language design:** owner-confirmed Dab 0.1 decisions are maintained in
-[Dab 0.1 Language Design Decisions](Dab-0.1-Language-Design-Decisions). They
+**Target language design:** owner-confirmed long-term Dab 0.x decisions are
+maintained in
+[Dab 0.x Language Design Decisions](Dab-0.1-Language-Design-Decisions). They
 describe intended semantics, not behavior already implemented by the current
-prototype.
+prototype. The incremental path to the first wordfreq acceptance release is
+tracked separately in the [Dab 0.1 Evolution Plan](Dab-0.1-Evolution-Plan).
 
 ## Current baseline — verified 2026-07-29
 
@@ -67,6 +69,7 @@ criteria, never assumptions.
 | --- | --- | --- | --- | --- | --- |
 | B0-01 | 0 | Publish the Scenario B charter and root contributor rules. | Owner decision | Done | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11), merged as `0e986c7b` |
 | B0-02 | 0 | Keep this Wiki page as the persistent work log and TODO source. | Wiki initialized | Done | This page; Home preserved; sidebar link added |
+| V0.0.1 | 1 / version 0.0.1 | Add one authoritative version source and compiler `--version`. | Conceptual 0.0.0 baseline; [evolution plan](Dab-0.1-Evolution-Plan) | Dispatching | SIMPLE SUBWORK; one isolated repository branch and worktree; compiler only, with all other tool version output excluded as 0.0.2 scope |
 | B0-03 | 0 | Write a first truth table for implemented syntax, types, `nil`, dispatch, classes, errors, and Rings. Each unknown needs an executable acceptance criterion. | Current source and fixtures | Not started | Must not copy aspirational README semantics |
 | B1-01 | 1 | Record a supported toolchain/bootstrap command and isolate generated-doc effects from normal change worktrees. | B0-03 | Not started | Current Rake behavior is documented above |
 | B1-02 | 1 | Define the test matrix: default Rake tasks, standalone RSpec, examples, pending tests, timeout behavior, and ownership. | B1-01 | Not started | Current standalone RSpec failure must be classified |
@@ -119,6 +122,7 @@ criteria, never assumptions.
 | 2026-07-29 | Merged the Scenario B charter/contributor governance from PR #11 after green CI and current-head Copilot review. | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11), merge `0e986c7b` |
 | 2026-07-29 | Initialized the persistent Scenario B work log and TABELKA after the user-created Wiki Home page. | This page and sidebar |
 | 2026-07-29 | Recorded the owner-confirmed Dab 0.1 target language decisions separately from current implementation truth. | [Dab 0.1 Language Design Decisions](Dab-0.1-Language-Design-Decisions) |
+| 2026-07-30 | Queued version 0.0.1 as a SIMPLE SUBWORK: one authoritative version source and compiler `--version`, excluding the remaining tools reserved for 0.0.2. | TABELKA row `V0.0.1`; [Dab 0.1 Evolution Plan](Dab-0.1-Evolution-Plan) |
 
 ## How to update this page
 

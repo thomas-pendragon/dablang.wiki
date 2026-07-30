@@ -2141,10 +2141,46 @@ installation-order, and reversible-removal rules work as for class-family
 extensions. Candidate-world validation ensures that no active conformance loses
 its required callable contract.
 
+## Memory management
+
+Dab 0.1 uses tracing garbage collection for the managed Object heap. Every
+0.1 VM uses GC; memory management is not selectable per class, per object, or
+per library.
+
+Managed references are strong by default. Dab also provides Objective-C-style
+`weak` and `unowned` reference contracts:
+
+```ruby
+weak var @delegate : Delegate? = Nil
+unowned let @owner : Owner
+```
+
+Neither contract keeps its referent alive:
+
+- a `weak` reference is nullable and is automatically cleared to `Nil` when
+  its referent is reclaimed;
+- an `unowned` reference expresses a non-owning, non-null lifetime invariant.
+  Access after the referent has been reclaimed fails with a defined
+  dangling-reference error rather than permitting unsafe memory access.
+
+These contracts remain meaningful under tracing GC: they control reachability
+and object-graph semantics, not manual retain counts. Native resources and
+foreign memory still require separate deterministic lifetime APIs; GC does not
+turn external handles into managed Object memory.
+
+For Dab 0.2, a whole-VM ARC mode is a planned design option. A VM would select
+either tracing GC or ARC as one coherent object-memory policy. Mixing GC and
+ARC at class or object granularity is explicitly out of scope. The common
+language-level `weak` and `unowned` contracts are intended to work under either
+VM policy, while the exact 0.2 ARC runtime contract remains a later design
+decision.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
+- Define deterministic native-resource and foreign-memory lifetime APIs.
+- Define the optional Dab 0.2 whole-VM ARC contract.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

@@ -1170,6 +1170,21 @@ Outside a default or metadata expression, collection elements and entries may
 be arbitrary ordinary expressions. Inside a default or metadata expression,
 they must recursively be permitted literals.
 
+Map access uses ordinary index syntax:
+
+```ruby
+counts[word] = 0 unless counts.has?(word)
+counts[word] += 1
+```
+
+For `Map[K, V]`, `has?(key : K)` returns `Bool`. `map[key]` returns `V` when
+the key exists and raises the ordinary missing-key error otherwise;
+`map[key] = value` requires mutable access to the Map and stores a `V`.
+Compound indexed assignment evaluates the receiver and key exactly once,
+performs the corresponding operation on the retrieved value, and writes the
+result through the indexed setter. It has the same missing-key behavior as the
+indexed getter, which is why the example initializes the entry first.
+
 Collection copying uses explicit depth terminology from the start. A bare
 `copy` method is not part of the Dab 0.1 collection contract:
 

@@ -128,8 +128,8 @@ class Counter
   private def count_segment!(segment : String)
     if counted_segment?(segment)
       let word = segment.nfc.casefold.nfc
-      let previous = @counts.get(word) ?? 0
-      @counts.set!(word, previous + 1)
+      @counts[word] = 0 unless @counts.has?(word)
+      @counts[word] += 1
     end
   end
 end
@@ -273,7 +273,7 @@ The program makes the following design proposals visible:
 | String prefixes | `start_with?` and immutable `delete_prefix` |
 | String Unicode | default Character iteration, explicit low-level `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
 | Character | one extended grapheme cluster; `letter?` and `number?` inspect its constituent Unicode properties |
-| Map | `get`, `set!`, and an `entries` array whose elements expose `key` and `value` |
+| Map | `has?`, indexed `map[key]` access and assignment, compound indexed assignment, and an `entries` array whose elements expose `key` and `value` |
 | Array | `shallow_copy`, `shift!`, `empty?`, `any?`, and comparator-based `sort!` |
 | Set | the empty literal `{,}`, `add!`, `empty?`, and iteration over unique values |
 | Input stream | `each_chunk`, yielding byte buffers in source order |

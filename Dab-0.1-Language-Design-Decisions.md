@@ -98,8 +98,8 @@ Annotation arguments are restricted to immutable metadata expressions:
 
 - scalar literals;
 - compile-time-resolvable declaration references;
-- recursively immutable array and map literals containing permitted metadata
-  values.
+- recursively immutable array, set, and map literals containing permitted
+  metadata values.
 
 Named annotation arguments use ordinary keyword syntax. Calls, construction,
 assignment, mutation, field access, and other arbitrary expressions are not
@@ -408,6 +408,7 @@ An unapplied generic type supplies `any` for every parameter:
 ```ruby
 Array       # Array[any]
 Map         # Map[any, any]
+Set         # Set[any]
 ```
 
 This is deliberate dynamic typing, not erasure; the `any` arguments remain
@@ -733,10 +734,54 @@ the public callable contract:
 - reflection exposes the canonical parameter names;
 - renaming a parameter of a public method is an API-breaking change.
 
-Default arguments are restricted to immutable scalar literals: `Nil`,
-booleans, numbers, and strings. Calls, variable references, computed
-expressions, arrays, maps, and object literals are not allowed as defaults.
-Nontrivial defaults belong in the method body.
+Default arguments are restricted to literals: `Nil`, booleans, numbers,
+strings, and recursively literal Array, Set, and Map values. Calls, variable
+references, computed expressions, and object construction are not allowed as
+defaults. Nontrivial defaults belong in the method body.
+
+Collection literal syntax is:
+
+```ruby
+[1, 2, 3]                         # Array[Int]
+{"read", "write"}                 # Set[String]
+{"host": "localhost", "port": 80} # Map[String, Object]
+
+[]  # empty Array[any]
+{}  # empty Set[any] without a more specific expected type
+{:} # explicitly empty Map[any, any]
+```
+
+Set and Map literals share braces. The presence of a key-value colon
+distinguishes a non-empty Map from a Set. The explicit empty-Map spelling is
+`{:}`.
+
+The empty `{}` literal is contextually resolved without a warning. An expected
+`Set[T]` materializes an empty Set, and an expected `Map[K, V]` materializes an
+empty Map. Without one unique Set-or-Map expectation, it defaults to
+`Set[any]`; `{:}` always forces Map. This is literal materialization, not a
+runtime Set-to-Map conversion.
+
+Every evaluation of a collection literal creates a fresh collection. In
+particular, a collection used as a default argument is created separately for
+each omitted call and is never shared between invocations:
+
+```ruby
+def process(items : Array[String] = [])
+  # ...
+end
+
+def configure(options : Map[String, Object] = {})
+  # ...
+end
+
+def authorize(roles : Set[String] = {})
+  # ...
+end
+```
+
+Outside a default or metadata expression, collection elements and entries may
+be arbitrary ordinary expressions. Inside a default or metadata expression,
+they must recursively be permitted literals.
 
 Positional variadics use a named splat parameter:
 
@@ -1255,33 +1300,28 @@ transaction do
 end
 ```
 
-Canonical Dab also provides a single-expression brace shorthand:
-
-```ruby
-let names = users.map { |user| user.name }
-```
-
-Both forms are standalone first-class closure expressions:
+The same `do ... end` form is a standalone first-class closure expression:
 
 ```ruby
 let formatter = do |user : User|
   user.name
 end
 
-let short_formatter = { |user| user.name }
+let short_formatter = do |user| user.name end
 
 print(formatter(user))
 ```
 
-There is no separate `lambda` or `->` expression syntax. A trailing block is
-the same closure value as a standalone block, passed as the call's final
-argument.
+Canonical Dab has no brace-closure shorthand. Braces are reserved for Set and
+Map literals. There is no separate `lambda` or `->` expression syntax. A
+trailing block is the same closure value as a standalone block, passed as the
+call's final argument.
 
 Callable types use signature syntax:
 
 ```ruby
 let formatter : (user : User) -> String =
-  { |user| user.name }
+  do |user| user.name end
 
 def apply(
   user : User,
@@ -1426,7 +1466,7 @@ Callable types mirror method mutability:
 
 ```ruby
 let square : (value : Int) -> Int =
-  { |value| value * value }
+  do |value| value * value end
 
 var count = 0
 
@@ -1480,7 +1520,7 @@ Bare calls use lexical shadowing to resolve the only potential ambiguity:
 
 ```ruby
 def execute
-  let run = { puts("closure") }
+  let run = do puts("closure") end
 
   run()       # invokes run.call()
   self.run()  # invokes the run method on self
@@ -1559,7 +1599,7 @@ compile-time error. Binding a receiver requires an explicit closure, making
 capture and lifetime behavior visible:
 
 ```ruby
-let run = { |job| worker.run(job) }
+let run = do |job| worker.run(job) end
 ```
 
 The distinguished `self` parameter is also available to any callable. An
@@ -1674,10 +1714,10 @@ Closure-local `return` skips the remainder of one closure invocation.
 Early-terminating iterator behavior must be exposed explicitly by the iterator
 API rather than by hidden non-local closure control flow.
 
-Brace and `do` blocks have identical call attachment and precedence; Dab does
-not reproduce Ruby's precedence difference between the forms. The canonical
-formatter uses braces only for a single expression and expands a multiline
-body to `do ... end`.
+All closures use `do ... end`, so Dab has no Ruby-style brace-versus-`do`
+attachment or precedence difference. A one-line closure is valid source, while
+the canonical formatter may expand it when the body is not short and
+single-expression.
 
 This replaces legacy `^ (...) { ... }` block syntax in canonical Dab.
 

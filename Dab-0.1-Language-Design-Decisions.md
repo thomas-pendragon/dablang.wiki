@@ -1300,7 +1300,58 @@ end
 hold separate values. Undeclared `@@` fields use the same extra-field mechanism.
 
 Direct access to another object's `@` or `@@` fields is forbidden. Such access
-requires an explicit reflection API.
+requires an explicit reflection API. A `public` instance-field declaration
+instead generates ordinary public property methods while keeping the storage
+itself encapsulated:
+
+```ruby
+class Settings
+  public let @name : String
+  public var @port : Int
+  public readonly var @generation : Int
+end
+```
+
+The generated interface is conceptually:
+
+```ruby
+def name : String
+  @name
+end
+
+def port : Int
+  @port
+end
+
+mutable def port=(value : Int)
+  @port = value
+end
+
+def generation : Int
+  @generation
+end
+```
+
+The field rules are:
+
+- `public let @name : T` generates only a non-mutating `name : T` reader;
+- `public var @name : T` generates the reader plus a mutation-capable
+  `name=(value : T)` writer;
+- `public readonly var @name : T` generates only the reader, while methods with
+  mutable access to the owning object may still assign `@name`;
+- `object.name = value` invokes the generated writer, but `object.@name`
+  remains a compile-time error;
+- readers return the field's declared reference contract exactly, so
+  `readonly` controls reassignment through the property rather than deep object
+  mutability; use a `const T` field contract when callers must receive a
+  read-only reference;
+- generated accessors participate in ordinary method lookup, override,
+  protocol, constness, and reflection rules; and
+- a generated selector that collides with another declaration is a
+  compile-time error rather than an overload.
+
+`readonly` is meaningful only on `public var`; a `public let` field is already
+reader-only.
 
 ## 11. Field initialization invariant
 
@@ -1321,7 +1372,8 @@ permitted by its declared type.
 ## 12. Visibility
 
 - Methods are public by default.
-- Fields are not externally accessible through syntax such as `point.@x`.
+- Fields are not externally accessible through syntax such as `point.@x`;
+  `public` fields expose generated property methods, never direct storage.
 - A subclass may access inherited declared fields unless a field is private.
 - `private`, `protected`, and `public` apply to one declaration only. They never
   establish a Ruby- or C++-style visibility section for later declarations.

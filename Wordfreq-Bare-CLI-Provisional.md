@@ -21,9 +21,9 @@ class UsageError < Error
 end
 
 class CommandLine
-  let @top : Int
-  let @files : const Array[String]
-  let @help : Bool
+  public let @top : Int
+  public let @files : const Array[String]
+  public let @help : Bool
 
   initialize(
     top : Int = 20,
@@ -33,18 +33,6 @@ class CommandLine
     @top = top
     @files = files
     @help = help
-  end
-
-  def top : Int
-    @top
-  end
-
-  def files : const Array[String]
-    @files
-  end
-
-  def help?
-    @help
   end
 end
 
@@ -233,7 +221,7 @@ end
 begin
   let command_line = CommandLineParser.new(arguments).parse_arguments
 
-  if command_line.help?
+  if command_line.help
     write_help!(stdout)
     return 0
   end

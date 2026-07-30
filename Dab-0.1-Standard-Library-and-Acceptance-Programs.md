@@ -97,6 +97,9 @@ These two invocations have identical behavior.
 parsing, validation, defaulting, error classification, and output semantics.
 The long option also accepts an attached value: `--top=N` is exactly
 equivalent to `--top N`.
+`--` terminates option parsing. Every later token is a positional file path,
+including a name beginning with `-`; for example, `wordfreq -- --top` reads a
+file literally named `--top`.
 
 `N` must be a non-negative integer. `--top 0` is valid, succeeds, and emits no
 frequency rows. A negative or non-integer value is a command-line validation

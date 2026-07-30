@@ -2494,33 +2494,66 @@ confirmation.
    call. A pure function declared lexically inside the class has no receiver,
    so bare lookup may call it without exposing the initializing instance.
 
+### Declared and dynamic fields
+
+7. **Separate field sigils.** Eliminate implicit creation of undeclared `@`
+   fields. The parked proposal is that every `@field` reference must resolve to
+   a field declared by the class, an ancestor, or an active extension; a typo
+   such as `@namm` is always a compile-time error. Declared primary-class fields
+   retain inline storage, while declared extension fields retain typed
+   `EXTRA_INSTVARS` side-table storage.
+
+   A distinct `$field` spelling explicitly accesses an undeclared dynamic field
+   on the current instance:
+
+   ```ruby
+   @name = "Alice"       # requires a declared @name
+   @namm = "Bob"         # compile-time error
+
+   $nickname = "Al"      # dynamic field creation, type any
+   puts($missing)        # Nil
+   ```
+
+   Dynamic `$` fields use `EXTRA_INSTVARS`, have type `any`, return `Nil` when
+   missing, and may exist in any number. Writing one is mutation and therefore
+   requires mutable receiver access. Like `@`, bare `$field` means the current
+   instance; direct `other.$field` access remains forbidden and uses explicit
+   reflection instead. Reflection distinguishes inline declared fields,
+   declared extension fields, and dynamic `$` fields.
+
+   Still decide whether `$field` is permitted during `initialize`, whether a
+   dynamic class-object equivalent exists, whether `$name` and declared
+   `@name` may coexist, and the exact deletion/enumeration APIs. The `$` sigil
+   also deliberately differs from Ruby's global-variable convention because
+   Dab globals already use explicit `global` declarations.
+
 ### Runtime and native boundary
 
-7. **Foreign memory and unsafe code.** Define owned native buffers, borrowed
+8. **Foreign memory and unsafe code.** Define owned native buffers, borrowed
    pointers, pinning, allocation and release, FFI argument lifetimes, and
    failure behavior. Decide whether raw-pointer dereference, pointer arithmetic,
    and unchecked native casts require an explicit `unsafe do ... end`, while
    validated wrappers remain safe ordinary code.
-8. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
+9. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
    `Resource` or `Closable` protocol and whether statically visible abandoned
    resources produce a compiler warning. Scoped block cleanup, explicit
    `close!`, and nondeterministic finalizers are already defined.
-9. **Concurrency model.** Decide whether Dab 0.1 is single-threaded or exposes
+10. **Concurrency model.** Decide whether Dab 0.1 is single-threaded or exposes
    threads, tasks, or async I/O. Any concurrency contract must define scheduling,
    synchronization, mutable-global behavior, closure capture across execution
    contexts, and GC/finalizer interaction.
-10. **Runtime reflection.** Define the read-only reflection surface of the
+11. **Runtime reflection.** Define the read-only reflection surface of the
    sealed application image, dynamic invocation contracts, metadata
    availability, and exact failure behavior. Runtime structural mutation is
    already forbidden.
-11. **Runtime error taxonomy.** Assign exact public error classes to structural
+12. **Runtime error taxonomy.** Assign exact public error classes to structural
     mutation, dangling `unowned` access, dispatch ambiguity, failed dynamic
     argument binding, and native-boundary failures where the current text names
     only a category.
 
 ### Core values and standard library
 
-12. **Pure functions and compile-time evaluation.** Define a verified
+13. **Pure functions and compile-time evaluation.** Define a verified
     `pure def` form for free or namespace functions. The current proposal is
     that a pure function has no `self`, can call only other pure callables, and
     cannot read or mutate object fields, mutable globals, I/O, FFI, time,
@@ -2573,29 +2606,29 @@ confirmation.
     and class methods, generic-type-parameter access, evaluator budgets, and
     how user-defined operators prove purity. Keep semantic purity distinct from
     a possible later compile-time-required declaration spelling.
-13. **Numeric contract.** Define built-in integer widths, literal inference,
+14. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.
-14. **String contract.** Define encoding, Unicode validity, indexing units,
+15. **String contract.** Define encoding, Unicode validity, indexing units,
     slicing, normalization policy, iteration, and FFI conversion boundaries.
-15. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
+16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and empty-literal inference in ambiguous union contexts.
     Literal syntax and fresh default materialization are already fixed.
-16. **Minimum standard library.** Define the Dab 0.1 supported contracts for
+17. **Minimum standard library.** Define the Dab 0.1 supported contracts for
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose
     acceptance programs.
 
 ### Explicitly deferred beyond Dab 0.1
 
-17. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
+18. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
     compatibility with the common `weak` and `unowned` contracts. Per-class and
     per-object GC/ARC mixing remains excluded.
-18. **Explicit wrapper results.** Decide whether later Dab adds nominal
+19. **Explicit wrapper results.** Decide whether later Dab adds nominal
     `Optional[T]`, `Result[T, E]`, or similar wrappers alongside transparent
     unions and `as?`.
-19. **Additional frontends and loading models.** Reassess alternative syntax
+20. **Additional frontends and loading models.** Reassess alternative syntax
     frontends, package/module loading, runtime code loading, and live-image
     upgrades only after the canonical Dab 0.1 image and tooling are stable.
     These features are not part of Dab 0.1.

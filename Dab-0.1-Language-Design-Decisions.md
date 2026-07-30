@@ -761,6 +761,24 @@ end
   branches. `is Dog` includes subclasses; `is exact Dog` tests only runtime
   class `Dog`. The false branch subtracts the tested type as precisely as the
   compiler's type algebra can represent.
+- `nil?` is a reserved, non-overridable language predicate rather than an
+  ordinary dynamically dispatched method. `value.nil?` is semantically
+  equivalent to `value is Nil`: it returns `true` only for `nil`, returns
+  `false` for every other object, and may be called through a const receiver.
+- The compiler applies the same flow narrowing to `nil?` as to `is Nil`. The
+  true branch narrows to `Nil`; the false branch removes `Nil`. A terminating
+  postfix guard therefore narrows every continuing path:
+
+  ```ruby
+  let value : Int? = Int.parse(text)
+  raise ParseError.new("invalid integer") if value.nil?
+
+  # value : Int
+  use_integer(value)
+  ```
+
+- No class, protocol, extension, or Ring may declare, replace, wrap, delete, or
+  otherwise intercept the instance selector `nil?`.
 - Every condition and logical truthiness check invokes `truthy?`.
 - `Object#truthy?` returns `true` by default. Built-in and user-defined classes
   may override it.

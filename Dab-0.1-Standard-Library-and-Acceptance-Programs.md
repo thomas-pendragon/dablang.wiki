@@ -108,6 +108,10 @@ locale-independent Unicode scalar sequence of the normalized word. The
 normalization algorithm remains to be selected, but output ordering never
 depends on the process locale.
 
+The program represents decoded text and words with immutable `String` values.
+Any case conversion or later-selected normalization operation produces a new
+String rather than mutating input text.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

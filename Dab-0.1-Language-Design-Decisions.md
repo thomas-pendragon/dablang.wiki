@@ -823,6 +823,33 @@ var d : const Foo    # reassignable binding, read-only reference
   object, but direct mutation of the const receiver is forbidden.
 - Fields also use `let` and `var`.
 
+### Immutable classes
+
+A class may declare that its instances are immutable after construction:
+
+```ruby
+immutable class Foo
+  # ...
+end
+```
+
+For an immutable class, mutable-capable and const receiver views are the same
+contract. The type algebra therefore normalizes `const Foo` to `Foo`, and APIs
+do not acquire distinct overloads, generic applications, or runtime checks
+from writing the redundant const form.
+
+`String` is an immutable class in Dab 0.1:
+
+```ruby
+String == const String
+```
+
+String operations that conceptually modify text return a new String rather
+than altering the existing instance. The compiler and VM must prevent
+post-construction instance mutation. The precise field, initializer, subclass,
+dynamic-field, internal-cache, and class-object-state restrictions remain in
+parked question 7G.
+
 ## 6. Methods, properties, and mutation
 
 - `def` always introduces an ordinary dispatchable method. Special
@@ -2751,6 +2778,14 @@ confirmation.
     contextual closure may inherit those external labels from its expected
     callable type while using different local pipe names, and whether methods
     eventually need distinct external labels and implementation-local names.
+7G. **Immutable-class enforcement.** `immutable class` and the equivalence of
+    `Foo` with `const Foo` are fixed. Define whether immutable classes may have
+    `var` fields during construction, whether any lazy internal cache is
+    permitted, whether `$` dynamic fields are always forbidden, whether every
+    subclass must also be immutable, and whether the modifier constrains only
+    instances or also the class object's `@@` state. Preserve the public
+    guarantee that no observable instance mutation is possible after
+    construction.
 
 ### Runtime and native boundary
 
@@ -2851,8 +2886,9 @@ confirmation.
 14. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.
-15. **String contract.** Define encoding, Unicode validity, indexing units,
-    slicing, normalization policy, iteration, and FFI conversion boundaries.
+15. **String contract.** String instances are immutable. Define encoding,
+    Unicode validity, indexing units, slicing, normalization policy, iteration,
+    and FFI conversion boundaries.
 16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and element, key, and value type inference. Literal

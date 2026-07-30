@@ -1307,8 +1307,9 @@ itself encapsulated:
 ```ruby
 class Settings
   public let @name : String
-  public var @port : Int
-  public readonly var @generation : Int
+  public writable var @port : Int
+  public var @generation : Int
+  public let @enabled : Bool
 end
 ```
 
@@ -1330,28 +1331,41 @@ end
 def generation : Int
   @generation
 end
+
+def enabled?
+  @enabled
+end
 ```
 
 The field rules are:
 
 - `public let @name : T` generates only a non-mutating `name : T` reader;
-- `public var @name : T` generates the reader plus a mutation-capable
-  `name=(value : T)` writer;
-- `public readonly var @name : T` generates only the reader, while methods with
+- `public var @name : T` also generates only the reader, while methods with
   mutable access to the owning object may still assign `@name`;
-- `object.name = value` invokes the generated writer, but `object.@name`
+- `public writable var @name : T` generates the reader plus a mutation-capable
+  `name=(value : T)` writer;
+- a field declared exactly as `Bool` generates a predicate reader by appending
+  `?`, so `public let @enabled : Bool` exposes `enabled?`; nullable `Bool?`,
+  `any`, and other declared contracts use the unsuffixed reader name because a
+  `?` callable must return exactly `Bool`;
+- a `public writable var @enabled : Bool` field keeps ordinary assignment
+  spelling: `object.enabled = true` invokes `enabled=(true)`, while its reader
+  remains `object.enabled?`;
+- `object.port = value` invokes the generated writer, but `object.@port`
   remains a compile-time error;
 - readers return the field's declared reference contract exactly, so
-  `readonly` controls reassignment through the property rather than deep object
-  mutability; use a `const T` field contract when callers must receive a
-  read-only reference;
+  the absence of `writable` controls reassignment through the property rather
+  than deep object mutability; use a `const T` field contract when callers must
+  receive a read-only reference;
 - generated accessors participate in ordinary method lookup, override,
   protocol, constness, and reflection rules; and
 - a generated selector that collides with another declaration is a
   compile-time error rather than an overload.
 
-`readonly` is meaningful only on `public var`; a `public let` field is already
-reader-only.
+`writable` is valid only on `public var`. `public writable let` is a compile-time
+error because a `let` field cannot be reassigned, while `writable var` without
+`public` is redundant and rejected because private field mutation already uses
+direct `@name` access.
 
 ## 11. Field initialization invariant
 

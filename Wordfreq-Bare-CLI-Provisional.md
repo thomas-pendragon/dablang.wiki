@@ -221,7 +221,7 @@ end
 begin
   let command_line = CommandLineParser.new(arguments).parse_arguments
 
-  if command_line.help
+  if command_line.help?
     write_help!(stdout)
     return 0
   end

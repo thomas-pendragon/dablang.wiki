@@ -2418,10 +2418,92 @@ language-level `weak` and `unowned` contracts are intended to work under either
 VM policy, while the exact 0.2 ARC runtime contract remains a later design
 decision.
 
-## Known open design edges
+## Parked open questions
 
-- Define lower-level foreign-memory ownership and lifetime APIs.
-- Define the optional Dab 0.2 whole-VM ARC contract.
+This section is an inventory, not approved semantics. It preserves unresolved
+questions while findings are being processed. Confirmed decisions elsewhere on
+this page remain normative. Questions should return to the MASTER THREAD one at
+a time; their answers move into the relevant normative section only after owner
+confirmation.
 
-Further design questions should be resolved one at a time in the MASTER THREAD
-and appended here only after owner confirmation.
+### Ring and image construction
+
+1. **Generated annotation expansion.** If an annotation processor generates a
+   declaration carrying annotations, should those annotations automatically run
+   later in the same annotation phase? The parked recommendation is yes: append
+   them in FIFO creation order, process each annotation instance at most once,
+   and reject cycles or expansion beyond a finite compiler limit.
+2. **Cross-stage values.** Define the exact literal and captured-value payloads
+   representable in a structural Ring image. Arbitrary scratch object identity
+   is already forbidden, but the versioned boundary for strings, collection
+   literals, declaration references, and other metadata still needs a complete
+   contract.
+3. **Transformation API.** Define the exact candidate-image handle and query
+   surface, including lookup, creation, replacement, deletion, provenance, and
+   diagnostics. Candidate handles are already non-executable and distinct from
+   ordinary runtime reflection.
+4. **Manifest and reproducibility.** Define Ring manifest versioning,
+   source-unit identity and order, declared external inputs, provenance,
+   deterministic serialization, cache keys, and invalidation. Arbitrary FFI or
+   I/O effects are already outside transactional rollback and therefore need an
+   explicit reproducibility policy.
+5. **Application startup.** Define final entry-point selection, the exact
+   cross-source order of runtime global initialization, failure behavior during
+   initialization, and whether any orderly-shutdown hook exists. Application
+   execution already begins only after final sealing.
+
+### Runtime and native boundary
+
+6. **Foreign memory and unsafe code.** Define owned native buffers, borrowed
+   pointers, pinning, allocation and release, FFI argument lifetimes, and
+   failure behavior. Decide whether raw-pointer dereference, pointer arithmetic,
+   and unchecked native casts require an explicit `unsafe do ... end`, while
+   validated wrappers remain safe ordinary code.
+7. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
+   `Resource` or `Closable` protocol and whether statically visible abandoned
+   resources produce a compiler warning. Scoped block cleanup, explicit
+   `close!`, and nondeterministic finalizers are already defined.
+8. **Concurrency model.** Decide whether Dab 0.1 is single-threaded or exposes
+   threads, tasks, or async I/O. Any concurrency contract must define scheduling,
+   synchronization, mutable-global behavior, closure capture across execution
+   contexts, and GC/finalizer interaction.
+9. **Runtime reflection.** Define the read-only reflection surface of the
+   sealed application image, dynamic invocation contracts, metadata
+   availability, and exact failure behavior. Runtime structural mutation is
+   already forbidden.
+10. **Runtime error taxonomy.** Assign exact public error classes to structural
+    mutation, dangling `unowned` access, dispatch ambiguity, failed dynamic
+    argument binding, and native-boundary failures where the current text names
+    only a category.
+
+### Core values and standard library
+
+11. **Numeric contract.** Define built-in integer widths, literal inference,
+    overflow behavior, numeric promotion and conversion, floating-point
+    semantics, and their equality and hashing interaction.
+12. **String contract.** Define encoding, Unicode validity, indexing units,
+    slicing, normalization policy, iteration, and FFI conversion boundaries.
+13. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
+    hashing requirements, iteration order, duplicate literal entries, mutation
+    during iteration, and empty-literal inference in ambiguous union contexts.
+    Literal syntax and fresh default materialization are already fixed.
+14. **Minimum standard library.** Define the Dab 0.1 supported contracts for
+    collections, files, sockets, time, processes, environment access,
+    randomness, and other APIs required by the selected general-purpose
+    acceptance programs.
+
+### Explicitly deferred beyond Dab 0.1
+
+15. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
+    compatibility with the common `weak` and `unowned` contracts. Per-class and
+    per-object GC/ARC mixing remains excluded.
+16. **Explicit wrapper results.** Decide whether later Dab adds nominal
+    `Optional[T]`, `Result[T, E]`, or similar wrappers alongside transparent
+    unions and `as?`.
+17. **Additional frontends and loading models.** Reassess alternative syntax
+    frontends, package/module loading, runtime code loading, and live-image
+    upgrades only after the canonical Dab 0.1 image and tooling are stable.
+    These features are not part of Dab 0.1.
+
+Implementation truth, artifact hardening, and acceptance gates remain tracked
+separately in the [Scenario B work log](Scenario-B-Modernization).

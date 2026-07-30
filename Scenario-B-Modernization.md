@@ -70,6 +70,7 @@ criteria, never assumptions.
 | B0-01 | 0 | Publish the Scenario B charter and root contributor rules. | Owner decision | Done | [PR #11](https://github.com/thomas-pendragon/dablang/pull/11), merged as `0e986c7b` |
 | B0-02 | 0 | Keep this Wiki page as the persistent work log and TODO source. | Wiki initialized | Done | This page; Home preserved; sidebar link added |
 | V0.0.1 | 1 / version 0.0.1 | Add one authoritative version source and compiler `--version`. | Conceptual 0.0.0 baseline; [evolution plan](Dab-0.1-Evolution-Plan) | Done | [PR #12](https://github.com/thomas-pendragon/dablang/pull/12) squash-merged as `576da155` on 2026-07-30. Exact output `Dab compiler 0.0.1`; all three CI jobs passed; focused RSpec and disposable inherited Rake gate passed; exact-head Copilot approval; no review threads or general comments. Other tool version output remains excluded as 0.0.2 scope. |
+| V0.0.2 | 1 / version 0.0.2 | Report the same authoritative version from the assembler, VM, and remaining shipped tools. | V0.0.1; [evolution plan](Dab-0.1-Evolution-Plan) | Dispatching | MEDIUM SUBWORK; one isolated repository branch and worktree; includes user-facing Ruby and native tool entrypoints, excludes test frontends and the `cffitest` shared library; no bytecode-format version changes |
 | B0-03 | 0 | Write a first truth table for implemented syntax, types, `nil`, dispatch, classes, errors, and Rings. Each unknown needs an executable acceptance criterion. | Current source and fixtures | Not started | Must not copy aspirational README semantics |
 | B1-01 | 1 | Record a supported toolchain/bootstrap command and isolate generated-doc effects from normal change worktrees. | B0-03 | Not started | Current Rake behavior is documented above |
 | B1-02 | 1 | Define the test matrix: default Rake tasks, standalone RSpec, examples, pending tests, timeout behavior, and ownership. | B1-01 | Not started | Current standalone RSpec failure must be classified |
@@ -125,6 +126,7 @@ criteria, never assumptions.
 | 2026-07-30 | Queued version 0.0.1 as a SIMPLE SUBWORK: one authoritative version source and compiler `--version`, excluding the remaining tools reserved for 0.0.2. | TABELKA row `V0.0.1`; [Dab 0.1 Evolution Plan](Dab-0.1-Evolution-Plan) |
 | 2026-07-30 | Verified SUBWORK V0.0.1 ready and unmerged at exact head `1b0aec0`: all CI passed, Copilot approved that head, and the PR was clean with no comments or review threads. | [PR #12](https://github.com/thomas-pendragon/dablang/pull/12) |
 | 2026-07-30 | Squash-merged version 0.0.1 as `576da155` and re-verified the merged VERSION file and exact compiler version output. | [PR #12](https://github.com/thomas-pendragon/dablang/pull/12), [merge commit](https://github.com/thomas-pendragon/dablang/commit/576da1559f8e371f50b44d058db17b4ed4b9a134) |
+| 2026-07-30 | Queued version 0.0.2 as a MEDIUM SUBWORK: propagate the authoritative version to every shipped user-facing Ruby and native tool while leaving bytecode versioning and internal test frontends unchanged. | TABELKA row `V0.0.2`; [Dab 0.1 Evolution Plan](Dab-0.1-Evolution-Plan) |
 
 ## How to update this page
 

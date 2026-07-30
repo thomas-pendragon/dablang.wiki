@@ -12,6 +12,29 @@ that the current compiler or VM implements these semantics. Implementation
 changes still require focused specifications, tests, and the safety gates in
 the [Scenario B work log](Scenario-B-Modernization).
 
+## Design completeness
+
+This is a working baseline, not a closed Dab 0.1 specification. Text stated as
+a decision in the numbered sections is normative; text explicitly labeled
+`parked`, `proposed`, `open`, or `deferred` is not yet approved semantics.
+
+The principal unresolved 0.1 surfaces are:
+
+- the structural Ring transformation API, cross-stage value format,
+  reproducibility contract, and application startup;
+- the proposed `initialize` / `setup` construction split and the proposed
+  declared-`@` / dynamic-`$` field split;
+- native-memory safety, resource protocols, concurrency, runtime reflection,
+  and the public runtime-error taxonomy;
+- pure compile-time functions and the concrete numeric, string, collection,
+  and minimum-standard-library contracts.
+
+Whole-VM ARC, nominal result wrappers, additional syntax frontends, runtime
+loading, and live-image upgrades remain explicitly beyond Dab 0.1. The
+complete question register at the end of this page is authoritative; this
+summary exists only to prevent readers from mistaking the current baseline for
+a finished specification.
+
 ## 1. Canonical syntax and frontends
 
 - Dab 0.1's canonical syntax is Ruby-esque.
@@ -395,6 +418,20 @@ var explicit_dynamic : any        # identical to the line above
 var object_only : Object          # only Object's static interface is visible
 let token : const exact Token?    # read-only exact Token or Nil
 ```
+
+The core access distinction is:
+
+| Static form | Accepted values | Member access |
+| --- | --- | --- |
+| unannotated or `: any` | any object, including `Nil` | dynamic dispatch; an unavailable method fails at runtime |
+| `: Object` | any object | only members in the compile-time `Object` interface |
+| `: const any` | any object through a read-only view | dynamic dispatch subject to the compile-time and runtime mutability checks |
+| `: T?` | `T`, any subclass of `T`, or `Nil` | requires narrowing, optional chaining, or checked unwrap before ordinary typed access |
+
+Truthiness does not bypass this distinction: conditions call the `truthy?`
+method guaranteed by `Object`. Optional chaining first performs the fixed
+`Nil` check and then uses the ordinary static or dynamic dispatch rule of the
+remaining receiver contract.
 
 ### Generics and variance
 
@@ -2602,7 +2639,9 @@ confirmation.
     only a category. Also decide whether a lexical callable binding that
     shadows a same-named implicit-receiver method produces a warning suggesting
     explicit `self.name(...)`; resolution itself remains the already-defined
-    lexical-first rule.
+    lexical-first rule. Specify provenance-rich namespace and `using`
+    ambiguity diagnostics that enumerate every matching fully qualified
+    declaration and the directive that made it visible.
 
 ### Core values and standard library
 

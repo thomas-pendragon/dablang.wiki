@@ -77,6 +77,16 @@ sources contribute to the same aggregate corpus:
 cat notes.txt | wordfreq chapter.txt - appendix.txt
 ```
 
+`--top N` limits output to at most `N` words. When the option is omitted, it
+defaults to `20`:
+
+```text
+wordfreq novel.txt
+wordfreq --top 20 novel.txt
+```
+
+These two invocations have identical behavior.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

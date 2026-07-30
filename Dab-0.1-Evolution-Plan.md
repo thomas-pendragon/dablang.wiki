@@ -53,7 +53,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 
 | Planned version | Actual version | Date | Pull request | Description |
 | --- | --- | --- | --- | --- |
-| 0.0.1 |  |  |  | Add one authoritative version source and compiler `--version`. |
+| 0.0.1 |  |  | [#12](https://github.com/thomas-pendragon/dablang/pull/12) | Add one authoritative version source and compiler `--version`. |
 | 0.0.2 |  |  |  | Report the same version from the assembler, VM, and remaining shipped tools. |
 | 0.0.3 |  |  |  | Add an automatically checked supported-toolchain preflight. |
 | 0.0.4 |  |  |  | Provide one command that runs the complete inherited gate. |

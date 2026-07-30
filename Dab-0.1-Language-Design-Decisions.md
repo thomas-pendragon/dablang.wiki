@@ -2504,29 +2504,41 @@ confirmation.
 
 ### Core values and standard library
 
-12. **Numeric contract.** Define built-in integer widths, literal inference,
+12. **Pure functions and compile-time evaluation.** Define a verified
+    `pure def` form for free or namespace functions. The current proposal is
+    that a pure function has no `self`, can call only other pure callables, and
+    cannot read or mutate object fields, mutable globals, I/O, FFI, time,
+    randomness, runtime reflection, or other effectful state. The compiler
+    verifies purity transitively and may evaluate a pure call at compile time
+    when every input is a compile-time value; the same function remains callable
+    at runtime. Still decide whether pure functions may allocate values, raise
+    deterministic errors, accept pure callable parameters, read immutable
+    image constants, or appear in defaults and annotation arguments. Keep this
+    semantic purity guarantee distinct from a possible later `constexpr` or
+    compile-time-required spelling.
+13. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.
-13. **String contract.** Define encoding, Unicode validity, indexing units,
+14. **String contract.** Define encoding, Unicode validity, indexing units,
     slicing, normalization policy, iteration, and FFI conversion boundaries.
-14. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
+15. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and empty-literal inference in ambiguous union contexts.
     Literal syntax and fresh default materialization are already fixed.
-15. **Minimum standard library.** Define the Dab 0.1 supported contracts for
+16. **Minimum standard library.** Define the Dab 0.1 supported contracts for
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose
     acceptance programs.
 
 ### Explicitly deferred beyond Dab 0.1
 
-16. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
+17. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
     compatibility with the common `weak` and `unowned` contracts. Per-class and
     per-object GC/ARC mixing remains excluded.
-17. **Explicit wrapper results.** Decide whether later Dab adds nominal
+18. **Explicit wrapper results.** Decide whether later Dab adds nominal
     `Optional[T]`, `Result[T, E]`, or similar wrappers alongside transparent
     unions and `as?`.
-18. **Additional frontends and loading models.** Reassess alternative syntax
+19. **Additional frontends and loading models.** Reassess alternative syntax
     frontends, package/module loading, runtime code loading, and live-image
     upgrades only after the canonical Dab 0.1 image and tooling are stable.
     These features are not part of Dab 0.1.

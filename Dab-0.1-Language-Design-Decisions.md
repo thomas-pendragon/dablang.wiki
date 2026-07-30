@@ -850,6 +850,22 @@ post-construction instance mutation. The precise field, initializer, subclass,
 dynamic-field, internal-cache, and class-object-state restrictions remain in
 parked question 7G.
 
+Dab 0.1 standardizes locale-independent Unicode default case folding:
+
+```ruby
+let folded : String = text.casefold
+```
+
+The `casefold : String` instance method on `String` returns a new immutable
+String and may expand one input scalar into several output scalars. Its result
+is defined by a Unicode data version pinned for the Dab release and cannot vary
+with the host locale or platform Unicode version.
+
+The initial implementation is intentionally materialized by a lower Ring
+through a pinned native Unicode FFI provider. The provider, native ABI, and
+allocation strategy are implementation details; Dab code observes only the
+stable String `casefold` contract and ordinary Dab errors.
+
 ## 6. Methods, properties, and mutation
 
 - `def` always introduces an ordinary dispatchable method. Special
@@ -2797,7 +2813,10 @@ confirmation.
    verify a trap-safe implementation of `unowned`: access after target
    collection must raise the specified dangling-reference error without first
    dereferencing reclaimed storage. The language need not mandate tombstones,
-   dependent-pointer tables, or another specific VM representation.
+   dependent-pointer tables, or another specific VM representation. The first
+   concrete acceptance slice is the pinned native provider behind the String
+   `casefold` method; specify its UTF-8 buffer and length ABI, output ownership,
+   cleanup, provider discovery and packaging, and native-failure translation.
 9. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
    `Resource` or `Closable` protocol and whether statically visible abandoned
    resources produce a compiler warning. Scoped block cleanup, explicit
@@ -2886,9 +2905,11 @@ confirmation.
 14. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.
-15. **String contract.** String instances are immutable. Define encoding,
+15. **String contract.** String instances are immutable, and
+    their `casefold` method provides release-pinned, locale-independent Unicode
+    default case folding through a standard-library contract. Define encoding,
     Unicode validity, indexing units, slicing, normalization policy, iteration,
-    and FFI conversion boundaries.
+    and the remaining FFI conversion boundaries.
 16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and element, key, and value type inference. Literal

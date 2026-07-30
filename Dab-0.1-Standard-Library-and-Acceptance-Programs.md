@@ -118,6 +118,25 @@ Unicode replacement character. Exact diagnostics, exit status, and whether any
 already-computed output may be emitted are defined later with the common input
 error contract.
 
+Each extracted word is transformed with locale-independent Unicode default
+case folding before counting and output:
+
+```text
+Dab, DAB, dab       -> dab
+Straße, STRASSE     -> strasse
+```
+
+The program calls the standard `casefold : String` instance method on String.
+Its initial implementation is materialized by a lower Ring through a pinned
+native Unicode FFI provider. The provider is not exposed to application code,
+and all three wordfreq implementations must produce identical results for the
+Unicode data version pinned by the Dab release.
+
+This deliberately makes `wordfreq` an acceptance test for native library
+materialization, UTF-8 buffer passing, returned-buffer ownership and cleanup,
+native-error translation, cross-platform packaging, and deterministic Unicode
+versioning.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

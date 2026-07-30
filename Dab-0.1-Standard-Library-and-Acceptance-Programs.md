@@ -72,8 +72,12 @@ stderr            : OutputStream
 
 `arguments` excludes the executable name. `program_name` and
 `current_directory` are provided separately, and filesystem paths use a
-first-class `Path` value rather than a `String`. The exact normalization of
-`program_name` remains open.
+first-class `Path` value rather than a `String`. `program_name` is the basename
+used to invoke the program: directory components are removed, while aliases
+and symlink names are preserved without canonical executable resolution.
+
+For example, invoking `/usr/local/bin/wordfreq` exposes `"wordfreq"`. A
+canonical executable path, if Dab later needs one, is a separate API.
 
 It returns an `Int` process status directly:
 

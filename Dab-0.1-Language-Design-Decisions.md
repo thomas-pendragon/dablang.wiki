@@ -2090,7 +2090,9 @@ stderr            : OutputStream
 `arguments` contains only user-supplied arguments and never includes the
 program name. `program_name` and `current_directory` are separate bindings.
 Filesystem paths are represented by the first-class `Path` type rather than
-platform-formatted strings.
+platform-formatted strings. `program_name` is the basename of the name used to
+invoke the program. It removes directory components but preserves an alias or
+symlink name and does not resolve the canonical executable path.
 
 Top-level `return` from that implicit callable supplies the process exit status
 as an `Int`. No source-level `main` declaration or `[entrypoint]` annotation is

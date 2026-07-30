@@ -248,6 +248,12 @@ This records intent rather than final syntax. The exact `option` declaration,
 symbol representation, numeric type name, generated members, and interaction
 with the canonical parentheses rule remain to be designed.
 
+The first complete bare implementation is maintained separately as the
+[Provisional `wordfreq` Bare CLI](Wordfreq-Bare-CLI-Provisional). It is an
+executable design specimen rather than canonical source: confirmed behavior is
+implemented in one place, while every API name and edge behavior introduced
+only to make the program complete is identified as provisional on that page.
+
 ### Confirmed CLI execution model
 
 The runner or package manifest designates one source unit as the CLI entry

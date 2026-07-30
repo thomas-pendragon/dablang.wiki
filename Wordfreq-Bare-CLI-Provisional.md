@@ -1,0 +1,325 @@
+# Provisional `wordfreq` Bare CLI
+
+**Status:** executable design specimen; not yet canonical Dab 0.1 source  
+**Program:** `wordfreq`  
+**Layer:** bare CLI
+
+This page turns the confirmed `wordfreq` behavior into one complete program so
+that further language and standard-library discussion can critique concrete
+code. The behavioral target remains
+[Dab 0.1 Standard Library and Acceptance
+Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
+
+The source below deliberately proposes names for APIs that have not yet been
+finalized. Those names are collected after the program. Presence in this
+specimen is not confirmation of the API.
+
+## Complete provisional source
+
+```ruby
+class UsageError < Error
+end
+
+class CommandLine
+  let @top : Int
+  let @files : const Array[String]
+  let @help : Bool
+
+  initialize(top : Int, files : const Array[String], help : Bool)
+    @top = top
+    @files = files
+    @help = help
+  end
+
+  def top : Int
+    @top
+  end
+
+  def files : const Array[String]
+    @files
+  end
+
+  def help? : Bool
+    @help
+  end
+end
+
+def parse_top(text : String) : Int
+  let value : Int? = Int.parse?(text, base: 10)
+
+  if value == Nil
+    raise UsageError.new("invalid value for --top: '#{text}'")
+  end
+
+  if value < 0
+    raise UsageError.new("--top must be non-negative: '#{text}'")
+  end
+
+  value
+end
+
+def parse_arguments(values : const Array[out String]) : CommandLine
+  var top : Int? = Nil
+  let files : Array[String] = []
+  var option_mode = true
+  var index = 0
+
+  while index < values.size
+    let argument = values[index]
+
+    if option_mode && argument == "--"
+      option_mode = false
+    elsif option_mode && (argument == "--help" || argument == "-h")
+      return CommandLine.new(20, [], true)
+    elsif option_mode && argument == "--top"
+      if top != Nil
+        raise UsageError.new("--top may be specified only once")
+      end
+
+      index += 1
+      if index >= values.size
+        raise UsageError.new("missing value for --top")
+      end
+
+      top = parse_top(values[index])
+    elsif option_mode && argument.start_with?("--top=")
+      if top != Nil
+        raise UsageError.new("--top may be specified only once")
+      end
+
+      top = parse_top(argument.delete_prefix("--top="))
+    elsif option_mode && argument == "-n"
+      if top != Nil
+        raise UsageError.new("--top may be specified only once")
+      end
+
+      index += 1
+      if index >= values.size
+        raise UsageError.new("missing value for -n")
+      end
+
+      top = parse_top(values[index])
+    elsif option_mode && argument.start_with?("-") && argument != "-"
+      raise UsageError.new("unknown option: '#{argument}'")
+    else
+      files.push!(argument)
+    end
+
+    index += 1
+  end
+
+  CommandLine.new(top ?? 20, files, false)
+end
+
+def counted_segment?(segment : String) : Bool
+  for scalar in segment.unicode_scalars
+    if scalar.letter? || scalar.number?
+      return true
+    end
+  end
+
+  false
+end
+
+def count_segment!(
+  segment : String,
+  counts : Map[String, Int]
+) : Nil
+  if counted_segment?(segment)
+    let word = segment.nfc.casefold.nfc
+    let previous = counts.get(word) ?? 0
+    counts.set!(word, previous + 1)
+  end
+end
+
+def count_words!(
+  input : InputStream,
+  counts : Map[String, Int]
+) : Nil
+  let decoder = UTF8.strict_decoder
+  let segmenter = Unicode.default_word_segmenter
+
+  input.each_chunk do |bytes|
+    decoder.push!(bytes) do |text|
+      segmenter.push!(text) do |segment|
+        count_segment!(segment, counts)
+      end
+    end
+  end
+
+  decoder.finish! do |text|
+    segmenter.push!(text) do |segment|
+      count_segment!(segment, counts)
+    end
+  end
+
+  segmenter.finish! do |segment|
+    count_segment!(segment, counts)
+  end
+end
+
+def count_sources!(
+  files : const Array[out String],
+  standard_input : InputStream,
+  counts : Map[String, Int]
+) : Nil
+  if files.empty?
+    count_words!(standard_input, counts)
+    return Nil
+  end
+
+  for name in files
+    if name == "-"
+      count_words!(standard_input, counts)
+    else
+      File.open(Path.new(name)) do |file|
+        count_words!(file, counts)
+      end
+    end
+  end
+end
+
+def sorted_counts(
+  counts : Map[String, Int]
+)
+  let rows = counts.entries
+
+  rows.sort! do |left, right|
+    if left.value > right.value
+      -1
+    elsif left.value < right.value
+      1
+    else
+      left.key.compare_unicode_scalars(right.key)
+    end
+  end
+
+  rows
+end
+
+def write_results!(
+  counts : Map[String, Int],
+  limit : Int,
+  output : OutputStream
+) : Nil
+  let rows = sorted_counts(counts)
+  var emitted = 0
+
+  for row in rows
+    break if emitted >= limit
+    output.write("#{row.value}\t#{row.key}\n")
+    emitted += 1
+  end
+end
+
+def write_help!(output : OutputStream) : Nil
+  output.puts("Usage: wordfreq [options] [file...]")
+  output.puts("")
+  output.puts("Count Unicode words from files or standard input.")
+  output.puts("")
+  output.puts("Options:")
+  output.puts("  -n N, --top N, --top=N  output at most N words (default: 20)")
+  output.puts("  -h, --help              show this help and exit")
+  output.puts("")
+  output.puts("A file named '-' reads standard input.")
+  output.puts("With no file arguments, standard input is read.")
+end
+
+def write_usage_error!(
+  name : String,
+  usage_error : UsageError,
+  output : OutputStream
+) : Nil
+  output.puts("#{name}: #{usage_error.message}")
+  output.puts("Try '#{name} --help' for more information.")
+end
+
+def write_processing_error!(
+  name : String,
+  processing_error : Error,
+  output : OutputStream
+) : Nil
+  output.puts("#{name}: #{processing_error.message}")
+end
+
+begin
+  let command_line = parse_arguments(arguments)
+
+  if command_line.help?
+    write_help!(stdout)
+    return 0
+  end
+
+  let counts : Map[String, Int] = {}
+  count_sources!(command_line.files, stdin, counts)
+  write_results!(counts, command_line.top, stdout)
+  return 0
+rescue usage_error : UsageError
+  write_usage_error!(program_name, usage_error, stderr)
+  return 2
+rescue processing_error : Error
+  write_processing_error!(program_name, processing_error, stderr)
+  return 1
+end
+```
+
+## Behavior represented by the source
+
+- No file arguments read `stdin`.
+- Each `-` reads from the current position of the same borrowed `stdin`.
+- Files are opened in argument order and closed by the scoped `File.open`
+  block.
+- Options are recognized anywhere before `--`.
+- `--top`, `--top=`, and `-n` share one non-negative integer limit and reject
+  duplicates.
+- `--help` and `-h` return immediately without opening input or constructing
+  the Unicode decoder and segmenter.
+- All files contribute to one `Map[String, Int]`.
+- Input is decoded and segmented incrementally, including across stream chunk
+  boundaries.
+- No output rows are written until every input has been consumed successfully.
+- Rows use descending count and ascending Unicode-scalar key order.
+- Usage failures return `2`; input and processing failures return `1`; success
+  returns `0`.
+
+## Provisional APIs exposed by the program
+
+The program makes the following design proposals visible:
+
+| Surface | Provisional contract used here |
+| --- | --- |
+| Integer parsing | `Int.parse?(text, base: 10) : Int?` |
+| String prefixes | `start_with?` and immutable `delete_prefix` |
+| String Unicode | `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
+| Unicode scalar | `letter?` and `number?` |
+| Map | `get`, `set!`, and an `entries` array whose elements expose `key` and `value` |
+| Array | `push!`, indexed reads, `size`, `empty?`, and comparator-based `sort!` |
+| Input stream | `each_chunk`, yielding byte buffers in source order |
+| UTF-8 decoder | `UTF8.strict_decoder`, incremental `push!`, and validating `finish!` |
+| Word segmentation | `Unicode.default_word_segmenter`, incremental `push!`, and `finish!` |
+| Files | scoped, read-only `File.open(Path) do ... end` |
+| Output stream | `write` and `puts`, both raising on output failure |
+
+The comparator passed to `sort!` follows the familiar negative/zero/positive
+contract. `compare_unicode_scalars` is locale-independent and compares the NFC
+keys by Unicode scalar value.
+
+## Deliberately provisional choices
+
+This specimen makes several concrete choices solely so it can be complete:
+
+- encountering `--help` returns immediately and ignores every later argument;
+- an attached short form such as `-n10` is rejected as an unknown option;
+- every occurrence of `-` consumes the same `stdin` from its then-current
+  position, so a later occurrence normally observes end of stream;
+- `File.open(Path)` means read-only binary input and its block argument
+  conforms to `InputStream`;
+- exact diagnostic text is shown but is not yet a confirmed stable interface;
+- `Int.parse?` determines whether leading `+`, non-ASCII digits, or surrounding
+  whitespace are accepted; that parsing contract still needs a decision;
+- the decoder and segmenter callback APIs are proposals, including how
+  `finish!` yields any remaining text or segment; and
+- `File.open` still exposes the known no-overloading question between scoped
+  and escaping resource forms.
+
+These are now reviewable lines of code rather than abstract questions.

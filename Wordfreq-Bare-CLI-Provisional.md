@@ -42,7 +42,7 @@ class CommandLineParser
     while !@remaining.empty?
       let argument = @remaining.shift!
 
-      unless @option_mode
+      unless option_mode?
         @files.push!(argument)
         next
       end

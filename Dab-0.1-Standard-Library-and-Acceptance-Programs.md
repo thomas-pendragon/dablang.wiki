@@ -174,6 +174,12 @@ locale-independent Unicode scalar sequence of the NFC
 `normalized_casefold` word. Output ordering never depends on the process
 locale.
 
+The implementation obtains rows through `counts.entries`.
+`Map#entries` returns a fresh mutable snapshot Array even when called through a
+const Map receiver. Sorting that Array therefore cannot mutate the frequency
+Map; its entries retain the same key and value references under Dab's shallow
+const rules.
+
 The program represents decoded text and words with immutable `String` values.
 `normalized_casefold` produces a new String rather than mutating input text.
 

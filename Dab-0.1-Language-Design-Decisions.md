@@ -1214,6 +1214,17 @@ performs the corresponding operation on the retrieved value, and writes the
 result through the indexed setter. It has the same missing-key behavior as the
 indexed getter, which is why the example initializes the entry first.
 
+`Map#entries` returns a fresh mutable `Array[MapEntry[K, V]]` snapshot of the
+entries present when the call begins. It is available through both mutable and
+const Map receivers. Mutating or reordering the returned Array does not mutate
+the Map, and later structural Map changes do not alter the snapshot.
+
+The snapshot is shallow: each immutable `MapEntry` stores the same key and
+value references held by the Map. It does not deep-copy referenced objects or
+make them transitively const. Entries appear in the Map's iteration order,
+whose general contract remains a separate collection decision. Creating the
+snapshot takes linear time and space.
+
 Collection copying uses explicit depth terminology from the start. A bare
 `copy` method is not part of the Dab 0.1 collection contract:
 

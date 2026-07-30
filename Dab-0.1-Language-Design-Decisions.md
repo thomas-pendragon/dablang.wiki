@@ -174,11 +174,35 @@ objects. That heap is never serialized into the next Ring. Arbitrary instances
 created while a Ring runs, their identities, and their object graphs disappear
 when that Ring finishes.
 
-Each Ring therefore has two strictly separated worlds:
+Each Ring therefore has three strictly separated environments:
 
-- an immutable execution world loaded from the previous Ring's image;
-- a mutable candidate-output image initialized from that input and populated
-  through transformation APIs.
+- an immutable executable input world loaded from the previous Ring's image;
+- an ephemeral scratch execution environment layered over that input;
+- a mutable, non-executable candidate-output image initialized from the input
+  and populated through transformation APIs.
+
+Ring transformation source may declare executable scratch helpers:
+
+```ruby
+foo()
+
+scratch def foo : Nil
+  puts("transformation helper")
+end
+```
+
+A `scratch def` is compiled into the current Ring's scratch execution world,
+may call input-world declarations and other scratch helpers, and may use
+transformation APIs. Scratch helper declaration lookup does not depend on
+textual order, so the call above is valid. A scratch helper cannot call or
+instantiate candidate declarations through ordinary syntax.
+
+Scratch helpers and everything reachable only from them disappear with the
+Ring's scratch heap and are never serialized. `scratch def` is valid only in a
+manifest-declared Ring transformation source unit; it is invalid in the CLI
+entry unit and cannot define persistent application behavior. Ordinary `def`
+always contributes a persistent candidate declaration and never doubles as a
+same-Ring helper.
 
 Ordinary name lookup, dispatch, reflection, allocation, and type checks during
 Ring N consult only its immutable input world. Candidate definitions may be
@@ -198,9 +222,12 @@ candidate has been validated, published, and loaded as Ring N+1's input.
 
 Every Ring uses this exact phase sequence:
 
-1. **Collect declarations.** Parse and resolve every source unit in the Ring's
-   ordered manifest. Collect ordinary declarations and pending extensions
-   without running user transformation code.
+1. **Collect declarations and scratch helpers.** Parse and resolve every source
+   unit in the Ring's ordered manifest. Collect ordinary declarations, pending
+   extensions, and `scratch def` helpers without running user transformation
+   code. Candidate bodies resolve against the candidate declaration graph;
+   scratch bodies resolve only against input-world declarations, other scratch
+   helpers, and transformation APIs.
 2. **Install ordinary declarations.** Add classes, protocols, declared fields,
    methods, functions, global definitions, and external signatures to the
    candidate image. This establishes the complete base declaration graph for
@@ -210,8 +237,8 @@ Every Ring uses this exact phase sequence:
 4. **Install extensions.** Apply declarative extensions to the annotated base
    graph.
 5. **Execute manual transformation code.** Run ordinary top-level Ring
-   statements against the immutable input VM while their transformation APIs
-   inspect and mutate the assembled candidate image.
+   statements and their scratch helpers against the immutable input VM while
+   their transformation APIs inspect and mutate the assembled candidate image.
 6. **Validate and publish.** Validate the complete candidate atomically. On
    success, serialize it as the next Ring's input; on failure, discard it.
 
@@ -2047,23 +2074,21 @@ resolution, declaration placeholders, multiple internal passes, or another
 equivalent strategy. Parsing source does not require a declaration to have
 appeared earlier.
 
-Every declaration in an atomic source batch is available for body resolution
-without depending on textual order. A previously approved source-order goal
-also allowed a transformation-time top-level call to execute a declaration
-written later in the same batch:
+Every persistent candidate declaration in an atomic source batch is available
+for candidate-body resolution without depending on textual order. Scratch
+helper declarations are independently available before transformation-time
+top-level execution, so a helper may be called before its textual declaration:
 
 ```ruby
 foo()
 
-def foo : Nil
+scratch def foo : Nil
   puts("foo")
 end
 ```
 
-That execution example conflicts with the candidate non-execution rule and is
-not currently normative. Parked question 2 must distinguish executable scratch
-helpers from persistent candidate declarations before same-Ring top-level calls
-to new declarations can be accepted.
+Replacing `scratch def` with ordinary `def` in this example is invalid in the
+current Ring because ordinary `def` installs non-executable candidate behavior.
 
 Executable scratch bindings are different. Their initializers run in textual
 order during Ring transformation, and a binding cannot be read before
@@ -2570,22 +2595,11 @@ confirmation.
    later in the same annotation phase? The parked recommendation is yes: append
    them in FIFO creation order, process each annotation instance at most once,
    and reject cycles or expansion beyond a finite compiler limit.
-2. **Cross-stage values and execution visibility.** Define the exact literal
-   and captured-value payloads representable in a structural Ring image.
-   Arbitrary scratch object identity is already forbidden, but the versioned
-   boundary for strings, collection literals, declaration references, and
-   other metadata still needs a complete contract.
-
-   The current text also contains a real contradiction: candidate declarations
-   are non-executable until the next Ring, while a later source-order example
-   permits transformation-time `foo()` to invoke `def foo` from the same atomic
-   candidate batch. Resolve this before implementation. The parked
-   recommendation distinguishes three environments: executable immutable input
-   declarations; current-Ring scratch helpers that may execute but never
-   persist; and persistent candidate declarations whose bodies may resolve
-   against one another but cannot execute until the next Ring. Decide whether
-   scratch helpers need an explicit `scratch def`, a Ring-program source kind,
-   or only ordinary local closures.
+2. **Cross-stage values.** Define the exact literal and captured-value payloads
+   representable in a structural Ring image. Arbitrary scratch object identity
+   and `scratch def` behavior are already forbidden from crossing the boundary,
+   but the versioned representation of strings, collection literals,
+   declaration references, and other metadata still needs a complete contract.
 3. **Transformation API.** Define the exact candidate-image handle and query
    surface, including lookup, creation, replacement, deletion, provenance, and
    diagnostics. Candidate handles are already non-executable and distinct from

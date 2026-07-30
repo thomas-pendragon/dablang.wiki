@@ -177,8 +177,11 @@ def write_help!(output : OutputStream)
       -n N, --top N, --top=N  output at most N words (default: 20)
       -h, --help              show this help and exit
 
-    A file named '-' reads standard input.
+    Before '--', a file argument named '-' reads standard input.
+    After '--', every argument is a literal filename, including '-'.
     With no file arguments, standard input is read.
+    Duplicate filenames are processed once.
+    Duplicate standard-input markers select standard input once.
   HELP
 end
 

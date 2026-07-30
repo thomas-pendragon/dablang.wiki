@@ -93,6 +93,9 @@ wordfreq --top 20 novel.txt
 
 These two invocations have identical behavior.
 
+`-n N` is an exact short alias for `--top N`. Both forms use the same integer
+parsing, validation, defaulting, error classification, and output semantics.
+
 `N` must be a non-negative integer. `--top 0` is valid, succeeds, and emits no
 frequency rows. A negative or non-integer value is a command-line validation
 error; its exact diagnostic and exit status are defined later with the common

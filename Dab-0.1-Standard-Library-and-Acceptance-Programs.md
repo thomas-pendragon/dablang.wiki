@@ -103,6 +103,11 @@ Default output is one headerless tab-separated row per selected word:
 The exact row format is `COUNT<TAB>WORD\n`: an unpadded decimal count, one tab,
 the word, and one newline. All three implementations must emit the same bytes.
 
+Rows are ordered by descending count. Equal counts are ordered by ascending,
+locale-independent Unicode scalar sequence of the normalized word. The
+normalization algorithm remains to be selected, but output ordering never
+depends on the process locale.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

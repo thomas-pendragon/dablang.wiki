@@ -1989,11 +1989,34 @@ the candidate world.
 Redeclaring an identical existing conformance is harmless. Contradictory
 generic protocol applications are compile-time errors.
 
+A later Ring may atomically remove a named extension:
+
+```ruby
+delete extension Client+SSL
+```
+
+Removal reverses the complete patch:
+
+- method layers contributed by the extension are removed, revealing older
+  layers and original implementations hidden by its `replace`;
+- selectors deleted by the extension are restored;
+- methods introduced by its ordinary `def` are removed;
+- its associated-field declarations and their `EXTRA_INSTVARS` values are
+  discarded;
+- protocol conformances contributed only by that extension are removed, while
+  an identical conformance provided elsewhere remains active.
+
+The complete candidate VM world is validated after reversal. If a later
+extension or active declaration depends on something removed with the patch,
+the removal fails and the transaction rolls back. After successful deletion, a
+fresh extension with the same class-and-extension name may be installed.
+Earlier immutable Ring snapshots remain unchanged.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define named extension removal and reversal semantics across Rings.
+- Define extension targeting rules for closed and generic class applications.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

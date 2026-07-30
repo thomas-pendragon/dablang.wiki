@@ -92,42 +92,13 @@ class CommandLineParser
 end
 
 class Counter
-  let @standard_input : InputStream
   let @counts : Map[String, Int] = {}
-
-  initialize(standard_input : InputStream)
-    @standard_input = standard_input
-  end
-
-  def process!(filename : String)
-    File.open(Path.new(filename)) do |file|
-      count_words!(file)
-    end
-  end
-
-  def process_stdin!
-    count_words!(@standard_input)
-  end
 
   def counts : const Map[String, Int]
     @counts
   end
 
-  private def counted_segment?(segment : String)
-    segment.unicode_scalars.any? do |scalar|
-      scalar.letter? || scalar.number?
-    end
-  end
-
-  private def count_segment!(segment : String)
-    if counted_segment?(segment)
-      let word = segment.nfc.casefold.nfc
-      let previous = @counts.get(word) ?? 0
-      @counts.set!(word, previous + 1)
-    end
-  end
-
-  private def count_words!(input : InputStream)
+  def process!(input : InputStream)
     let decoder = UTF8.strict_decoder
     let segmenter = Unicode.default_word_segmenter
 
@@ -147,6 +118,20 @@ class Counter
 
     segmenter.finish! do |segment|
       count_segment!(segment)
+    end
+  end
+
+  private def counted_segment?(segment : String)
+    segment.unicode_scalars.any? do |scalar|
+      scalar.letter? || scalar.number?
+    end
+  end
+
+  private def count_segment!(segment : String)
+    if counted_segment?(segment)
+      let word = segment.nfc.casefold.nfc
+      let previous = @counts.get(word) ?? 0
+      @counts.set!(word, previous + 1)
     end
   end
 end
@@ -224,12 +209,14 @@ begin
     return 0
   end
 
-  let counter = Counter.new(stdin)
+  let counter = Counter.new
 
-  counter.process_stdin! if command_line.stdin?
+  counter.process!(stdin) if command_line.stdin?
 
   for filename in command_line.files
-    counter.process!(filename)
+    File.open(Path.new(filename)) do |file|
+      counter.process!(file)
+    end
   end
 
   write_results!(counter.counts, command_line.top, stdout)
@@ -252,10 +239,12 @@ end
   is retained in `CommandLine.files`.
 - Repeated occurrences of the same named file collapse to one Set member, just
   as repeated `-` arguments collapse to one stdin selection.
-- Named files are closed by the scoped `File.open` block. Their processing
-  order follows the still-provisional iteration contract of `Set`.
-- One `Counter` owns the aggregate map; each `process!(filename)` call consumes
-  exactly one named source and adds its words to that shared result.
+- Named files are opened and closed by the orchestration layer's scoped
+  `File.open` block. Their processing order follows the still-provisional
+  iteration contract of `Set`.
+- One `Counter` owns the aggregate map; each `process!(input)` call consumes one
+  `InputStream`, whether stdin or an opened file, and adds its words to that
+  shared result.
 - Options are recognized anywhere before `--`.
 - `--top`, `--top=`, and `-n` share one non-negative integer limit and reject
   duplicates.

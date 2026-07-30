@@ -1916,11 +1916,31 @@ Across Rings, persistent VM installation history defines the order. Within one
 atomic source batch, supplied source-unit order and textual extension order
 define installation order.
 
+`replace` installs a terminal newest layer. It does not call `super()` and
+therefore hides every older layer and the original implementation. Older chain
+entries remain below it in installation history, but normal invocation cannot
+reach them. A later `prepend`, `append`, or `around` layer may wrap the
+replacement normally.
+
+`delete selector` removes the complete selector from dispatch, including every
+installed layer. Later static lookup fails, while surviving older dynamic calls
+fail with the ordinary missing-method error. `replace`, `prepend`, `append`,
+and `around` require the target selector to exist and are invalid after
+deletion. A subsequent ordinary `def` may introduce the selector again with a
+fresh signature and method chain:
+
+```ruby
+delete function
+
+def function(value : String) : Result
+  # ...
+end
+```
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define how `replace` and `delete` affect an existing layered method chain.
 - Define whether extensions may add fields or protocol conformances.
 
 Further design questions should be resolved one at a time in the MASTER THREAD

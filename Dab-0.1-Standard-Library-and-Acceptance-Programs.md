@@ -110,8 +110,12 @@ applies one global result limit.
 `N` must be a non-negative integer. `--top 0` is valid, succeeds, and emits no
 frequency rows. A negative or non-integer value is a command-line validation
 error; its exact diagnostic and exit status are defined later with the common
-CLI error contract. The bare implementation parses it with `Int.parse?(text)`;
+CLI error contract. The bare implementation parses it with `Int.parse(text)`;
 decimal is the default when the integer parser's `base` argument is omitted.
+`Int.parse(text) : Int?` returns `nil` when the text cannot be represented as
+an Int. Its strict counterpart, `Int.parse!(text) : Int`, returns the parsed
+value or raises an `Error`; the exact public parsing-error subtype remains part
+of the numeric error taxonomy.
 
 Default output is one headerless tab-separated row per selected word:
 

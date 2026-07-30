@@ -769,13 +769,13 @@ end
 
 ```ruby
 class Object
-  def truthy? : Bool
+  def truthy?
     true
   end
 end
 
 class QueryResults
-  def truthy? : Bool
+  def truthy?
     !empty?
   end
 end
@@ -965,6 +965,14 @@ stable String `casefold` contract and ordinary Dab errors.
 - A bang method cannot be declared const and cannot be called through a const
   reference.
 - `def run!` and `mutable def run` are different methods.
+- Every ordinary callable name ending in `?` has the guaranteed return contract
+  `Bool`. When its return annotation is omitted, `: Bool` is implicit. Writing
+  an explicit non-`Bool` return annotation is a compile-time error.
+- The predicate guarantee applies to functions, instance methods, class-object
+  methods, protocol requirements, and `extern def` declarations. It does not
+  apply when `?` belongs to another syntactic form rather than the callable
+  name, including `as?`, optional chaining, and conditional keyword labels such
+  as `top?:`.
 - Return annotations are optional. When omitted, the compiler uses the most
   precise safe return contract it can prove and falls back to `any` when it
   cannot prove a narrower contract. A method whose normally completing paths
@@ -985,6 +993,10 @@ end
 
 def run!
   # selector is run! and the method is always mutation-capable
+end
+
+def empty?
+  # implicit return contract: Bool
 end
 ```
 
@@ -1615,7 +1627,7 @@ defaults to equality:
 
 ```ruby
 class Object
-  def matches?(subject) : Bool
+  def matches?(subject)
     self == subject
   end
 end

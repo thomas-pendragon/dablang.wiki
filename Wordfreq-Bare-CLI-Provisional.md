@@ -43,7 +43,7 @@ class CommandLine
     @files
   end
 
-  def help? : Bool
+  def help?
     @help
   end
 end
@@ -88,7 +88,7 @@ class CommandLineParser
   end
 
   private def parse_top(text : String) : Int
-    let value : Int? = Int.parse?(text)
+    let value : Int? = Int.parse(text)
 
     raise UsageError.new("invalid value for --top: '#{text}'") if value.nil?
     raise UsageError.new("--top must be non-negative: '#{text}'") if value < 0
@@ -97,7 +97,7 @@ class CommandLineParser
   end
 end
 
-def counted_segment?(segment : String) : Bool
+def counted_segment?(segment : String)
   segment.unicode_scalars.any? do |scalar|
     scalar.letter? || scalar.number?
   end
@@ -275,7 +275,7 @@ The program makes the following design proposals visible:
 
 | Surface | Provisional contract used here |
 | --- | --- |
-| Integer parsing | `Int.parse?(text, base: 10) : Int?`; omitting `base` selects decimal |
+| Integer parsing | `Int.parse(text, base: 10) : Int?` and strict `Int.parse!(text, base: 10) : Int`; omitting `base` selects decimal |
 | String prefixes | `start_with?` and immutable `delete_prefix` |
 | String Unicode | `unicode_scalars`, `nfc`, `casefold`, and `compare_unicode_scalars` |
 | Unicode scalar | `letter?` and `number?` |
@@ -321,8 +321,9 @@ This specimen makes several concrete choices solely so it can be complete:
 - `File.open(Path)` means read-only binary input and its block argument
   conforms to `InputStream`;
 - exact diagnostic text is shown but is not yet a confirmed stable interface;
-- decimal is the default for `Int.parse?`; whether it accepts leading `+`,
-  non-ASCII digits, or surrounding whitespace still needs a decision;
+- decimal is the default for `Int.parse` and `Int.parse!`; whether they accept
+  leading `+`, non-ASCII digits, or surrounding whitespace still needs a
+  decision;
 - the decoder and segmenter callback APIs are proposals, including how
   `finish!` yields any remaining text or segment; and
 - `File.open` still exposes the known no-overloading question between scoped

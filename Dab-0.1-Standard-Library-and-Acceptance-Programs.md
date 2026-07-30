@@ -77,6 +77,12 @@ sources contribute to the same aggregate corpus:
 cat notes.txt | wordfreq chapter.txt - appendix.txt
 ```
 
+The aggregate is all-or-nothing. If any requested file cannot be opened,
+cannot be read completely, or fails strict UTF-8 decoding, the complete
+invocation fails and emits no frequency rows on `stdout`. The error is reported
+through `stderr`; exact wording and status belong to the common CLI error
+contract.
+
 `--top N` limits output to at most `N` words. When the option is omitted, it
 defaults to `20`:
 

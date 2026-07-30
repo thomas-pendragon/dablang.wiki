@@ -51,6 +51,42 @@ input and prints the most frequent words. It must be substantial enough to
 force coherent foundational library contracts while remaining small enough to
 specify and implement end to end.
 
+### Confirmed CLI execution model
+
+The runner or package manifest designates one source unit as the CLI entry
+unit. That unit's top-level executable statements form an implicit runtime
+callable in the sealed image; ordinary source units continue to execute their
+top-level statements only during Ring transformation.
+
+The entry unit uses a bare standard-library process scope:
+
+```ruby
+arguments : const Array[String]
+env       : const Map[String, String]
+stdin     : InputStream
+stdout    : OutputStream
+stderr    : OutputStream
+```
+
+It returns an `Int` process status directly:
+
+```ruby
+if arguments.empty?
+  stderr.puts("usage: wordfreq [options] [files...]")
+  return 2
+end
+
+# ...
+
+stdout.puts(result)
+return 0
+```
+
+There is no required source-level `main` function and no `[entrypoint]`
+annotation. The standard CLI Ring validates the designated unit and installs
+the runtime callable. Exact uncaught-error status and diagnostic behavior
+remain open.
+
 ### Design areas
 
 - executable entry point and process exit contract;
@@ -76,4 +112,3 @@ Resolve these one at a time:
 6. error and diagnostic mapping;
 7. complete canonical Dab source;
 8. behavioral acceptance suite.
-

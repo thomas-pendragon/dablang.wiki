@@ -2065,8 +2065,34 @@ processed in an earlier, separate operation cannot refer to a declaration
 introduced only by a future operation.
 
 Ordinary top-level `let` and `var` bindings are local to source-unit
-transformation and disappear with its scratch heap. Persistent named runtime
-binding definitions are explicit:
+transformation and disappear with its scratch heap.
+
+A sealed CLI application has one explicit exception. Its runner or package
+manifest designates exactly one source unit as the CLI entry unit. Declarations
+in that unit contribute to the structural image normally, while its
+non-declaration top-level statements and lexical bindings are persisted as one
+implicit runtime callable. They do not execute during Ring transformation.
+Other source units retain ordinary transformation-time top-level semantics, so
+libraries cannot accidentally become executable.
+
+The CLI entry callable receives a bare standard-library runtime scope:
+
+```ruby
+arguments : const Array[String]
+env       : const Map[String, String]
+stdin     : InputStream
+stdout    : OutputStream
+stderr    : OutputStream
+```
+
+Top-level `return` from that implicit callable supplies the process exit status
+as an `Int`. No source-level `main` declaration or `[entrypoint]` annotation is
+required. The standard CLI Ring validates the designated unit and installs the
+runtime entry into the sealed image. The exact uncaught-error-to-process-status
+mapping remains part of the standard-library error contract.
+
+Outside the CLI entry unit, persistent named runtime binding definitions are
+explicit:
 
 ```ruby
 namespace App.Config
@@ -2523,10 +2549,11 @@ confirmation.
    providers for common filesystem and database work. Such tooling can contain
    supported effects, but cannot make arbitrary external FFI effects
    rollback-safe.
-5. **Application startup.** Define final entry-point selection, the exact
-   cross-source order of runtime global initialization, failure behavior during
-   initialization, and whether any orderly-shutdown hook exists. Application
-   execution already begins only after final sealing.
+5. **Application startup.** CLI entry-source selection and its implicit runtime
+   callable are defined above. Define the exact cross-source order of runtime
+   global initialization, failure behavior during initialization, whether any
+   orderly-shutdown hook exists, and how non-CLI application kinds select their
+   entry. Application execution already begins only after final sealing.
 
 ### Construction and initialization
 

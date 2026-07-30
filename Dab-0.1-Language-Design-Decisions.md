@@ -1,20 +1,26 @@
-# Dab 0.1 Language Design Decisions
+# Dab 0.x Language Design Decisions
 
-**Status:** owner-confirmed working design baseline<br>
+**Status:** owner-confirmed long-term `0.x` design baseline<br>
 **Scenario:** B — incremental modernization of the existing Dab implementation<br>
 **Recorded:** 2026-07-29<br>
-**Compatibility posture:** Dab 0.1 may make unrestricted breaking changes because
+**Compatibility posture:** Dab 0.x may make unrestricted breaking changes because
 there is no real Dab software whose source compatibility must be preserved.
 
-This page records target language decisions made in the Scenario B MASTER
-THREAD. It is normative for subsequent design work, but it does **not** claim
-that the current compiler or VM implements these semantics. Implementation
-changes still require focused specifications, tests, and the safety gates in
-the [Scenario B work log](Scenario-B-Modernization).
+This page records the long-term target language decisions made in the Scenario
+B MASTER THREAD. It is normative for subsequent design work, but it does
+**not** claim that the current compiler or VM implements these semantics, and
+not every decision on this page is a prerequisite for Dab `0.1.0`.
+Implementation changes still require focused specifications, tests, and the
+safety gates in the [Scenario B work log](Scenario-B-Modernization).
+
+Dab `0.1.0` now has a narrower executable finish line: the provisional
+`wordfreq.dabm` program must compile without source changes and pass its
+complete behavioral contract. Its incremental implementation sequence is
+tracked in the [Dab 0.1 Evolution Plan](Dab-0.1-Evolution-Plan).
 
 ## Design completeness
 
-This is a working baseline, not a closed Dab 0.1 specification. Text stated as
+This is a working baseline, not a closed Dab 0.x specification. Text stated as
 a decision in the numbered sections is normative; text explicitly labeled
 `parked`, `proposed`, `open`, or `deferred` is not yet approved semantics.
 
@@ -39,7 +45,12 @@ a finished specification.
 
 ## 1. Canonical syntax and frontends
 
-- Dab 0.1's canonical syntax is Ruby-esque.
+- Dab's canonical modern syntax is Ruby-esque.
+- Through Dab `0.1.0`, `.dabm` selects the canonical modern syntax and `.dab`
+  continues to select the legacy syntax. Both parsers feed the same semantic
+  compiler pipeline, bytecode format, VM, and standard-library image. A later,
+  separately reviewed migration will restore `.dab` as the canonical modern
+  extension and retire or relocate the legacy syntax.
 - Multiple frontends over shared semantics and runtime remain an architectural
   goal. A brace-based frontend may coexist with canonical Dab, but it is not
   the default syntax.

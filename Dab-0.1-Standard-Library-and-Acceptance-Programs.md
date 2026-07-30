@@ -112,6 +112,12 @@ The program represents decoded text and words with immutable `String` values.
 Any case conversion or later-selected normalization operation produces a new
 String rather than mutating input text.
 
+Every input is decoded strictly as UTF-8. An invalid byte sequence is a fatal
+input error for the complete invocation; `wordfreq` never silently inserts a
+Unicode replacement character. Exact diagnostics, exit status, and whether any
+already-computed output may be emitted are defined later with the common input
+error contract.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

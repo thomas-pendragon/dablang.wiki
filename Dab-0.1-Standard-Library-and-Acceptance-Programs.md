@@ -87,6 +87,11 @@ wordfreq --top 20 novel.txt
 
 These two invocations have identical behavior.
 
+`N` must be a non-negative integer. `--top 0` is valid, succeeds, and emits no
+frequency rows. A negative or non-integer value is a command-line validation
+error; its exact diagnostic and exit status are defined later with the common
+CLI error contract.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

@@ -109,6 +109,15 @@ Default output is one headerless tab-separated row per selected word:
 The exact row format is `COUNT<TAB>WORD\n`: an unpadded decimal count, one tab,
 the word, and one newline. All three implementations must emit the same bytes.
 
+The process status contract is:
+
+- `0` for success;
+- `2` for command-line syntax and option-validation errors;
+- `1` for file, input, decoding, Unicode-provider, and other processing errors.
+
+All three implementations use the same classification. Expected failures are
+reported through `stderr`; frequency rows belong only on `stdout`.
+
 Rows are ordered by descending count. Equal counts are ordered by ascending,
 locale-independent Unicode scalar sequence of the normalized word. The
 normalization algorithm remains to be selected, but output ordering never

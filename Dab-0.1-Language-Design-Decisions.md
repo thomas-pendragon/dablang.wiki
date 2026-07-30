@@ -1787,10 +1787,22 @@ Duplicate or incompatible headers fail before any source-unit body or
 top-level statement executes. Header collection does not reorder executable
 top-level statements and does not make an uninitialized binding readable.
 
+The VM processor may accept an atomic batch of source units. It collects
+declaration headers across the entire batch before checking any body. Each
+source unit retains its own file-scoped namespace and `using` lookup
+environment, while declarations from every unit in the batch participate in
+body resolution.
+
+Declaration visibility and type checking do not depend on source-unit order,
+and cross-unit mutual recursion is valid within one batch. The complete batch
+either updates the isolated candidate VM state or contributes nothing. A unit
+processed in an earlier, separate operation cannot refer to a declaration
+introduced only by a future operation.
+
 ## Known open design edges
 
-- Define whether declaration collection may span an atomic batch of multiple
-  source units.
+- Define deterministic top-level statement execution across an atomic
+  multi-source batch.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

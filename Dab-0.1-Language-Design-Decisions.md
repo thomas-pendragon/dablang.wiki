@@ -2202,6 +2202,20 @@ A finalizer is a nondeterministic safety net for an abandoned resource. It may
 release the underlying native resource, but code cannot rely on when it runs.
 Explicit `close!` or a scoped block remains the deterministic contract.
 
+Finalizers have a deliberately restricted lifecycle contract:
+
+- a finalizer runs at most once for an object;
+- a finalizing object cannot be resurrected by storing or otherwise publishing
+  `self` into the live object graph;
+- the VM provides no ordering guarantee between finalizers, including
+  finalizers for related objects;
+- the VM does not guarantee that pending finalizers run during normal or
+  abnormal VM shutdown.
+
+Programs must therefore not use finalizers for application-visible control
+flow, persistence, commits, protocol messages, or any cleanup whose completion
+is required for correctness.
+
 For Dab 0.2, a whole-VM ARC mode is a planned design option. A VM would select
 either tracing GC or ARC as one coherent object-memory policy. Mixing GC and
 ARC at class or object granularity is explicitly out of scope. The common
@@ -2213,8 +2227,7 @@ decision.
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define the finalizer execution, ordering, resurrection, and shutdown
-  guarantees.
+- Define how errors raised by finalizers are reported.
 - Define lower-level foreign-memory ownership and lifetime APIs.
 - Define the optional Dab 0.2 whole-VM ARC contract.
 

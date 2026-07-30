@@ -49,6 +49,7 @@ def parse_top(text : String) : Int
 
   raise UsageError.new("invalid value for --top: '#{text}'") if value.nil?
   raise UsageError.new("--top must be non-negative: '#{text}'") if value < 0
+
   value
 end
 

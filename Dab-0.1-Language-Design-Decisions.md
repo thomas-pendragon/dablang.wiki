@@ -2995,8 +2995,11 @@ confirmation.
     symlink resolution. Relative normalization preserves unresolved leading
     `..`, while absolute normalization cannot traverse above its root. Platform
     representation, filesystem resolution, comparison, exact errors, and
-    filesystem interaction remain to be specified. Concrete programs and
-    library contracts are developed in
+    filesystem interaction remain to be specified. The `wordfreq` acceptance
+    program requires incremental `InputStream` consumption whose strict UTF-8
+    decoding and Unicode word segmentation produce results independent of
+    underlying chunk boundaries. Concrete programs and library contracts are
+    developed in
     [Dab 0.1 Standard Library and Acceptance
     Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
 

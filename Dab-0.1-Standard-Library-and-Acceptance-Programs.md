@@ -185,10 +185,30 @@ whitespace are not words; numeric segments such as `2026` are counted; and
 standard internal word punctuation such as the apostrophe in `don't` follows
 the pinned Unicode boundary rules rather than host-locale behavior.
 
+Each input is processed incrementally through an `InputStream`; `wordfreq` does
+not read a complete file or complete `stdin` into one String before counting.
+The observable result must be independent of the stream's chunk sizes. In
+particular:
+
+- the strict UTF-8 decoder carries an incomplete scalar sequence across a chunk
+  boundary and rejects malformed input or an incomplete sequence at end of
+  stream;
+- Unicode word-boundary segmentation carries sufficient state across chunks,
+  so splitting a word between two reads does not split the logical word; and
+- normalization and case folding are applied to complete extracted words, not
+  independently to arbitrary byte or text chunks.
+
+The implementation retains the frequency map and only the decoder, segmenter,
+and current-token state needed for streaming. A single unusually long word and
+the set of unique normalized words can still consume corresponding memory, but
+memory use does not otherwise scale with the full input byte length. The
+all-or-nothing output rule still applies: no frequency rows are written until
+every input stream has been consumed and validated successfully.
+
 This deliberately makes `wordfreq` an acceptance test for native library
 materialization, UTF-8 buffer passing, returned-buffer ownership and cleanup,
-native-error translation, cross-platform packaging, and deterministic Unicode
-versioning.
+incremental decoding and segmentation, native-error translation, cross-platform
+packaging, and deterministic Unicode versioning.
 
 ### Confirmed implementation ladder
 
@@ -196,8 +216,8 @@ The same word-frequency behavior will be expressed at three abstraction
 levels:
 
 1. **Bare CLI.** Use `arguments`, `env`, standard streams, paths, and explicit
-   parsing directly. This version defines the foundational process and I/O
-   contracts.
+   parsing directly. It consumes every selected `InputStream` incrementally.
+   This version defines the foundational process and I/O contracts.
 2. **Structured CLI layer.** Use a standard argument parser that separates
    options from positional inputs. Conceptually,
    `["--top", "10", "input.txt"]` becomes an option mapping such as

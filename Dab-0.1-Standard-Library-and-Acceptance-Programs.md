@@ -100,6 +100,9 @@ equivalent to `--top N`.
 `--` terminates option parsing. Every later token is a positional file path,
 including a name beginning with `-`; for example, `wordfreq -- --top` reads a
 file literally named `--top`.
+Before the terminator, recognized options may appear anywhere among positional
+inputs. Thus `wordfreq first.txt --top 10 second.txt` reads both files and
+applies one global result limit.
 
 `N` must be a non-negative integer. `--top 0` is valid, succeeds, and emits no
 frequency rows. A negative or non-integer value is a command-line validation

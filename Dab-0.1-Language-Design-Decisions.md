@@ -1390,6 +1390,11 @@ end
 
 The field rules are:
 
+- a field without an explicit `public`, `protected`, or `private` modifier
+  generates no property methods;
+- an explicit visibility modifier generates a reader with that same
+  visibility; the examples below use `public`, and `protected` or `private`
+  follow the identical generation rules within their narrower access domains;
 - `public let @name : T` generates only a non-mutating `name : T` reader;
 - `public var @name : T` also generates only the reader, while methods with
   mutable access to the owning object may still assign `@name`;
@@ -1413,10 +1418,20 @@ The field rules are:
 - a generated selector that collides with another declaration is a
   compile-time error rather than an overload.
 
-`writable` is valid only on `public var`. `public writable let` is a compile-time
-error because a `let` field cannot be reassigned, while `writable var` without
-`public` is redundant and rejected because private field mutation already uses
-direct `@name` access.
+For example:
+
+```ruby
+private writable var @cursor : Int = 0
+private let @values : Array[String] = []
+```
+
+These declarations generate private `cursor`, `cursor=`, and `values` property
+methods while retaining direct `@cursor` and `@values` access inside the class.
+
+`writable` is valid only on a `var` field with an explicit visibility modifier.
+`public writable let` is a compile-time error because a `let` field cannot be
+reassigned, while unqualified `writable var` is rejected because it does not
+declare the generated writer's visibility.
 
 ## 11. Field initialization invariant
 

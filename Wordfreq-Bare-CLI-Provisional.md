@@ -29,10 +29,10 @@ class CommandLine
 end
 
 class CommandLineParser
-  var @top : Int? = nil
-  let @files : Array[String] = []
-  let @remaining : Array[String]
-  var @option_mode = true
+  private writable var @top : Int? = nil
+  private let @files : Array[String] = []
+  private let @remaining : Array[String]
+  private writable var @option_mode = true
 
   initialize(values : const Array[out String])
     @remaining = values.shallow_copy

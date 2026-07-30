@@ -500,6 +500,14 @@ a Dog supertype, so it accepts `Dog` but can return only `Object`.
 Because `const` is shallow, a mutable element reference obtained from the array
 may still mutate the element.
 
+A variance projection restricts operations according to their signatures; it
+does not by itself freeze the container. Through mutable `Array[out Animal]`,
+an operation such as `clear!` or `reverse!` remains available when its
+signature does not consume a `T`. An operation such as `push!(value : T)` is
+unavailable because the projection cannot prove which hidden `Animal` subtype
+the underlying array accepts. Adding `const` rejects both categories of
+receiver mutation.
+
 An unapplied generic type supplies `any` for every parameter:
 
 ```ruby
@@ -541,6 +549,12 @@ falls back to `any` at a class-member call. This call-site rule does not change
 the meaning of bare `Box` in a type annotation, which remains `Box[any]`.
 Generic method inference, described below, uses the same inputs and uniqueness
 requirement.
+
+For example, if `Container[T].initialize(capacity : Int)` neither accepts nor
+returns a value involving `T`, `Container.new(16)` cannot infer `T` and is a
+compile-time error. The caller must write an application such as
+`Container[String].new(16)` or supply an expected result type that determines
+`T`.
 
 Inference preserves the most precise known argument contract, including
 `exact`:
@@ -1159,6 +1173,26 @@ continues. If `ensure` performs its own `return`, `break`, `next`, or `raise`,
 that new control flow replaces the pending one. An error replaced by another
 error remains available through automatic cause chaining. The compiler warns,
 but does not reject, `return`, `break`, or `next` inside `ensure`.
+
+Abrupt control flow inside a closure invoked by `ensure` belongs to the
+closure's own callable boundary. It does not count as abrupt control flow by
+the `ensure` clause itself:
+
+```ruby
+def result : String
+  begin
+    return "body"
+  ensure
+    let cleanup = do
+      return "closure"
+    end
+    cleanup()
+  end
+end
+```
+
+Here `cleanup()` returns `"closure"` to the `ensure` clause, the clause then
+completes normally, and the pending outer return still produces `"body"`.
 
 `begin` / `rescue` is an expression. Its value is the last expression from the
 successful protected body or from the selected rescue clause:
@@ -2441,12 +2475,21 @@ confirmation.
 3. **Transformation API.** Define the exact candidate-image handle and query
    surface, including lookup, creation, replacement, deletion, provenance, and
    diagnostics. Candidate handles are already non-executable and distinct from
-   ordinary runtime reflection.
+   ordinary runtime reflection. Also define class replacement in the presence
+   of active named extensions. The parked recommendation is that replacement
+   preserves those extensions and their installation order, then revalidates
+   their selectors, signatures, fields, and conformances against the replacement
+   class as part of the same candidate transaction. Any incompatibility rejects
+   the candidate instead of silently deleting or detaching an extension.
 4. **Manifest and reproducibility.** Define Ring manifest versioning,
    source-unit identity and order, declared external inputs, provenance,
    deterministic serialization, cache keys, and invalidation. Arbitrary FFI or
    I/O effects are already outside transactional rollback and therefore need an
-   explicit reproducibility policy.
+   explicit reproducibility policy. Decide whether standard Ring tooling must
+   provide a scratch directory, capability manifest, sandbox, or transactional
+   providers for common filesystem and database work. Such tooling can contain
+   supported effects, but cannot make arbitrary external FFI effects
+   rollback-safe.
 5. **Application startup.** Define final entry-point selection, the exact
    cross-source order of runtime global initialization, failure behavior during
    initialization, and whether any orderly-shutdown hook exists. Application
@@ -2533,7 +2576,11 @@ confirmation.
    pointers, pinning, allocation and release, FFI argument lifetimes, and
    failure behavior. Decide whether raw-pointer dereference, pointer arithmetic,
    and unchecked native casts require an explicit `unsafe do ... end`, while
-   validated wrappers remain safe ordinary code.
+   validated wrappers remain safe ordinary code. Independently, define and
+   verify a trap-safe implementation of `unowned`: access after target
+   collection must raise the specified dangling-reference error without first
+   dereferencing reclaimed storage. The language need not mandate tombstones,
+   dependent-pointer tables, or another specific VM representation.
 9. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
    `Resource` or `Closable` protocol and whether statically visible abandoned
    resources produce a compiler warning. Scoped block cleanup, explicit
@@ -2549,7 +2596,10 @@ confirmation.
 12. **Runtime error taxonomy.** Assign exact public error classes to structural
     mutation, dangling `unowned` access, dispatch ambiguity, failed dynamic
     argument binding, and native-boundary failures where the current text names
-    only a category.
+    only a category. Also decide whether a lexical callable binding that
+    shadows a same-named implicit-receiver method produces a warning suggesting
+    explicit `self.name(...)`; resolution itself remains the already-defined
+    lexical-first rule.
 
 ### Core values and standard library
 

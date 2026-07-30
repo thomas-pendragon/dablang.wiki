@@ -63,6 +63,13 @@ cat novel.txt | wordfreq --top 20
 The bare, structured-parser, and declarative implementations must produce the
 same result for the same standard-input bytes and options.
 
+When several files are supplied, `wordfreq` treats them as one combined corpus
+and emits one aggregate frequency table:
+
+```text
+wordfreq chapter1.txt chapter2.txt chapter3.txt
+```
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

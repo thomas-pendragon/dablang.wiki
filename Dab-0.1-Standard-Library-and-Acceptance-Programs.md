@@ -92,6 +92,17 @@ frequency rows. A negative or non-integer value is a command-line validation
 error; its exact diagnostic and exit status are defined later with the common
 CLI error contract.
 
+Default output is one headerless tab-separated row per selected word:
+
+```text
+42	the
+17	language
+9	dab
+```
+
+The exact row format is `COUNT<TAB>WORD\n`: an unpadded decimal count, one tab,
+the word, and one newline. All three implementations must emit the same bytes.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

@@ -102,22 +102,20 @@ class Counter
     let decoder = UTF8.strict_decoder
     let segmenter = Unicode.default_word_segmenter
 
-    input.each_chunk do |bytes|
-      decoder.push!(bytes) do |text|
-        segmenter.push!(text) do |segment|
-          count_segment!(segment)
+    decoder.on_decode do |text|
+      segmenter.push!(text)
+    end
+
+    segmenter.on_segment do |segment|
+      count_segment!(segment)
+    end
+
+    segmenter.process do
+      decoder.process do
+        input.each_chunk do |bytes|
+          decoder.push!(bytes)
         end
       end
-    end
-
-    decoder.finish! do |text|
-      segmenter.push!(text) do |segment|
-        count_segment!(segment)
-      end
-    end
-
-    segmenter.finish! do |segment|
-      count_segment!(segment)
     end
   end
 
@@ -279,8 +277,8 @@ The program makes the following design proposals visible:
 | Array | `shallow_copy`, `shift!`, `empty?`, `any?`, and comparator-based `sort!` |
 | Set | the empty literal `{,}`, `add!`, `empty?`, and iteration over unique values |
 | Input stream | `each_chunk`, yielding byte buffers in source order |
-| UTF-8 decoder | `UTF8.strict_decoder` returns a stateful decoder; `push!` accepts bytes and yields zero or more decoded String chunks, while `finish!` validates and yields any remaining text |
-| Word segmentation | `Unicode.default_word_segmenter`, incremental `push!`, and `finish!` |
+| UTF-8 decoder | `UTF8.strict_decoder` returns a stateful decoder; `on_decode` receives decoded String chunks, `push!` accepts bytes, and `process do ... end` validates and flushes the final chunk |
+| Word segmentation | `Unicode.default_word_segmenter`; `on_segment` receives complete segments, `push!` accepts decoded text, and `process do ... end` flushes the final segment |
 | Files | scoped, read-only `File.open(Path) do ... end` |
 | Output stream | `write` and `puts`, both raising on output failure |
 
@@ -295,9 +293,16 @@ parser mutates only the outer Array. Dab does not provide an ambiguous bare
 an alternate interpretation selected by context.
 
 `UTF8.strict_decoder` returns the incremental decoder object itself. It does
-not return or yield one Unicode code point at a time. Its `push!` blocks receive
-decoded String chunks. Ordinary text iteration begins later through
-the String itself; `string.unicode_scalars` is an explicit lower-level view.
+not return or yield one Unicode code point at a time. Its registered `on_decode`
+block receives decoded String chunks. Ordinary text iteration begins later
+through the String itself; `string.unicode_scalars` is an explicit lower-level
+view.
+
+Both pipeline stages use `process do ... end` as a lifecycle boundary. Each
+stage accepts pushes while its block runs, then validates and flushes exactly
+once before returning. The downstream segmenter must therefore wrap the
+upstream decoder: the decoder flushes its final text into a still-active
+segmenter, and only then may the segmenter flush its final segment.
 
 `for value in collection` and `collection.each do |value|` consume the same
 iteration protocol, but they are not syntactic synonyms. A `for` body is a
@@ -321,8 +326,9 @@ This specimen makes several concrete choices solely so it can be complete:
 - decimal is the default for `Int.parse` and `Int.parse!`; whether they accept
   leading `+`, non-ASCII digits, or surrounding whitespace still needs a
   decision;
-- the decoder and segmenter callback APIs are proposals, including how
-  `finish!` yields any remaining text or segment; and
+- the decoder and segmenter callback-registration and `process` lifecycle APIs
+  are proposals, including callback replacement and error-propagation rules;
+  and
 - `File.open` still exposes the known no-overloading question between scoped
   and escaping resource forms.
 

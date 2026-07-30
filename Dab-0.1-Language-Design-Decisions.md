@@ -942,13 +942,14 @@ Path.new("/../../foo").normalized  # "/foo"
 Filesystem canonicalization and symlink resolution, if provided, are separate
 operations.
 
-Dab 0.1 standardizes locale-independent Unicode default case folding:
+Dab 0.1 standardizes locale-independent normalized Unicode default case
+folding:
 
 ```ruby
-let folded : String = text.casefold
+let folded : String = text.normalized_casefold
 ```
 
-The `casefold : String` instance method on String is the canonical
+The `normalized_casefold : String` instance method on String is the canonical
 general-purpose operation:
 
 ```text
@@ -977,7 +978,7 @@ unversioned defaults.
 The initial implementation is intentionally materialized by a lower Ring
 through a pinned native Unicode FFI provider. The provider, native ABI, and
 allocation strategy are implementation details; Dab code observes only the
-stable String `casefold` contract and ordinary Dab errors.
+stable String `normalized_casefold` contract and ordinary Dab errors.
 
 ## 6. Methods, properties, and mutation
 
@@ -1530,6 +1531,16 @@ Raising a statically known non-`Error` value is a compile-time error. Raising
 such a value through `any` raises a catchable runtime `TypeError` instead.
 `Error` supplies the common exception contract used for diagnostics and stack
 traces.
+
+The core standard-library error categories used by Dab 0.1 I/O and Unicode
+code are nominal `Error` subclasses:
+
+- `PathError` reports invalid lexical path values;
+- `IOError` reports file and stream open, read, write, and close failures;
+- `UnicodeError` reports Unicode-provider, normalization, segmentation, and
+  decoding failures; and
+- `UTF8DecodeError < UnicodeError` reports malformed or incomplete strict UTF-8
+  input.
 
 Exception handling uses `begin`, `rescue`, `ensure`, and `end`:
 
@@ -3249,8 +3260,8 @@ confirmation.
 14. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.
-15. **String contract.** String instances are immutable, and their `casefold`
-    method provides release-pinned, locale-independent
+15. **String contract.** String instances are immutable, and their
+    `normalized_casefold` method provides release-pinned, locale-independent
     `NFC(DEFAULT_CASE_FOLD(NFC(self)))` through a standard-library contract.
     Default word-boundary segmentation is also required, while the lower-level
     normalization API remains open. Define encoding, Unicode validity,

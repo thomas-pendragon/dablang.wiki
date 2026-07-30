@@ -20,6 +20,9 @@ specimen is not confirmation of the API.
 class UsageError < Error
 end
 
+class InputError < Error
+end
+
 class CommandLine
   public let @top : Int = 20
   public let @files : const Set[String] = {,}
@@ -127,7 +130,7 @@ class Counter
 
   private def count_segment!(segment : String)
     if counted_segment?(segment)
-      let word = segment.casefold
+      let word = segment.normalized_casefold
       @counts[word] = 0 unless @counts.has?(word)
       @counts[word] += 1
     end
@@ -135,7 +138,7 @@ class Counter
 end
 
 def sorted_counts(
-  counts : Map[String, Int]
+  counts : const Map[String, Int]
 )
   let rows = counts.entries
 
@@ -153,10 +156,12 @@ def sorted_counts(
 end
 
 def write_results!(
-  counts : Map[String, Int],
+  counts : const Map[String, Int],
   limit : Int,
   output : OutputStream
 )
+  return if limit == 0
+
   let rows = sorted_counts(counts)
   var emitted = 0
 
@@ -171,18 +176,45 @@ def write_help!(output : OutputStream)
   output.write(<<~HELP)
     Usage: wordfreq [options] [file...]
 
-    Count Unicode words from files or standard input.
+    Count case-insensitive word segments using Unicode default boundaries.
 
     Options:
       -n N, --top N, --top=N  output at most N words (default: 20)
       -h, --help              show this help and exit
 
-    Before '--', a file argument named '-' reads standard input.
+    Before '--', an argument named '-' reads standard input.
     After '--', every argument is a literal filename, including '-'.
     With no file arguments, standard input is read.
-    Duplicate filenames are processed once.
-    Duplicate standard-input markers select standard input once.
+    Standard input is processed before named files.
+    Named files may be processed in any order.
+    Repeated identical filename arguments are processed once.
+    Repeated '-' arguments before '--' select standard input once.
+    Input must be valid UTF-8.
   HELP
+end
+
+def process_standard_input!(
+  counter : Counter,
+  input : InputStream
+)
+  begin
+    counter.process!(input)
+  rescue IOError | UnicodeError
+    raise InputError.new("cannot process standard input: #{error.message}")
+  end
+end
+
+def process_file!(
+  counter : Counter,
+  filename : String
+)
+  begin
+    File.open(Path.new(filename)) do |file|
+      counter.process!(file)
+    end
+  rescue PathError | IOError | UnicodeError
+    raise InputError.new("cannot process '#{filename}': #{error.message}")
+  end
 end
 
 def write_usage_error!(
@@ -196,7 +228,7 @@ end
 
 def write_processing_error!(
   name : String,
-  processing_error : Error,
+  processing_error : InputError | IOError,
   output : OutputStream
 )
   output.puts("#{name}: #{processing_error.message}")
@@ -212,12 +244,18 @@ begin
 
   let counter = Counter.new
 
-  counter.process!(stdin) if command_line.stdin?
+  if command_line.stdin?
+    process_standard_input!(
+      counter: counter,
+      input: stdin
+    )
+  end
 
   for filename in command_line.files
-    File.open(Path.new(filename)) do |file|
-      counter.process!(file)
-    end
+    process_file!(
+      counter: counter,
+      filename: filename
+    )
   end
 
   write_results!(
@@ -229,7 +267,7 @@ begin
 rescue usage_error : UsageError
   write_usage_error!(program_name, usage_error, stderr)
   return 2
-rescue processing_error : Error
+rescue processing_error : InputError | IOError
   write_processing_error!(program_name, processing_error, stderr)
   return 1
 end
@@ -242,11 +280,14 @@ end
   file Set is empty, stdin is also selected by default.
 - After `--`, every token is a literal filename, including `-`; a literal `-`
   is retained in `CommandLine.files`.
-- Repeated occurrences of the same named file collapse to one Set member, just
-  as repeated `-` arguments collapse to one stdin selection.
+- Repeated identical filename argument Strings collapse to one Set member;
+  lexical alternatives and aliases to the same filesystem object do not.
+  Repeated pre-terminator `-` arguments collapse to one stdin selection.
+- Stdin is processed before every named file. Named files may be processed in
+  any order, so the first reported failure among several bad named files is
+  unspecified.
 - Named files are opened and closed by the orchestration layer's scoped
-  `File.open` block. Their processing order follows the still-provisional
-  iteration contract of `Set`.
+  `File.open` block.
 - One `Counter` owns the aggregate map; each `process!(input)` call consumes one
   `InputStream`, whether stdin or an opened file, and adds its words to that
   shared result.
@@ -261,8 +302,12 @@ end
 - All files contribute to one `Map[String, Int]`.
 - Input is decoded and segmented incrementally, including across stream chunk
   boundaries.
+- Expected path, I/O, and Unicode input failures are reported with either the
+  filename or `standard input` as context. Unexpected `Error` subclasses are
+  not converted into ordinary processing failures.
 - No output rows are written until every input has been consumed successfully.
 - Rows use descending count and ascending Unicode-scalar key order.
+- A zero output limit returns before materializing or sorting count entries.
 - Usage failures return `2`; input and processing failures return `1`; success
   returns `0`.
 
@@ -274,7 +319,7 @@ The program makes the following design proposals visible:
 | --- | --- |
 | Integer parsing | `Int.parse(text, base: 10) : Int?` and strict `Int.parse!(text, base: 10) : Int`; omitting `base` selects decimal |
 | String prefixes | `start_with?` and immutable `delete_prefix` |
-| String Unicode | default Character iteration, canonical `casefold`, explicit low-level `unicode_scalars`, and `compare_unicode_scalars` |
+| String Unicode | default Character iteration, canonical `normalized_casefold`, explicit low-level `unicode_scalars`, and `compare_unicode_scalars` |
 | Character | one extended grapheme cluster; `letter?` and `number?` inspect its constituent Unicode properties |
 | Map | `has?`, indexed `map[key]` access and assignment, compound indexed assignment, and an `entries` array whose elements expose `key` and `value` |
 | Array | `shallow_copy`, `shift!`, `empty?`, `any?`, and comparator-based `sort!` |
@@ -282,6 +327,7 @@ The program makes the following design proposals visible:
 | Input stream | `each_chunk`, yielding byte buffers in source order |
 | UTF-8 decoder | `UTF8.strict_decoder` returns a stateful decoder; `on_decode` receives decoded String chunks, `push!` accepts bytes, and `process do ... end` validates and flushes the final chunk |
 | Word segmentation | `Unicode.default_word_segmenter`; `on_segment` receives complete segments, `push!` accepts decoded text, and `process do ... end` flushes the final segment |
+| Errors | `PathError`, `IOError`, and `UnicodeError`; `InputError` adds source context while preserving the original error as its automatic cause |
 | Files | scoped, read-only `File.open(Path) do ... end` |
 | Output stream | `write` and `puts`, both raising on output failure |
 
@@ -307,6 +353,11 @@ once before returning. The downstream segmenter must therefore wrap the
 upstream decoder: the decoder flushes its final text into a still-active
 segmenter, and only then may the segmenter flush its final segment.
 
+If a `process` body raises, the stage discards its unfinished state and
+propagates that original error without attempting a normal final flush.
+Cleanup must not replace the primary failure with a secondary decoder or
+segmenter error.
+
 `for value in collection` and `collection.each do |value|` consume the same
 iteration protocol, but they are not syntactic synonyms. A `for` body is a
 lexical loop body, so its `break` and `next` target that loop and `return`
@@ -329,9 +380,8 @@ This specimen makes several concrete choices solely so it can be complete:
 - decimal is the default for `Int.parse` and `Int.parse!`; whether they accept
   leading `+`, non-ASCII digits, or surrounding whitespace still needs a
   decision;
-- the decoder and segmenter callback-registration and `process` lifecycle APIs
-  are proposals, including callback replacement and error-propagation rules;
-  and
+- the decoder and segmenter callback-registration APIs are proposals,
+  including callback replacement rules; and
 - `File.open` still exposes the known no-overloading question between scoped
   and escaping resource forms.
 

@@ -47,8 +47,10 @@ proposal and may change as the first program exposes dependencies.
 ### Confirmed purpose
 
 Build a Unix-style command-line program that reads text from files or standard
-input and prints the most frequent words. It must be substantial enough to
-force coherent foundational library contracts while remaining small enough to
+input and prints the most frequent case-insensitive segments defined by the
+Unicode default word-boundary rules. It does not claim language-tailored or
+dictionary-quality tokenization. It must be substantial enough to force
+coherent foundational library contracts while remaining small enough to
 specify and implement end to end.
 
 ### Confirmed command behavior
@@ -77,12 +79,18 @@ file paths. All sources contribute to the same aggregate corpus:
 cat notes.txt | wordfreq chapter.txt - appendix.txt
 ```
 
-The parsed named-file collection is a `Set[String]`. Repeating the same path
-selects that named source once, and one or more pre-terminator `-` arguments
-select one stdin pass. After `--`, every token is a literal path, so `-` names a
-file rather than stdin. The Set iteration-order contract remains an explicit
-standard library decision; aggregate frequency results do not depend on that
-order.
+The parsed named-file collection is a `Set[String]`. Repeating the identical
+filename argument String selects that named source once; lexical alternatives,
+symlinks, and other paths to the same filesystem object are not deduplicated.
+One or more pre-terminator `-` arguments select one stdin pass. After `--`,
+every token is a literal path, so `-` names a file rather than stdin.
+
+Wordfreq deliberately processes stdin before every named file. Named files may
+be processed in any order, regardless of their original command-line
+positions. Successful aggregate output does not depend on source order; when
+several named inputs would fail, which named-file failure is reported first is
+unspecified. This is part of the program contract rather than an accidental
+consequence of a particular Set implementation.
 
 The aggregate is all-or-nothing. If any requested file cannot be opened,
 cannot be read completely, or fails strict UTF-8 decoding, the complete
@@ -139,10 +147,20 @@ The process status contract is:
 
 - `0` for success;
 - `2` for command-line syntax and option-validation errors;
-- `1` for file, input, decoding, Unicode-provider, and other processing errors.
+- `1` for expected file, input, decoding, Unicode-provider, and output I/O
+  errors.
 
 All three implementations use the same classification. Expected failures are
 reported through `stderr`; frequency rows belong only on `stdout`.
+
+The standard-library surface uses `IOError` for file and stream failures,
+`PathError` for invalid lexical paths, and `UnicodeError` for Unicode-provider,
+segmentation, and decoding failures; the strict decoder's more specific
+`UTF8DecodeError` is a `UnicodeError`. The bare program wraps expected input
+failures in its own `InputError` with either the filename or `standard input`
+in the message. Dab's automatic cause chain retains the original error.
+Output `IOError` values are reported directly. Other `Error` subclasses are
+not caught by the program's ordinary processing-failure handler.
 
 `--help` is a successful early-exit path. It writes the command's help text to
 `stdout`, returns status `0`, and does not open or read any input or initialize
@@ -152,42 +170,40 @@ golden result that the structured parser and declarative DSL must generate.
 behavior.
 
 Rows are ordered by descending count. Equal counts are ordered by ascending,
-locale-independent Unicode scalar sequence of the normalized word. The
-normalization algorithm remains to be selected, but output ordering never
-depends on the process locale.
+locale-independent Unicode scalar sequence of the NFC
+`normalized_casefold` word. Output ordering never depends on the process
+locale.
 
 The program represents decoded text and words with immutable `String` values.
-Any case conversion or later-selected normalization operation produces a new
-String rather than mutating input text.
+`normalized_casefold` produces a new String rather than mutating input text.
 
 Every input is decoded strictly as UTF-8. An invalid byte sequence is a fatal
 input error for the complete invocation; `wordfreq` never silently inserts a
-Unicode replacement character. Exact diagnostics, exit status, and whether any
-already-computed output may be emitted are defined later with the common input
-error contract.
+Unicode replacement character. The diagnostic identifies the filename or
+standard input, the status is `1`, and no frequency rows are emitted.
 
-Each extracted word is transformed with locale-independent Unicode default
-case folding before counting and output:
+Each extracted word is transformed with locale-independent normalized Unicode
+default case folding before counting and output:
 
 ```text
 Dab, DAB, dab       -> dab
 Straße, STRASSE     -> strasse
 ```
 
-The program calls the standard `casefold : String` instance method on String.
-Its initial implementation is materialized by a lower Ring through a pinned
-native Unicode FFI provider. The provider is not exposed to application code,
-and all three wordfreq implementations must produce identical results for the
-Unicode data version pinned by the Dab release.
+The program calls the standard `normalized_casefold : String` instance method
+on String. Its initial implementation is materialized by a lower Ring through
+a pinned native Unicode FFI provider. The provider is not exposed to
+application code, and all three wordfreq implementations must produce
+identical results for the Unicode data version pinned by the Dab release.
 
 The exact word-key operation is one ordinary String call:
 
 ```ruby
-let word = segment.casefold
+let word = segment.normalized_casefold
 ```
 
 Its contract is `NFC(DEFAULT_CASE_FOLD(NFC(segment)))`; the normalization
-steps are guaranteed by `String#casefold`, not repeated manually by
+steps are guaranteed by `String#normalized_casefold`, not repeated manually by
 applications.
 
 Canonically equivalent spellings therefore share one count, and emitted words
@@ -213,6 +229,12 @@ particular:
   so splitting a word between two reads does not split the logical word; and
 - normalization and case folding are applied to complete extracted words, not
   independently to arbitrary byte or text chunks.
+
+The decoder and segmenter `process do ... end` lifecycle flushes and validates
+its stage only after the body completes normally. If the body raises, the stage
+discards unfinished state and propagates the original error without a normal
+final flush. Cleanup cannot replace that primary failure with a secondary
+decoder or segmenter error.
 
 The implementation retains the frequency map and only the decoder, segmenter,
 and current-token state needed for streaming. A single unusually long word and

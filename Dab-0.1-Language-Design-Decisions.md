@@ -2478,6 +2478,22 @@ confirmation.
    escape before the complete setup chain succeeds, and whether extensions may
    contribute setup hooks.
 
+   The proposed initializer call boundary is specifically about the
+   under-construction instance:
+
+   ```ruby
+   @parent_field = instfun(number)          # invalid implicit self call
+   @parent_field = self.instfun(number)     # invalid explicit self call
+   @parent_field = Child.classfun(number)   # valid qualified class-method call
+   @parent_field = purefun(number)          # valid lexical pure-function call
+   ```
+
+   Calls on constructor arguments and other fully formed objects remain
+   ordinary calls. A class method must use its explicit class receiver inside
+   `initialize`; bare lookup must not silently reinterpret it as a class-method
+   call. A pure function declared lexically inside the class has no receiver,
+   so bare lookup may call it without exposing the initializing instance.
+
 ### Runtime and native boundary
 
 7. **Foreign memory and unsafe code.** Define owned native buffers, borrowed
@@ -2515,7 +2531,14 @@ confirmation.
     deterministic errors, accept pure callable parameters, read immutable
     image constants, or appear in defaults and annotation arguments. Keep this
     semantic purity guarantee distinct from a possible later `constexpr` or
-    compile-time-required spelling.
+    compile-time-required spelling. A `pure def` written lexically inside a
+    class is a type-scoped function, not an instance or class method: it has no
+    receiver, is available through bare lexical lookup inside that class, and
+    may be explicitly type-qualified from outside according to its visibility.
+    Built-in arithmetic and other compiler-verified pure primitives remain
+    usable from pure functions. Still define qualification syntax, collision
+    rules with instance and class methods, generic-type-parameter access, and
+    how user-defined operators prove purity.
 13. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.

@@ -134,6 +134,7 @@ criteria, never assumptions.
 | 2026-07-30 | Reopened version 0.0.2 after owner review rejected a test that hard-coded the current release number. Stable tests must validate VERSION format and derive tool output from the authoritative file without requiring edits on each version bump. | [PR #13](https://github.com/thomas-pendragon/dablang/pull/13); task `019fb545-2eab-71b3-ba88-712ea082eba4` |
 | 2026-07-30 | Verified the version 0.0.2 review repair at exact head `eecf3cd0`: the stable VERSION contract embeds no release number, all tool expectations derive from root `VERSION`, the assembler library-mode regression is covered, all three CI jobs passed, final Copilot review is current, all threads are resolved, and the PR is MERGEABLE/CLEAN. | [PR #13](https://github.com/thomas-pendragon/dablang/pull/13) |
 | 2026-07-30 | Squash-merged version 0.0.2 as `30ba808f` after explicit owner authorization. Re-verified that live `origin/master` equals the merge commit and root `VERSION` is `0.0.2`; notified the version 0.0.3 worker to update from the merged dependency. | [PR #13](https://github.com/thomas-pendragon/dablang/pull/13); [merge commit](https://github.com/thomas-pendragon/dablang/commit/30ba808fa3571c1d6ea458399316f5299bb2e270) |
+| 2026-07-30 | Simplified immutable `Original #` roadmap identifiers to plain integers `1`–`221`. Rows inserted outside the initial roadmap continue to use `—`; scheduled versions remain separate. | [Dab 0.1 Evolution Plan](Dab-0.1-Evolution-Plan) |
 
 ## How to update this page
 

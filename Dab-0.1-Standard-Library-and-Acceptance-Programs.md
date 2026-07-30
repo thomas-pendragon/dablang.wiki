@@ -142,6 +142,13 @@ Canonically equivalent spellings therefore share one count, and emitted words
 are NFC. For example, precomposed `café` and `cafe` followed by a combining
 acute accent produce the same `café` row.
 
+Input text is tokenized with the Unicode default word-boundary algorithm from
+the same release-pinned data version. `wordfreq` retains a segment only when it
+contains at least one Unicode Letter or Number. Surrounding punctuation and
+whitespace are not words; numeric segments such as `2026` are counted; and
+standard internal word punctuation such as the apostrophe in `don't` follows
+the pinned Unicode boundary rules rather than host-locale behavior.
+
 This deliberately makes `wordfreq` an acceptance test for native library
 materialization, UTF-8 buffer passing, returned-buffer ownership and cleanup,
 native-error translation, cross-platform packaging, and deterministic Unicode

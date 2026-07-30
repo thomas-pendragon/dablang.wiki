@@ -93,7 +93,7 @@ annotation.
 An annotation processor is an ordinary function visible from a lower Ring:
 
 ```ruby
-def from_libc(declaration : Function, symbol : String? = Nil)
+def from_libc(declaration : Function, symbol : String? = nil)
   # attach an FFI implementation
 end
 ```
@@ -378,7 +378,7 @@ is not part of Dab 0.1.
 
 ## 2. Universal object model and types
 
-- Everything is an `Object`, including `Nil`.
+- Everything is an `Object`, including `nil`.
 - An unannotated variable and a variable annotated `: any` have identical
   dynamic semantics.
 - The compiler may prove and track a more precise flow type for an `any`
@@ -395,22 +395,23 @@ The type forms are:
 ```ruby
 Bar          # Bar or any subclass
 exact Bar    # exactly Bar
-Bar?         # Bar, any subclass, or Nil
-exact Bar?   # exactly Bar or Nil
+Bar?         # Bar, any subclass, or nil
+exact Bar?   # exactly Bar or nil
 ```
 
 Nullable syntax is union sugar:
 
 ```ruby
-Bar?       == Bar | NilClass
-exact Bar? == exact Bar | NilClass
+Bar?       == Bar | Nil
+exact Bar? == exact Bar | Nil
 Bar??      == Bar?
 ```
 
-`Nil` is the singleton value whose runtime class is `NilClass`. Nullable
-unions are normalized by flattening nested unions and removing duplicate
-members. `Optional[Bar]` is not an alias for `Bar?`; the name remains available
-for a possible explicit wrapper type in later design.
+`nil` is the singleton value and the sole instance of the final immutable type
+`Nil`. Because `Nil` is final, `Nil` and `exact Nil` are the same contract.
+Nullable unions are normalized by flattening nested unions and removing
+duplicate members. `Optional[Bar]` is not an alias for `Bar?`; the name remains
+available for a possible explicit wrapper type in later design.
 
 Arbitrary unions are part of the public type system:
 
@@ -427,7 +428,7 @@ Dog | Dog          == Dog
 Poodle | Dog       == Dog
 Dog | Animal       == Animal
 exact Dog | Dog    == Dog
-Dog | NilClass     == Dog?
+Dog | Nil          == Dog?
 ```
 
 A method call on a union is valid only when the exact positional/keyword call,
@@ -449,21 +450,21 @@ Examples:
 var dynamic_value                 # implicit any; dynamic calls allowed
 var explicit_dynamic : any        # identical to the line above
 var object_only : Object          # only Object's static interface is visible
-let token : const exact Token?    # read-only exact Token or Nil
+let token : const exact Token?    # read-only exact Token or nil
 ```
 
 The core access distinction is:
 
 | Static form | Accepted values | Member access |
 | --- | --- | --- |
-| unannotated or `: any` | any object, including `Nil` | dynamic dispatch; an unavailable method fails at runtime |
+| unannotated or `: any` | any object, including `nil` | dynamic dispatch; an unavailable method fails at runtime |
 | `: Object` | any object | only members in the compile-time `Object` interface |
 | `: const any` | any object through a read-only view | dynamic dispatch subject to the compile-time and runtime mutability checks |
-| `: T?` | `T`, any subclass of `T`, or `Nil` | requires narrowing, optional chaining, or checked unwrap before ordinary typed access |
+| `: T?` | `T`, any subclass of `T`, or `nil` | requires narrowing, optional chaining, or checked unwrap before ordinary typed access |
 
 Truthiness does not bypass this distinction: conditions call the `truthy?`
 method guaranteed by `Object`. Optional chaining first performs the fixed
-`Nil` check and then uses the ordinary static or dynamic dispatch rule of the
+`nil` check and then uses the ordinary static or dynamic dispatch rule of the
 remaining receiver contract.
 
 ### Generics and variance
@@ -721,19 +722,19 @@ class Multiplier < Function[(value : Int) -> Int]
 end
 ```
 
-## 4. `Nil`, nullable access, and truthiness
+## 4. `nil`, `Nil`, nullable access, and truthiness
 
-- `T?` is the union `T | NilClass`, not an Optional wrapper object.
+- `T?` is the union `T | Nil`, not an Optional wrapper object.
 - Ordinary access through a nullable static type is forbidden until the
-  compiler proves the value is non-`Nil`.
+  compiler proves that the value is not `nil`.
 - Supported ways to handle a nullable value include flow narrowing, optional
   chaining, and an explicit checked unwrap.
-- A dynamic call through `any` remains permitted; dispatching it on `Nil` may
+- A dynamic call through `any` remains permitted; dispatching it on `nil` may
   raise the normal catchable dispatch error.
-- Optional chaining on `any` first checks for `Nil` and then performs ordinary
-  dynamic dispatch. It suppresses only a Nil-receiver failure, not an
+- Optional chaining on `any` first checks for `nil` and then performs ordinary
+  dynamic dispatch. It suppresses only a nil-receiver failure, not an
   unknown-method failure on another object.
-- Nullable values use their contained object or `Nil` directly. The VM has no
+- Nullable values use their contained object or `nil` directly. The VM has no
   separate Optional instance dispatch or wrapper method table.
 - `is` accepts type expressions and narrows unions in both control-flow
   branches. `is Dog` includes subclasses; `is exact Dog` tests only runtime
@@ -762,7 +763,7 @@ end
 The standard built-in behavior makes the following values falsey:
 
 - `false`;
-- `Nil`;
+- `nil`;
 - numeric zero;
 - an empty string;
 - an empty collection.
@@ -793,13 +794,13 @@ let dog = value as? Dog        # Dog?
 let exact_dog = value as? exact Dog # exact Dog?
 ```
 
-The source is evaluated exactly once. Failure returns `Nil`, and nullable union
+The source is evaluated exactly once. Failure returns `nil`, and nullable union
 normalization prevents another layer when the target already includes
-`NilClass`. A provably impossible `as?` cast emits a warning and is
-constant-folded to `Nil` rather than rejected.
+`Nil`. A provably impossible `as?` cast emits a warning and is
+constant-folded to `nil` rather than rejected.
 
-When the target already includes `NilClass`, a failed safe cast and a
-successfully cast `Nil` are intentionally indistinguishable. Code that needs
+When the target already includes `Nil`, a failed safe cast and a successfully
+cast `nil` are intentionally indistinguishable. Code that needs
 the distinction uses `is` or a future explicit result type.
 
 ## 5. Bindings, fields, and reference mutability
@@ -946,7 +947,7 @@ stable String `casefold` contract and ordinary Dab errors.
 - Return annotations are optional. When omitted, the compiler uses the most
   precise safe return contract it can prove and falls back to `any` when it
   cannot prove a narrower contract. A method whose normally completing paths
-  produce only `Nil` therefore needs no explicit `: Nil`.
+  produce only `nil` therefore needs no explicit `: Nil`.
 - An explicit return annotation remains a checked callable contract: every
   normally returned value must satisfy it.
 
@@ -1040,7 +1041,7 @@ the public callable contract:
 - reflection exposes the canonical parameter names;
 - renaming a parameter of a public method is an API-breaking change.
 
-Default arguments are restricted to literals: `Nil`, booleans, numbers,
+Default arguments are restricted to literals: `nil`, booleans, numbers,
 strings, and recursively literal Array, Set, and Map values. Calls, variable
 references, computed expressions, and object construction are not allowed as
 defaults. Nontrivial defaults belong in the method body.
@@ -1209,7 +1210,7 @@ Dab uses a hybrid Objective-C-like storage model:
   `EXTRA_INSTVARS[object_identity][field_symbol]`;
 - declared fields always win and cannot be shadowed by extra fields;
 - undeclared extra fields have type `any`;
-- reading a missing extra field returns `Nil`;
+- reading a missing extra field returns `nil`;
 - assigning an undeclared field mutates the receiver and therefore requires a
   mutation-capable context;
 - extra fields are removed with the object's lifetime before its identity or
@@ -1241,7 +1242,7 @@ permitted by its declared type.
 
 - Fields declared as `Type` or `exact Type` must be assigned on every
   successful construction path.
-- Fields declared as `Type?`, `exact Type?`, or `any` may default to `Nil`.
+- Fields declared as `Type?`, `exact Type?`, or `any` may default to `nil`.
 - A `let` field may be assigned at most once during initialization.
 - A non-nullable `var` field must be initialized before construction
   completes; later assignments must still satisfy its declared type.
@@ -1439,7 +1440,7 @@ loop control with explicit state, limits, and delays.
 Catchable runtime errors are intended for exceptional failures, not ordinary
 branching.
 
-## 14. Logical and Nil-coalescing operators
+## 14. Logical and nil-coalescing operators
 
 The logical operators short-circuit and return operands rather than
 automatically converting their results to `Bool`:
@@ -1447,13 +1448,13 @@ automatically converting their results to `Bool`:
 ```ruby
 a || b  # returns a when a is truthy; otherwise evaluates and returns b
 a && b  # returns a when a is falsey; otherwise evaluates and returns b
-a ?? b  # returns a unless a is Nil; otherwise evaluates and returns b
+a ?? b  # returns a unless a is nil; otherwise evaluates and returns b
 ```
 
 `!value` negates truthiness and always returns `Bool`; `!!value` is an explicit
 truthiness conversion to `Bool`. Conditions, `!`, `&&`, and `||` use the
 dynamically dispatched `truthy?` hook. `??` never calls `truthy?`; it tests
-only whether its left operand is `Nil`.
+only whether its left operand is `nil`.
 
 `and`, `or`, and `not` are strict aliases of `&&`, `||`, and `!`. Unlike Ruby,
 the word and symbolic forms have identical precedence:
@@ -1475,7 +1476,7 @@ All three short-circuiting operators have assignment forms:
 ```ruby
 value ||= fallback   # assign only when value is falsey
 value &&= transform  # assign only when value is truthy
-value ??= fallback   # assign only when value is Nil
+value ??= fallback   # assign only when value is nil
 ```
 
 The assignable target is evaluated exactly once. The right side is evaluated
@@ -1592,8 +1593,8 @@ Dab does not add a separate pattern-expression mini-language. In particular,
 `when is Dog` and comparison-like forms such as `when < 5` are not supported.
 Equivalent behavior is expressed by passing a suitable pattern object.
 
-A `case` without an explicit `else` has one implicit `else Nil`. Its inferred
-result therefore includes `NilClass` even when the compiler recognizes type
+A `case` without an explicit `else` has one implicit `else nil`. Its inferred
+result therefore includes `Nil` even when the compiler recognizes type
 patterns that appear to cover every current subtype. Dab 0.1 does not require
 exhaustive `case` expressions.
 
@@ -2461,7 +2462,7 @@ Extensions may declare typed associated fields:
 ```ruby
 extension Client+SSL
   var @tls_enabled : Bool = false
-  var @tls_session : Session? = Nil
+  var @tls_session : Session? = nil
   let @protocol_name : String = "TLS"
 end
 ```
@@ -2474,7 +2475,7 @@ the class or another extension are compile-time errors.
 Associated fields use ordinary `let` and `var`, visibility, shallow constness,
 and type checking. Every extension field requires a default value valid for its
 declared type. Defaults are restricted to the already approved immutable scalar
-literals, including `Nil`. Missing side-table storage reads as the declared
+literals, including `nil`. Missing side-table storage reads as the declared
 default, allowing lazy allocation on first write after application startup.
 
 A required non-null field without a valid literal default is rejected. Code
@@ -2626,13 +2627,13 @@ Managed references are strong by default. Dab also provides Objective-C-style
 `weak` and `unowned` reference contracts:
 
 ```ruby
-weak var @delegate : Delegate? = Nil
+weak var @delegate : Delegate? = nil
 unowned let @owner : Owner
 ```
 
 Neither contract keeps its referent alive:
 
-- a `weak` reference is nullable and is automatically cleared to `Nil` when
+- a `weak` reference is nullable and is automatically cleared to `nil` when
   its referent is reclaimed;
 - an `unowned` reference expresses a non-owning, non-null lifetime invariant.
   Access after the referent has been reclaimed fails with a defined
@@ -2817,10 +2818,10 @@ confirmation.
    @namm = "Bob"         # compile-time error
 
    $nickname = "Al"      # dynamic field creation, type any
-   puts($missing)        # Nil
+   puts($missing)        # nil
    ```
 
-   Dynamic `$` fields use `EXTRA_INSTVARS`, have type `any`, return `Nil` when
+   Dynamic `$` fields use `EXTRA_INSTVARS`, have type `any`, return `nil` when
    missing, and may exist in any number. Writing one is mutation and therefore
    requires mutable receiver access. Like `@`, bare `$field` means the current
    instance; direct `other.$field` access remains forbidden and uses explicit
@@ -2856,10 +2857,10 @@ confirmation.
     contracts.
 7C. **Nullable and omitted-annotation surface.** Define concrete optional
     chaining and checked-unwrap syntax, result typing, evaluation order, and
-    failure class. Decide whether type-position `Nil` is an alias for
-    `exact NilClass`. Specify the default for omitted parameter annotations.
+    failure class. Specify the default for omitted parameter annotations.
     Omitted return annotations already use the most precise safe compiler-proven
-    contract and fall back to `any`.
+    contract and fall back to `any`. The value/type spellings are fixed as
+    lowercase `nil` and final singleton type `Nil`.
 7D. **Protocol default conflicts.** When several active protocols provide the
     same selector and a class supplies no implementation, define an explicit
     conflict rule. The parked recommendation rejects installation-order

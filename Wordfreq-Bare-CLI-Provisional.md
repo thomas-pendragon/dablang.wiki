@@ -58,7 +58,7 @@ def parse_top(text : String) : Int
 end
 
 def parse_arguments(values : const Array[out String]) : CommandLine
-  var top : Int? = Nil
+  var top : Int? = nil
   let files : Array[String] = []
   let remaining : Array[String] = values.shallow_copy
   var option_mode = true
@@ -143,7 +143,7 @@ def count_sources!(
 )
   if files.empty?
     count_words!(standard_input, counts)
-    return Nil
+    return nil
   end
 
   for name in files

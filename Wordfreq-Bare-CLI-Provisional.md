@@ -34,6 +34,7 @@ class CommandLineParser
   private let @files : Array[String] = []
   private let @remaining : Array[String]
   private writable var @option_mode = true
+  private writable var @stdin = false
 
   initialize(values : const Array[out String])
     @remaining = values.shallow_copy
@@ -44,7 +45,7 @@ class CommandLineParser
       let argument = @remaining.shift!
 
       unless option_mode?
-        @files.push!(argument)
+        add_source!(argument)
         next
       end
 
@@ -60,15 +61,25 @@ class CommandLineParser
       elsif argument.start_with?("-") && argument != "-"
         raise UsageError.new("unknown option: '#{argument}'")
       else
-        @files.push!(argument)
+        add_source!(argument)
       end
     end
+
+    @stdin = true if @files.empty?
 
     CommandLine.new(
       top?: @top,
       files: @files,
-      stdin: @files.empty?
+      stdin: stdin?
     )
+  end
+
+  private def add_source!(argument : String)
+    if argument == "-"
+      @stdin = true
+    else
+      @files.push!(argument)
+    end
   end
 
   private def parse_top(text : String) : Int
@@ -92,13 +103,13 @@ class Counter
   end
 
   def process!(filename : String)
-    if filename == "-"
-      count_words!(@standard_input)
-    else
-      File.open(Path.new(filename)) do |file|
-        count_words!(file)
-      end
+    File.open(Path.new(filename)) do |file|
+      count_words!(file)
     end
+  end
+
+  def process_stdin!
+    count_words!(@standard_input)
   end
 
   def counts : const Map[String, Int]
@@ -218,7 +229,7 @@ begin
 
   let counter = Counter.new(stdin)
 
-  counter.process!("-") if command_line.stdin?
+  counter.process_stdin! if command_line.stdin?
 
   for filename in command_line.files
     counter.process!(filename)
@@ -238,11 +249,12 @@ end
 ## Behavior represented by the source
 
 - `CommandLine.stdin?` is set by the parser when no file arguments were
-  supplied; the processing layer follows that decision without inspecting the
-  file list.
-- Each `-` reads from the current position of the same borrowed `stdin`.
-- Files are opened in argument order and closed by the scoped `File.open`
-  block.
+  supplied or when at least one explicit `-` was present; `-` is not retained
+  in `CommandLine.files`.
+- Multiple `-` arguments select the same borrowed `stdin` once. It is processed
+  before the named files.
+- Named files retain their relative argument order and are closed by the scoped
+  `File.open` block.
 - One `Counter` owns the aggregate map; each `process!(filename)` call consumes
   exactly one named source and adds its words to that shared result.
 - Options are recognized anywhere before `--`.
@@ -308,8 +320,7 @@ This specimen makes several concrete choices solely so it can be complete:
 
 - encountering `--help` returns immediately and ignores every later argument;
 - an attached short form such as `-n10` is rejected as an unknown option;
-- every occurrence of `-` consumes the same `stdin` from its then-current
-  position, so a later occurrence normally observes end of stream;
+- one or more `-` arguments select a single stdin pass before the named files;
 - `File.open(Path)` means read-only binary input and its block argument
   conforms to `InputStream`;
 - exact diagnostic text is shown but is not yet a confirmed stable interface;

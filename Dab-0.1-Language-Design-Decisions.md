@@ -2216,6 +2216,12 @@ Programs must therefore not use finalizers for application-visible control
 flow, persistence, commits, protocol messages, or any cleanup whose completion
 is required for correctness.
 
+If a finalizer raises an error, the VM reports it through its uncaught-error or
+diagnostic handler. The error does not propagate into application code that
+happened to be running when finalization was scheduled, and it does not stop
+the VM from processing other pending finalizers. A finalizer failure does not
+cause that finalizer to be retried.
+
 For Dab 0.2, a whole-VM ARC mode is a planned design option. A VM would select
 either tracing GC or ARC as one coherent object-memory policy. Mixing GC and
 ARC at class or object granularity is explicitly out of scope. The common
@@ -2227,7 +2233,6 @@ decision.
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define how errors raised by finalizers are reported.
 - Define lower-level foreign-memory ownership and lifetime APIs.
 - Define the optional Dab 0.2 whole-VM ARC contract.
 

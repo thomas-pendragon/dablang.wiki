@@ -1844,6 +1844,27 @@ Global initialization executes in top-level textual order and participates in
 the candidate-world transaction. Namespace qualification is static name
 lookup, not property access on a hidden namespace object.
 
+Persistent globals have explicit identity-preserving replacement and
+identity-destroying deletion operations:
+
+```ruby
+replace global App.Config.VERSION = "0.2"
+
+delete global App.Config.legacy_flag
+```
+
+Redeclaring an existing binding with plain `global let` or `global var` is an
+error. Ordinary assignment may update an accessible `global var`.
+`replace global` may update either binding kind while preserving the global
+identity, declared type, `let`/`var` contract, reference constness, and
+visibility. Its expression must satisfy the existing type contract.
+
+`delete global` removes the binding identity. Changing its type, binding
+mutability, reference constness, or visibility requires explicit deletion
+followed by a fresh global declaration. Previously compiled references are not
+silently rebound to that new identity. Replacement, deletion, and
+re-declaration participate in the candidate-world transaction.
+
 Declaring a class whose fully qualified name already exists in the input VM
 state or the current atomic batch is a compile-time error. A plain `class`
 declaration never silently reopens or replaces an existing class identity.
@@ -2124,8 +2145,6 @@ its required callable contract.
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define replacement, deletion, and contract changes for persistent global
-  bindings across Rings.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

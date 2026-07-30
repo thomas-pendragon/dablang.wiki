@@ -180,11 +180,15 @@ native Unicode FFI provider. The provider is not exposed to application code,
 and all three wordfreq implementations must produce identical results for the
 Unicode data version pinned by the Dab release.
 
-The exact word-key pipeline is:
+The exact word-key operation is one ordinary String call:
 
-1. normalize the extracted word to canonical NFC;
-2. apply locale-independent Unicode default case folding;
-3. normalize the folded result to NFC again.
+```ruby
+let word = segment.casefold
+```
+
+Its contract is `NFC(DEFAULT_CASE_FOLD(NFC(segment)))`; the normalization
+steps are guaranteed by `String#casefold`, not repeated manually by
+applications.
 
 Canonically equivalent spellings therefore share one count, and emitted words
 are NFC. For example, precomposed `café` and `cafe` followed by a combining

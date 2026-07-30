@@ -948,16 +948,26 @@ Dab 0.1 standardizes locale-independent Unicode default case folding:
 let folded : String = text.casefold
 ```
 
-The `casefold : String` instance method on `String` returns a new immutable
-String and may expand one input scalar into several output scalars. Its result
-is defined by a Unicode data version pinned for the Dab release and cannot vary
-with the host locale or platform Unicode version.
+The `casefold : String` instance method on String is the canonical
+general-purpose operation:
 
-The same standard-library Unicode surface provides canonical NFC normalization
-that returns a new immutable String. Dab 0.1 does not treat canonically
-equivalent scalar sequences as different text when an API explicitly requests
-NFC. The exact general-purpose normalization-method spelling and representation
-of normalization forms remain open.
+```text
+NFC(DEFAULT_CASE_FOLD(NFC(self)))
+```
+
+It returns a new immutable NFC String and may expand one input scalar into
+several output scalars. Canonically equivalent inputs therefore produce the
+same folded result. Its behavior is defined by a Unicode data version pinned
+for the Dab release and cannot vary with the host locale or platform Unicode
+version. Raw normalization and unnormalized case-folding primitives, if
+exposed, belong to an explicitly lower-level Unicode API rather than ordinary
+String usage.
+
+The lower-level standard-library Unicode surface may also expose raw canonical
+NFC normalization that returns a new immutable String. Dab 0.1 does not treat
+canonically equivalent scalar sequences as different text when an API
+explicitly requests NFC. The spelling and representation of those lower-level
+normalization forms remain open.
 
 The Unicode surface also provides default word-boundary segmentation from the
 same pinned Unicode data version. Its general iterator and segment API remain
@@ -3239,13 +3249,13 @@ confirmation.
 14. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.
-15. **String contract.** String instances are immutable, and
-    their `casefold` method provides release-pinned, locale-independent Unicode
-    default case folding through a standard-library contract. Canonical NFC
-    normalization and default word-boundary segmentation are also required,
-    while their general API spellings remain open. Define encoding, Unicode
-    validity, indexing units, slicing, support for other normalization forms,
-    iteration, and the remaining FFI conversion boundaries.
+15. **String contract.** String instances are immutable, and their `casefold`
+    method provides release-pinned, locale-independent
+    `NFC(DEFAULT_CASE_FOLD(NFC(self)))` through a standard-library contract.
+    Default word-boundary segmentation is also required, while the lower-level
+    normalization API remains open. Define encoding, Unicode validity,
+    indexing units, slicing, support for other normalization forms, and the
+    remaining FFI conversion boundaries.
 16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and element, key, and value type inference. Literal

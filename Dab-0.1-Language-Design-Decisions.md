@@ -217,6 +217,23 @@ A Dab application is one closed system assembled before runtime:
 6. The image is sealed, a fresh runtime heap and runtime global state are
    created, and only then does application execution begin.
 
+Sealing is a hard semantic boundary. During application execution, the
+structural image is immutable:
+
+- classes, protocols, layouts, method tables, functions, extensions,
+  conformances, and namespace declarations cannot be added, removed, or
+  replaced;
+- reflection may inspect structural definitions but cannot mutate them;
+- runtime `eval`, dynamic code loading, hot class replacement, and
+  post-startup extension installation are not part of Dab 0.1.
+
+Runtime objects, their mutable fields, mutable globals, collections, and
+external state remain mutable under their ordinary contracts. Dynamic dispatch
+also remains dynamic, but it resolves within the fixed method tables of the
+sealed image. A statically visible attempt to mutate structural state is a
+compile-time error; a dynamic or reflective attempt fails with a structural
+mutation error.
+
 The application does not run for a while under Ring N and then continue under
 Ring N+1. Rings are build-time world-construction stages even though they
 execute ordinary Dab code to perform their transformations. Supporting

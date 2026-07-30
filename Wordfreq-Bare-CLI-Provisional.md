@@ -72,11 +72,9 @@ class CommandLineParser
       elsif argument == "--help" || argument == "-h"
         return CommandLine.new(help: true)
       elsif argument == "--top" || argument == "-n"
-        raise UsageError.new("--top may be specified only once") unless @top.nil?
         raise UsageError.new("missing value for #{argument}") if @remaining.empty?
         @top = parse_top(@remaining.shift!)
       elsif argument.start_with?("--top=")
-        raise UsageError.new("--top may be specified only once") unless @top.nil?
         @top = parse_top(argument.delete_prefix("--top="))
       elsif argument.start_with?("-") && argument != "-"
         raise UsageError.new("unknown option: '#{argument}'")
@@ -92,6 +90,8 @@ class CommandLineParser
   end
 
   private def parse_top(text : String) : Int
+    raise UsageError.new("--top may be specified only once") unless @top.nil?
+
     let value : Int? = Int.parse(text)
 
     raise UsageError.new("invalid value for --top: '#{text}'") if value.nil?

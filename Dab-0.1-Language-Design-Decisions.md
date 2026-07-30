@@ -130,28 +130,45 @@ Calling an unresolved external declaration raises a catchable runtime
 that Ring's resulting world and subsequent Rings use the installed
 implementation.
 
-Rings are general VM-world transformations, not append-only linkage layers. A
-Ring program may inspect and process all objects in its input world; add,
-remove, replace, or mutate classes, functions, methods, implementations,
-metadata, and other persistent VM objects; and serialize the resulting world
-for the next Ring. Materializing or replacing an `extern def` implementation is
-an ordinary instance of this capability, not a privileged operation with a
-separate replacement rule.
+Rings are general transformations of a structural VM definition image, not
+append-only linkage layers and not successive periods of application
+execution. A Ring program may inspect the declaration and metadata objects in
+its input image; execute transformation code in an isolated scratch VM; and
+add, remove, replace, or mutate classes, protocols, functions, methods,
+implementations, global declarations, annotations, metadata, and other
+structural VM definitions.
+
+The scratch VM has a temporary heap so transformation code can use ordinary Dab
+objects. That heap is never serialized into the next Ring. Arbitrary instances
+created while a Ring runs, their identities, and their object graphs disappear
+when that Ring finishes.
+
+The persisted Ring result contains only validated structural state needed to
+construct the next VM image: declaration identities and contracts, layouts and
+GC tracing maps, executable bodies, extension and installation history,
+materialized external implementations, initializer programs, metadata, and
+literal payloads explicitly representable in the image format. Materializing
+or replacing an `extern def` implementation is an ordinary instance of this
+capability, not a privileged operation with a separate replacement rule.
 
 Replacing a class is distinct from removing it and later declaring the same
-name. An in-place replacement preserves the existing class object's identity,
-its existing instances, subtype relationships, and static type references in
-previously compiled code. Calls through those objects use the replacement
-implementation according to ordinary dispatch semantics. Removing a class
-ends that identity; a later declaration with the same name creates a new,
-unrelated class and does not rebind old references.
+name. An in-place replacement preserves the structural class identity, subtype
+relationships, and static type references recorded in the unified image.
+Removing a class ends that identity; a later declaration with the same name
+creates a new, unrelated class and does not rebind old references.
 
 Dab 0.1 introduces no dedicated class-layout migration syntax, automatic
-instance migration, or special compatibility restriction for in-place class
-replacement. A Ring may transform the class and its existing instances through
-ordinary VM-world APIs. The Ring author is responsible for making any desired
-data migration part of that transformation; the language does not require one
-without a demonstrated use case.
+instance migration, or migration hook for in-place class replacement because
+no application instance heap crosses a Ring boundary. Scratch objects remain
+tied to the class layout active when they were allocated and are never
+reinterpreted in place under a replacement layout.
+
+A replacement may change declared fields, byte layout, or the GC tracing map.
+Before the application image can be sealed, the VM must validate the final
+layout against every surviving field access, method body, type contract, and GC
+descriptor in the complete image. Stale offsets and stale tracing assumptions
+must be regenerated or cause publication to fail. This is layout validation of
+one closed image, not migration of live application instances.
 
 The next Ring compiles against the declarations and signatures present in the
 transformed world. A transformation changes that new world and Rings derived
@@ -159,13 +176,14 @@ from it, while earlier Ring snapshots remain unchanged. Annotations are one
 metadata-driven way to request transformations, but Ring code may also perform
 them directly, as in Dab's ORM generator.
 
-Every successfully completed Ring produces a complete, runnable VM world.
-Source for Ring N is compiled against the static declaration world produced by
-Ring N-1. While Ring N executes, it may dynamically use objects and
-declarations it creates through returned references and reflection, but code
-already compiled for Ring N does not retroactively gain static knowledge of
-new names or signatures. The transformed declarations become statically
-visible when Ring N+1 is compiled.
+Every successfully completed Ring produces a complete, internally valid
+structural image capable of booting the next scratch transformation VM. It does
+not start the application. Source for Ring N is compiled against the static
+declaration world produced by Ring N-1. While Ring N executes, it may
+dynamically use scratch objects and candidate declarations through returned
+references and reflection, but code already compiled for Ring N does not
+retroactively gain static knowledge of new names or signatures. The transformed
+declarations become statically visible when Ring N+1 is compiled.
 
 Producing a Ring is transactional with respect to VM state. Ring execution
 mutates an isolated candidate world. Only successful execution followed by
@@ -181,6 +199,29 @@ a separate Ring-only sandbox. If a lower Ring materializes filesystem,
 network, database, or FFI functionality, higher Ring code may use it under the
 same rules as ordinary code. A VM world that does not expose such functionality
 cannot perform those effects.
+
+### Closed application lifecycle
+
+A Dab application is one closed system assembled before runtime:
+
+1. Rings execute in order, each transforming an isolated candidate structural
+   image and using only an ephemeral scratch heap.
+2. Each successful Ring publishes structural definitions for the next Ring;
+   no application object heap is carried forward.
+3. After the final Ring, the VM combines all surviving definitions into one
+   unified image.
+4. Whole-image validation resolves layouts, GC tracing maps, dispatch,
+   generics, extensions, globals, external materializations, and every static
+   reference against that final world.
+5. Final optimization runs only after that unified world is known.
+6. The image is sealed, a fresh runtime heap and runtime global state are
+   created, and only then does application execution begin.
+
+The application does not run for a while under Ring N and then continue under
+Ring N+1. Rings are build-time world-construction stages even though they
+execute ordinary Dab code to perform their transformations. Supporting
+live-image upgrades after application startup would be a different feature and
+is not part of Dab 0.1.
 
 ## 2. Universal object model and types
 
@@ -1784,9 +1825,9 @@ resolution, declaration placeholders, multiple internal passes, or another
 equivalent strategy. Parsing source does not require a declaration to have
 appeared earlier.
 
-Every declaration in an atomic source batch is available before top-level
-execution begins. A top-level call may therefore target a declaration written
-later:
+Every declaration in an atomic source batch is available before that batch's
+Ring-transformation top-level execution begins. A transformation-time
+top-level call may therefore target a declaration written later:
 
 ```ruby
 foo()
@@ -1796,8 +1837,9 @@ def foo : Nil
 end
 ```
 
-Executable bindings are different. Their initializers run in textual order,
-and a binding cannot be read before initialization:
+Executable scratch bindings are different. Their initializers run in textual
+order during Ring transformation, and a binding cannot be read before
+initialization:
 
 ```ruby
 puts(value)  # compile-time error: value is not initialized
@@ -1819,7 +1861,8 @@ processed in an earlier, separate operation cannot refer to a declaration
 introduced only by a future operation.
 
 Ordinary top-level `let` and `var` bindings are local to source-unit
-processing. Persistent named VM bindings are explicit:
+transformation and disappear with its scratch heap. Persistent named runtime
+binding definitions are explicit:
 
 ```ruby
 namespace App.Config
@@ -1830,19 +1873,24 @@ global let VERSION : String = "0.1"
 global var request_count : Int = 0
 ```
 
-`parsed` disappears after source-unit processing unless an installed closure
-captures it or another reachable VM object retains it. `global let` creates a
-fixed namespace-qualified VM binding, while `global var` creates a reassignable
-one:
+`parsed` and every ordinary object created while evaluating it disappear after
+source-unit processing. An installed closure may persist only captures that
+the structural image format explicitly represents as validated literal data;
+it cannot preserve a live scratch object identity.
+
+`global let` installs a fixed namespace-qualified binding definition, while
+`global var` installs a reassignable binding definition:
 
 ```ruby
 puts(App.Config.VERSION)
 App.Config.request_count += 1
 ```
 
-Global initialization executes in top-level textual order and participates in
-the candidate-world transaction. Namespace qualification is static name
-lookup, not property access on a hidden namespace object.
+The global's initializer program is persisted, not the scratch object produced
+while a Ring runs. Runtime global initialization executes in the specified
+top-level order only after the final unified image has been validated,
+optimized, and sealed. Namespace qualification is static name lookup, not
+property access on a hidden namespace object.
 
 Persistent globals have explicit identity-preserving replacement and
 identity-destroying deletion operations:
@@ -1994,20 +2042,21 @@ extension Client+SSL
 end
 ```
 
-Extension fields never alter inline class layout. They use the class's
-`EXTRA_INSTVARS` side-table storage for existing and future instances. Their
-names participate in the class-wide field namespace, so collisions with the
-class or another extension are compile-time errors.
+Extension fields never alter inline class layout. Runtime instances created
+from the final image store them in the class's `EXTRA_INSTVARS` side table.
+Their names participate in the class-wide field namespace, so collisions with
+the class or another extension are compile-time errors.
 
 Associated fields use ordinary `let` and `var`, visibility, shallow constness,
 and type checking. Every extension field requires a default value valid for its
 declared type. Defaults are restricted to the already approved immutable scalar
 literals, including `Nil`. Missing side-table storage reads as the declared
-default, allowing lazy allocation on first write.
+default, allowing lazy allocation on first write after application startup.
 
 A required non-null field without a valid literal default is rejected. Code
-instead uses a nullable field with lazy initialization or performs an explicit
-Ring migration before publishing a stronger invariant.
+instead uses a nullable field with lazy initialization. There is no Ring
+instance migration because no application heap exists until the final image is
+sealed.
 
 An extension may explicitly add nominal protocol conformances through the
 existing `< ... & ...` syntax:
@@ -2025,7 +2074,8 @@ end
 
 Every entry in an extension conformance clause must be a protocol; an extension
 cannot change the target class's superclass. Conformance attaches to the
-existing class identity and therefore applies to existing and future instances.
+existing structural class identity and therefore applies to every runtime
+instance created from the final image.
 
 Protocol requirements may be satisfied by the original class, inherited
 methods, earlier extensions, or declarations in the current atomic batch. The
@@ -2048,8 +2098,8 @@ Removal reverses the complete patch:
   layers and original implementations hidden by its `replace`;
 - selectors deleted by the extension are restored;
 - methods introduced by its ordinary `def` are removed;
-- its associated-field declarations and their `EXTRA_INSTVARS` values are
-  discarded;
+- its associated-field declarations and defaults are removed from the
+  structural image;
 - protocol conformances contributed only by that extension are removed, while
   an identical conformance provided elsewhere remains active.
 
@@ -2070,8 +2120,8 @@ end
 ```
 
 The target must resolve to one concrete interned runtime class application.
-The extension affects existing and future instances of `Box[Dog]`, but not
-`Box[Animal]` or `Box[Poodle]`. Variance projections such as
+The extension affects every runtime instance of `Box[Dog]` created from the
+final image, but not `Box[Animal]` or `Box[Poodle]`. Variance projections such as
 `Box[out Animal]` are not valid targets because they are type views rather than
 class identities. Bare `Box` continues to mean the concrete application
 `Box[any]`.

@@ -2100,7 +2100,9 @@ an alias or symlink name and does not resolve the canonical executable path.
 begins. `current_directory` is a zero-argument method that queries the live
 process working directory on every call. Property-style call syntax keeps bare
 `current_directory` readable; a program may retain any later directory value
-by assigning it to an ordinary binding.
+by assigning it to an ordinary binding. `env` is a read-only Map snapshot of
+the process environment captured at CLI startup. Whether Dab exposes any
+separate process-global environment mutation API remains undecided.
 
 Top-level `return` from that implicit callable supplies the process exit status
 as an `Int`. No source-level `main` declaration or `[entrypoint]` annotation is

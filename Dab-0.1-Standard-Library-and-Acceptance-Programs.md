@@ -51,6 +51,44 @@ input and prints the most frequent words. It must be substantial enough to
 force coherent foundational library contracts while remaining small enough to
 specify and implement end to end.
 
+### Confirmed implementation ladder
+
+The same word-frequency behavior will be expressed at three abstraction
+levels:
+
+1. **Bare CLI.** Use `arguments`, `env`, standard streams, paths, and explicit
+   parsing directly. This version defines the foundational process and I/O
+   contracts.
+2. **Structured CLI layer.** Use a standard argument parser that separates
+   options from positional inputs. Conceptually,
+   `["--top", "10", "input.txt"]` becomes an option mapping such as
+   `{"top": "10"}` plus positional inputs `["input.txt"]`.
+3. **Declarative CLI DSL.** Describe the command through standard Ring
+   annotations and declarations, then generate or install behavior over the
+   same structured and bare layers.
+
+All three implementations must share the same core word-frequency behavior and
+acceptance fixtures for equivalent inputs. Higher layers may add validation,
+generated help, and corresponding layer-specific fixtures, but they do not
+receive a separate runtime model.
+
+The owner supplied this initial DSL sketch:
+
+```ruby
+[cli]
+class Wordfreq
+  option :top, Integer, "maximum number of words"
+
+  def run!
+    # ...
+  end
+end
+```
+
+This records intent rather than final syntax. The exact `option` declaration,
+symbol representation, numeric type name, generated members, and interaction
+with the canonical parentheses rule remain to be designed.
+
 ### Confirmed CLI execution model
 
 The runner or package manifest designates one source unit as the CLI entry
@@ -90,6 +128,10 @@ parentheses:
 let original = startup_directory
 let observed_now = current_directory
 ```
+
+`env` is a `const Map[String, String]` snapshot captured at CLI startup.
+Process-global environment mutation, if any, is a separate future API and
+cannot be performed through this Map.
 
 It returns an `Int` process status directly:
 

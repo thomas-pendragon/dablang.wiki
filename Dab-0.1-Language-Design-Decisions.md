@@ -1818,10 +1818,32 @@ either updates the isolated candidate VM state or contributes nothing. A unit
 processed in an earlier, separate operation cannot refer to a declaration
 introduced only by a future operation.
 
+Declaring a class whose fully qualified name already exists in the input VM
+state or the current atomic batch is a compile-time error. A plain `class`
+declaration never silently reopens or replaces an existing class identity.
+
+Additions to an existing class use an explicitly named extension:
+
+```ruby
+namespace Net.HTTP
+
+extension Client+SSL
+  def connect_tls(endpoint : Endpoint) : Connection
+    # ...
+  end
+end
+```
+
+`Client+SSL` identifies the `SSL` extension attached to the existing
+`Net.HTTP.Client` class. The target class must resolve successfully; class
+replacement remains a distinct explicit Ring transformation.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
+- Define which declarations and state changes a named class extension may
+  contain.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

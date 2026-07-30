@@ -2034,11 +2034,43 @@ target spelling addresses the same extension-name namespace and method chain.
 All ordinary uniqueness, layering, associated-field, conformance, and removal
 rules apply.
 
+An extension may also target an open generic class family:
+
+```ruby
+extension Box[T]+Inspection
+  def value_type_name : String
+    # T is available here
+  end
+end
+```
+
+The extension target introduces the generic parameters, which are checked
+parametrically. An extension may strengthen their bounds:
+
+```ruby
+extension Box[T < Animal]+Feeding
+  def feed_all! : Nil
+    # ...
+  end
+end
+```
+
+A family extension applies to every existing and future closed application
+whose reified argument contracts satisfy its bounds. Each affected application
+receives the patch in ordinary VM installation order. The extension identity is
+the generic family plus extension name.
+
+A family extension and a closed extension with the same name may not both
+affect one application; that is a uniqueness conflict. Removing a family
+extension atomically reverses its contributions across all affected
+applications and removes its rule for applications materialized later. The
+complete affected candidate world must validate before publication.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define parametric extensions over an open generic class family.
+- Define whether named extensions may target protocols and their defaults.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

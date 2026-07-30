@@ -1962,11 +1962,38 @@ A required non-null field without a valid literal default is rejected. Code
 instead uses a nullable field with lazy initialization or performs an explicit
 Ring migration before publishing a stronger invariant.
 
+An extension may explicitly add nominal protocol conformances through the
+existing `< ... & ...` syntax:
+
+```ruby
+extension Client+SSL <
+  TLSCapable &
+  SecureTransport
+
+  def connect_tls(endpoint : Endpoint) : Connection
+    # ...
+  end
+end
+```
+
+Every entry in an extension conformance clause must be a protocol; an extension
+cannot change the target class's superclass. Conformance attaches to the
+existing class identity and therefore applies to existing and future instances.
+
+Protocol requirements may be satisfied by the original class, inherited
+methods, earlier extensions, or declarations in the current atomic batch. The
+complete candidate VM world is validated before publication. Deleting or
+incompatibly replacing a method required by any active conformance invalidates
+the candidate world.
+
+Redeclaring an identical existing conformance is harmless. Contradictory
+generic protocol applications are compile-time errors.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define whether and how extensions may add protocol conformances.
+- Define named extension removal and reversal semantics across Rings.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

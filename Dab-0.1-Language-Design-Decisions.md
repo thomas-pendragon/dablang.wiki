@@ -2168,6 +2168,40 @@ and object-graph semantics, not manual retain counts. Native resources and
 foreign memory still require separate deterministic lifetime APIs; GC does not
 turn external handles into managed Object memory.
 
+Resource-producing APIs may provide both scoped and escaping forms through the
+same ordinary block-taking method:
+
+```ruby
+File.open(path) do |file|
+  file.write!(contents)
+end # file is closed deterministically
+
+let file = File.open(path)
+# The resource may escape this scope; its owner must eventually call close!.
+```
+
+The block form guarantees deterministic cleanup on normal completion, early
+return from the block, or error propagation, and returns the block's result.
+The non-block form returns the live resource and permits lifetimes longer than
+one method call. It transfers cleanup responsibility to the caller. This is an
+ordinary library API pattern built from Dab blocks and error handling, not a
+special `using` statement.
+
+Classes that wrap files, sockets, network connections, database connections,
+and similar native resources may declare an explicit finalizer:
+
+```ruby
+class File
+  finalize
+    close! unless closed?
+  end
+end
+```
+
+A finalizer is a nondeterministic safety net for an abandoned resource. It may
+release the underlying native resource, but code cannot rely on when it runs.
+Explicit `close!` or a scoped block remains the deterministic contract.
+
 For Dab 0.2, a whole-VM ARC mode is a planned design option. A VM would select
 either tracing GC or ARC as one coherent object-memory policy. Mixing GC and
 ARC at class or object granularity is explicitly out of scope. The common
@@ -2179,7 +2213,9 @@ decision.
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define deterministic native-resource and foreign-memory lifetime APIs.
+- Define the finalizer execution, ordering, resurrection, and shutdown
+  guarantees.
+- Define lower-level foreign-memory ownership and lifetime APIs.
 - Define the optional Dab 0.2 whole-VM ARC contract.
 
 Further design questions should be resolved one at a time in the MASTER THREAD

@@ -2012,11 +2012,33 @@ the removal fails and the transaction rolls back. After successful deletion, a
 fresh extension with the same class-and-extension name may be installed.
 Earlier immutable Ring snapshots remain unchanged.
 
+A named extension may target one closed generic class application:
+
+```ruby
+extension Box[Dog]+CanineTools
+  def first_dog : Dog
+    self.value
+  end
+end
+```
+
+The target must resolve to one concrete interned runtime class application.
+The extension affects existing and future instances of `Box[Dog]`, but not
+`Box[Animal]` or `Box[Poodle]`. Variance projections such as
+`Box[out Animal]` are not valid targets because they are type views rather than
+class identities. Bare `Box` continues to mean the concrete application
+`Box[any]`.
+
+Because `Box[exact Dog]` and `Box[Dog]` share nominal class identity, either
+target spelling addresses the same extension-name namespace and method chain.
+All ordinary uniqueness, layering, associated-field, conformance, and removal
+rules apply.
+
 ## Known open design edges
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define extension targeting rules for closed and generic class applications.
+- Define parametric extensions over an open generic class family.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

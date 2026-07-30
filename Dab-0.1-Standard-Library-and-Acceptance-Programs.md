@@ -61,12 +61,19 @@ top-level statements only during Ring transformation.
 The entry unit uses a bare standard-library process scope:
 
 ```ruby
-arguments : const Array[String]
-env       : const Map[String, String]
-stdin     : InputStream
-stdout    : OutputStream
-stderr    : OutputStream
+arguments         : const Array[String]
+program_name      : String
+current_directory : Path
+env               : const Map[String, String]
+stdin             : InputStream
+stdout            : OutputStream
+stderr            : OutputStream
 ```
+
+`arguments` excludes the executable name. `program_name` and
+`current_directory` are provided separately, and filesystem paths use a
+first-class `Path` value rather than a `String`. The exact normalization of
+`program_name` remains open.
 
 It returns an `Int` process status directly:
 

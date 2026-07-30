@@ -2078,12 +2078,19 @@ libraries cannot accidentally become executable.
 The CLI entry callable receives a bare standard-library runtime scope:
 
 ```ruby
-arguments : const Array[String]
-env       : const Map[String, String]
-stdin     : InputStream
-stdout    : OutputStream
-stderr    : OutputStream
+arguments         : const Array[String]
+program_name      : String
+current_directory : Path
+env               : const Map[String, String]
+stdin             : InputStream
+stdout            : OutputStream
+stderr            : OutputStream
 ```
+
+`arguments` contains only user-supplied arguments and never includes the
+program name. `program_name` and `current_directory` are separate bindings.
+Filesystem paths are represented by the first-class `Path` type rather than
+platform-formatted strings.
 
 Top-level `return` from that implicit callable supplies the process exit status
 as an `Int`. No source-level `main` declaration or `[entrypoint]` annotation is

@@ -24,6 +24,8 @@ The principal unresolved 0.1 surfaces are:
   reproducibility contract, and application startup;
 - the proposed `initialize` / `setup` construction split and the proposed
   declared-`@` / dynamic-`$` field split;
+- applied-generic identity, metatypes, protocol-default conflicts, equality and
+  hashing laws, and several callable and operator dispatch boundaries;
 - native-memory safety, resource protocols, concurrency, runtime reflection,
   and the public runtime-error taxonomy;
 - pure compile-time functions and the concrete numeric, string, collection,
@@ -41,9 +43,13 @@ a finished specification.
 - Multiple frontends over shared semantics and runtime remain an architectural
   goal. A brace-based frontend may coexist with canonical Dab, but it is not
   the default syntax.
-- Calls with arguments require parentheses.
+- Calls with ordinary arguments require parentheses. A canonical trailing
+  `do ... end` closure is the one explicit exception: it is the final callable
+  argument but remains outside the parentheses.
 - Both `response.length` and `response.length()` call the same zero-argument
-  method. The canonical formatter omits parentheses for zero-argument calls.
+  method. The canonical formatter omits parentheses for zero-argument method
+  calls. It preserves `()` when invoking a lexical callable value because bare
+  `run` denotes that value while `run()` calls it.
 - Parentheses around conditions are optional. During migration, the canonical
   formatter may preserve existing condition parentheses.
 - Semicolons are optional. During migration, the canonical formatter may
@@ -484,14 +490,18 @@ Box[String] == Box[Int]    # false
 Box == Box[any]            # true
 ```
 
-An `exact` refinement does not create another nominal generic class object.
-`Box[exact Dog]` and `Box[Dog]` share their class identity and `@@` state, but
-retain different reified argument contracts. The former accepts only values
-whose runtime class is exactly `Dog`; the latter also accepts subclasses.
-Invariant generic assignability continues to distinguish these contracts, so
-neither application is implicitly assignable to the other. The VM retains both
-the shared nominal application and the complete reified argument contracts for
-enforcement, without exposing the latter as a first-class value.
+An `exact` refinement remains a contract rather than a new nominal generic
+source declaration. `Box[exact Dog]` and `Box[Dog]` retain different reified
+argument contracts: the former accepts only values whose runtime class is
+exactly `Dog`, while the latter also accepts subclasses. Invariant generic
+assignability therefore makes neither application implicitly assignable to the
+other.
+
+Whether those contracts use one runtime class-state identity or distinct
+applied descriptors is now explicitly unresolved. They may share executable
+code and layout, but sharing `@@` state or contract-specific closed extensions
+can violate the exact contract. The earlier shared-state rule is suspended
+pending parked question 7A.
 
 Variance projections such as `Array[out Animal]` are type views, not
 constructible class objects.
@@ -553,8 +563,15 @@ Map         # Map[any, any]
 Set         # Set[any]
 ```
 
-This is deliberate dynamic typing, not erasure; the `any` arguments remain
-reified. Partial application is invalid:
+This is a concrete dynamic element contract, not erasure or an existential
+view; the `any` arguments remain reified. Because generic parameters are
+invariant by default, `Array[Int]` is not assignable to `Array[any]`, and
+`Array[any]` is not assignable to `Array[Int]`. Code that wants fully dynamic
+interaction with an arbitrary array may erase the complete receiver to `any`
+and use checked dynamic dispatch. Dab 0.1 does not currently define an
+`Array[_]` existential view.
+
+Partial application is invalid:
 
 ```ruby
 Map[String]       # compile-time error: Map requires two arguments
@@ -593,17 +610,18 @@ compile-time error. The caller must write an application such as
 `Container[String].new(16)` or supply an expected result type that determines
 `T`.
 
-Inference preserves the most precise known argument contract, including
-`exact`:
+One previously proposed inference rule preserved the most precise known
+argument contract, including `exact`:
 
 ```ruby
 let precise = Box.new(Dog.new)              # Box[exact Dog]
 let widened : Box[Dog] = Box.new(Dog.new)   # expected type widens T
 ```
 
-This precision remains compiler and VM contract metadata. It neither creates a
-new nominal generic class identity nor requires a source-level type-reflection
-operator.
+That rule is not yet normative: parked question 7A must decide whether
+constructor inference should instead produce nominal `Box[Dog]` by default and
+require exactness explicitly. Either choice remains compiler and VM contract
+metadata and does not require a source-level type-reflection operator.
 
 Generic upper bounds use `<`, matching nominal subclass syntax and reserving
 `:` for value type annotations:
@@ -1248,7 +1266,7 @@ raising:
 
 ```ruby
 begin
-  raw = read_config
+  let raw = read_config
 rescue IOError
   default_config
 else
@@ -2029,9 +2047,10 @@ resolution, declaration placeholders, multiple internal passes, or another
 equivalent strategy. Parsing source does not require a declaration to have
 appeared earlier.
 
-Every declaration in an atomic source batch is available before that batch's
-Ring-transformation top-level execution begins. A transformation-time
-top-level call may therefore target a declaration written later:
+Every declaration in an atomic source batch is available for body resolution
+without depending on textual order. A previously approved source-order goal
+also allowed a transformation-time top-level call to execute a declaration
+written later in the same batch:
 
 ```ruby
 foo()
@@ -2040,6 +2059,11 @@ def foo : Nil
   puts("foo")
 end
 ```
+
+That execution example conflicts with the candidate non-execution rule and is
+not currently normative. Parked question 2 must distinguish executable scratch
+helpers from persistent candidate declarations before same-Ring top-level calls
+to new declarations can be accepted.
 
 Executable scratch bindings are different. Their initializers run in textual
 order during Ring transformation, and a binding cannot be read before
@@ -2377,10 +2401,11 @@ final image, but not `Box[Animal]` or `Box[Poodle]`. Variance projections such a
 class identities. Bare `Box` continues to mean the concrete application
 `Box[any]`.
 
-Because `Box[exact Dog]` and `Box[Dog]` share nominal class identity, either
-target spelling addresses the same extension-name namespace and method chain.
-All ordinary uniqueness, layering, associated-field, conformance, and removal
-rules apply.
+Closed-extension identity for `Box[exact Dog]` versus `Box[Dog]` follows the
+applied-descriptor decision in parked question 7A. Until that is resolved,
+neither target spelling is assumed to address the other's extension-name
+namespace or method chain. All ordinary uniqueness, layering, associated-field,
+conformance, and removal rules apply after the target identity is known.
 
 An extension may also target an open generic class family:
 
@@ -2545,11 +2570,22 @@ confirmation.
    later in the same annotation phase? The parked recommendation is yes: append
    them in FIFO creation order, process each annotation instance at most once,
    and reject cycles or expansion beyond a finite compiler limit.
-2. **Cross-stage values.** Define the exact literal and captured-value payloads
-   representable in a structural Ring image. Arbitrary scratch object identity
-   is already forbidden, but the versioned boundary for strings, collection
-   literals, declaration references, and other metadata still needs a complete
-   contract.
+2. **Cross-stage values and execution visibility.** Define the exact literal
+   and captured-value payloads representable in a structural Ring image.
+   Arbitrary scratch object identity is already forbidden, but the versioned
+   boundary for strings, collection literals, declaration references, and
+   other metadata still needs a complete contract.
+
+   The current text also contains a real contradiction: candidate declarations
+   are non-executable until the next Ring, while a later source-order example
+   permits transformation-time `foo()` to invoke `def foo` from the same atomic
+   candidate batch. Resolve this before implementation. The parked
+   recommendation distinguishes three environments: executable immutable input
+   declarations; current-Ring scratch helpers that may execute but never
+   persist; and persistent candidate declarations whose bodies may resolve
+   against one another but cannot execute until the next Ring. Decide whether
+   scratch helpers need an explicit `scratch def`, a Ring-program source kind,
+   or only ordinary local closures.
 3. **Transformation API.** Define the exact candidate-image handle and query
    surface, including lookup, creation, replacement, deletion, provenance, and
    diagnostics. Candidate handles are already non-executable and distinct from
@@ -2558,7 +2594,11 @@ confirmation.
    preserves those extensions and their installation order, then revalidates
    their selectors, signatures, fields, and conformances against the replacement
    class as part of the same candidate transaction. Any incompatibility rejects
-   the candidate instead of silently deleting or detaching an extension.
+   the candidate instead of silently deleting or detaching an extension. Also
+   define argument forwarding for extension layers: whether bare `super()`
+   forwards the original positional and keyword arguments, how a layer
+   deliberately replaces them, and whether `prepend` and `append` bodies
+   receive the target method's parameter bindings implicitly.
 4. **Manifest and reproducibility.** Define Ring manifest versioning,
    source-unit identity and order, declared external inputs, provenance,
    deterministic serialization, cache keys, and invalidation. Arbitrary FFI or
@@ -2567,7 +2607,9 @@ confirmation.
    provide a scratch directory, capability manifest, sandbox, or transactional
    providers for common filesystem and database work. Such tooling can contain
    supported effects, but cannot make arbitrary external FFI effects
-   rollback-safe.
+   rollback-safe. The manifest must also identify the designated CLI entry unit
+   explicitly, and tooling should show whether each source unit contributes
+   transformation-time statements or the one implicit runtime entry body.
 5. **Application startup.** CLI entry-source selection and its implicit runtime
    callable are defined above. Define the exact cross-source order of runtime
    global initialization, failure behavior during initialization, whether any
@@ -2598,7 +2640,11 @@ confirmation.
    initializer. Still decide the evaluation restrictions and ordering of
    declared field defaults, what happens when setup raises, whether `self` may
    escape before the complete setup chain succeeds, and whether extensions may
-   contribute setup hooks.
+   contribute setup hooks. Specify one construction state machine covering
+   allocation, superclass-argument evaluation, field defaults, every
+   initializer, invariant validation, root-to-leaf setup, and failure cleanup.
+   The parked recommendation keeps `self` unpublishable until all setup hooks
+   succeed and forbids extension-contributed setup hooks in Dab 0.1.
 
    The proposed initializer call boundary is specifically about the
    under-construction instance:
@@ -2647,7 +2693,50 @@ confirmation.
    dynamic class-object equivalent exists, whether `$name` and declared
    `@name` may coexist, and the exact deletion/enumeration APIs. The `$` sigil
    also deliberately differs from Ruby's global-variable convention because
-   Dab globals already use explicit `global` declarations.
+   Dab globals already use explicit `global` declarations. Also define whether
+   code in a class may directly access private fields on another instance of
+   that same class, and which private or protected members a named extension of
+   that class may access.
+
+### Type and dispatch coherence
+
+7A. **Applied generic identity and `exact`.** The earlier rule gave
+    `Box[Dog]` and `Box[exact Dog]` different reified contracts but shared
+    `@@` state and one closed-extension chain. This is unsafe when class state
+    or an extension depends on `T`: a value valid for the broader contract may
+    violate the exact contract. Decide whether full applied descriptors own
+    distinct class state and closed-extension identity while sharing code and
+    layout, or whether `exact` is forbidden in reified generic applications.
+    Separately decide whether constructor inference should infer nominal `Dog`
+    by default and require explicit `Box[exact Dog]`, instead of making
+    exactness propagate automatically.
+7B. **Metatypes and class values.** Define the static type and runtime identity
+    of class values such as `Dog` and `Box[Dog]`, including whether the spelling
+    is `Class[T]`, `Type[T]`, or another form. Specify their relationship to
+    `Object`, class-method dispatch, storage in variables, generic inference,
+    protocol names, `value.class`, and preservation of complete applied generic
+    contracts.
+7C. **Nullable and omitted-annotation surface.** Define concrete optional
+    chaining and checked-unwrap syntax, result typing, evaluation order, and
+    failure class. Decide whether type-position `Nil` is an alias for
+    `exact NilClass`. Specify the defaults for omitted parameter and return
+    annotations, which are currently used by examples but not defined
+    consistently.
+7D. **Protocol default conflicts.** When several active protocols provide the
+    same selector and a class supplies no implementation, define an explicit
+    conflict rule. The parked recommendation rejects installation-order
+    selection and requires either a class implementation or an explicit
+    qualified choice.
+7E. **Operator relation model.** Reconcile the rule that `def` introduces an
+    ordinary receiver-dispatched method with commutative pair dispatch and
+    most-specific relation selection. Decide whether operators use a dedicated
+    relation declaration parallel to `equality with`, or remain ordinary
+    explicit-parameter methods without pair dispatch.
+7F. **Callable labels and local names.** Public parameter names remain keyword
+    labels under the current accepted-call-set model. Decide whether a
+    contextual closure may inherit those external labels from its expected
+    callable type while using different local pipe names, and whether methods
+    eventually need distinct external labels and implementation-local names.
 
 ### Runtime and native boundary
 
@@ -2663,7 +2752,12 @@ confirmation.
 9. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
    `Resource` or `Closable` protocol and whether statically visible abandoned
    resources produce a compiler warning. Scoped block cleanup, explicit
-   `close!`, and nondeterministic finalizers are already defined.
+   `close!`, and nondeterministic finalizers are already defined. The current
+   examples also give `File.open(path)` both an escaping `File` result and a
+   trailing-block result despite the no-overloading rule. Decide whether to use
+   distinct precise APIs such as `File.open(path)` and
+   `File.with_open(path) do ... end`, or define another single-signature
+   mechanism that preserves precise result types.
 10. **Concurrency model.** Decide whether Dab 0.1 is single-threaded or exposes
    threads, tasks, or async I/O. Any concurrency contract must define scheduling,
    synchronization, mutable-global behavior, closure capture across execution
@@ -2748,7 +2842,11 @@ confirmation.
 16. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and element, key, and value type inference. Literal
-    syntax and fresh default materialization are already fixed.
+    syntax and fresh default materialization are already fixed. Decide the
+    normative hash-collection law for separately defined equality and
+    `Hashable`: when two values compare equal and both are valid hash keys,
+    whether they must produce the same hash, including across different runtime
+    classes participating in a symmetric equality relation.
 17. **Minimum standard library.** Define the Dab 0.1 supported contracts for
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose

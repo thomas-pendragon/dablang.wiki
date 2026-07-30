@@ -2454,20 +2454,22 @@ confirmation.
 
 ### Construction and initialization
 
-6. **Dispatch on partially initialized `self`.** Resolve the conflict between
-   dynamic dispatch and subclass fields that remain uninitialized while
-   `super(...)` executes. The parked recommendation is whole-image,
-   flow-checked two-phase initialization rather than C++-style hidden dispatch
-   changes. An ordinary method call on `self` is allowed only when final-image
-   analysis proves that, for every possible most-derived construction path
-   reaching that call, all required fields are initialized and `self` has not
-   escaped prematurely. If `Parent` has no subclasses in the sealed image, its
-   initializer may call `self.setup()` after completing all `Parent` fields.
-   If a later Ring adds a subclass with still-uninitialized required fields,
-   final validation must re-evaluate the call and reject the candidate unless
-   the complete construction flow is safe. Once initialization is complete,
-   ordinary dynamic dispatch begins with no constructor-specific lookup
-   behavior.
+6. **Split initialization and setup.** Resolve partially initialized dispatch
+   through two explicit construction phases. The current parked proposal is:
+   `initialize` establishes declared-field invariants, may use the required
+   explicit `super(...)` chain, and cannot invoke ordinary methods on or escape
+   `self`. After the most-derived initializer returns successfully and every
+   required field is initialized, the VM automatically runs a special
+   argumentless `setup` declaration from the root class to the most-derived
+   class. Each class may declare at most one `setup`; it is implicitly
+   mutation-capable, absent from ordinary dispatch, and cannot be called
+   manually. Parent chaining is automatic, so `super` inside `setup` is
+   forbidden and hook order cannot be skipped or rearranged. Only after every
+   setup hook succeeds does `Type.new(...)` return the object. This means a
+   parent setup observes final field values written by the child initializer.
+   Still decide what happens when setup raises, whether `self` may escape before
+   the complete setup chain succeeds, and whether extensions may contribute
+   setup hooks.
 
 ### Runtime and native boundary
 

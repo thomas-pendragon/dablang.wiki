@@ -49,41 +49,45 @@ class CommandLine
 end
 
 class CommandLineParser
-  def parse_arguments(values : const Array[out String]) : CommandLine
-    var top : Int? = nil
-    let files : Array[String] = []
-    let remaining : Array[String] = values.shallow_copy
-    var option_mode = true
+  var @top : Int? = nil
+  let @files : Array[String] = []
+  let @remaining : Array[String]
+  var @option_mode = true
 
-    while !remaining.empty?
-      let argument = remaining.shift!
+  initialize(values : const Array[out String])
+    @remaining = values.shallow_copy
+  end
 
-      unless option_mode
-        files.push!(argument)
+  mutable def parse_arguments : CommandLine
+    while !@remaining.empty?
+      let argument = @remaining.shift!
+
+      unless @option_mode
+        @files.push!(argument)
         next
       end
 
       if argument == "--"
-        option_mode = false
+        @option_mode = false
       elsif argument == "--help" || argument == "-h"
         return CommandLine.new(help: true)
       elsif argument == "--top" || argument == "-n"
-        raise UsageError.new("--top may be specified only once") unless top.nil?
-        raise UsageError.new("missing value for #{argument}") if remaining.empty?
-        top = parse_top(remaining.shift!)
+        raise UsageError.new("--top may be specified only once") unless @top.nil?
+        raise UsageError.new("missing value for #{argument}") if @remaining.empty?
+        @top = parse_top(@remaining.shift!)
       elsif argument.start_with?("--top=")
-        raise UsageError.new("--top may be specified only once") unless top.nil?
-        top = parse_top(argument.delete_prefix("--top="))
+        raise UsageError.new("--top may be specified only once") unless @top.nil?
+        @top = parse_top(argument.delete_prefix("--top="))
       elsif argument.start_with?("-") && argument != "-"
         raise UsageError.new("unknown option: '#{argument}'")
       else
-        files.push!(argument)
+        @files.push!(argument)
       end
     end
 
     CommandLine.new(
-      top?: top,
-      files: files
+      top?: @top,
+      files: @files
     )
   end
 
@@ -227,7 +231,7 @@ def write_processing_error!(
 end
 
 begin
-  let command_line = CommandLineParser.new.parse_arguments(arguments)
+  let command_line = CommandLineParser.new(arguments).parse_arguments
 
   if command_line.help?
     write_help!(stdout)

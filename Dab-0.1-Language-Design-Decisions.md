@@ -2452,55 +2452,68 @@ confirmation.
    initialization, and whether any orderly-shutdown hook exists. Application
    execution already begins only after final sealing.
 
+### Construction and initialization
+
+6. **Dispatch on partially initialized `self`.** Resolve the conflict between
+   dynamic dispatch and subclass fields that remain uninitialized while
+   `super(...)` executes. The parked recommendation is a strict two-phase
+   initialization rule rather than C++-style hidden dispatch changes: until
+   every required field across the most-derived object is initialized, `self`
+   may be used only by the initialization machinery for field writes and the
+   required `super(...)` chain; it cannot escape or receive an ordinary method
+   call. A superclass initializer calling `self.setup()` is therefore a
+   compile-time error. Once initialization is complete, ordinary dynamic
+   dispatch begins with no constructor-specific lookup behavior.
+
 ### Runtime and native boundary
 
-6. **Foreign memory and unsafe code.** Define owned native buffers, borrowed
+7. **Foreign memory and unsafe code.** Define owned native buffers, borrowed
    pointers, pinning, allocation and release, FFI argument lifetimes, and
    failure behavior. Decide whether raw-pointer dereference, pointer arithmetic,
    and unchecked native casts require an explicit `unsafe do ... end`, while
    validated wrappers remain safe ordinary code.
-7. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
+8. **Resource protocol and diagnostics.** Decide whether Dab 0.1 standardizes a
    `Resource` or `Closable` protocol and whether statically visible abandoned
    resources produce a compiler warning. Scoped block cleanup, explicit
    `close!`, and nondeterministic finalizers are already defined.
-8. **Concurrency model.** Decide whether Dab 0.1 is single-threaded or exposes
+9. **Concurrency model.** Decide whether Dab 0.1 is single-threaded or exposes
    threads, tasks, or async I/O. Any concurrency contract must define scheduling,
    synchronization, mutable-global behavior, closure capture across execution
    contexts, and GC/finalizer interaction.
-9. **Runtime reflection.** Define the read-only reflection surface of the
+10. **Runtime reflection.** Define the read-only reflection surface of the
    sealed application image, dynamic invocation contracts, metadata
    availability, and exact failure behavior. Runtime structural mutation is
    already forbidden.
-10. **Runtime error taxonomy.** Assign exact public error classes to structural
+11. **Runtime error taxonomy.** Assign exact public error classes to structural
     mutation, dangling `unowned` access, dispatch ambiguity, failed dynamic
     argument binding, and native-boundary failures where the current text names
     only a category.
 
 ### Core values and standard library
 
-11. **Numeric contract.** Define built-in integer widths, literal inference,
+12. **Numeric contract.** Define built-in integer widths, literal inference,
     overflow behavior, numeric promotion and conversion, floating-point
     semantics, and their equality and hashing interaction.
-12. **String contract.** Define encoding, Unicode validity, indexing units,
+13. **String contract.** Define encoding, Unicode validity, indexing units,
     slicing, normalization policy, iteration, and FFI conversion boundaries.
-13. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
+14. **Collection contracts.** Define `Array`, `Map`, and `Set` equality,
     hashing requirements, iteration order, duplicate literal entries, mutation
     during iteration, and empty-literal inference in ambiguous union contexts.
     Literal syntax and fresh default materialization are already fixed.
-14. **Minimum standard library.** Define the Dab 0.1 supported contracts for
+15. **Minimum standard library.** Define the Dab 0.1 supported contracts for
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose
     acceptance programs.
 
 ### Explicitly deferred beyond Dab 0.1
 
-15. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
+16. **Whole-VM ARC.** Define the optional Dab 0.2 ARC policy and its observable
     compatibility with the common `weak` and `unowned` contracts. Per-class and
     per-object GC/ARC mixing remains excluded.
-16. **Explicit wrapper results.** Decide whether later Dab adds nominal
+17. **Explicit wrapper results.** Decide whether later Dab adds nominal
     `Optional[T]`, `Result[T, E]`, or similar wrappers alongside transparent
     unions and `as?`.
-17. **Additional frontends and loading models.** Reassess alternative syntax
+18. **Additional frontends and loading models.** Reassess alternative syntax
     frontends, package/module loading, runtime code loading, and live-image
     upgrades only after the canonical Dab 0.1 image and tooling are stable.
     These features are not part of Dab 0.1.

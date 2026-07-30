@@ -1818,6 +1818,32 @@ either updates the isolated candidate VM state or contributes nothing. A unit
 processed in an earlier, separate operation cannot refer to a declaration
 introduced only by a future operation.
 
+Ordinary top-level `let` and `var` bindings are local to source-unit
+processing. Persistent named VM bindings are explicit:
+
+```ruby
+namespace App.Config
+
+let parsed = parse_arguments()
+
+global let VERSION : String = "0.1"
+global var request_count : Int = 0
+```
+
+`parsed` disappears after source-unit processing unless an installed closure
+captures it or another reachable VM object retains it. `global let` creates a
+fixed namespace-qualified VM binding, while `global var` creates a reassignable
+one:
+
+```ruby
+puts(App.Config.VERSION)
+App.Config.request_count += 1
+```
+
+Global initialization executes in top-level textual order and participates in
+the candidate-world transaction. Namespace qualification is static name
+lookup, not property access on a hidden namespace object.
+
 Declaring a class whose fully qualified name already exists in the input VM
 state or the current atomic batch is a compile-time error. A plain `class`
 declaration never silently reopens or replaces an existing class identity.
@@ -2098,8 +2124,8 @@ its required callable contract.
 
 - Define deterministic top-level statement execution across an atomic
   multi-source batch.
-- Define whether top-level `let` and `var` bindings persist as namespace-scoped
-  VM state or remain source-unit locals.
+- Define replacement, deletion, and contract changes for persistent global
+  bindings across Rings.
 
 Further design questions should be resolved one at a time in the MASTER THREAD
 and appended here only after owner confirmation.

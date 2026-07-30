@@ -51,6 +51,18 @@ input and prints the most frequent words. It must be substantial enough to
 force coherent foundational library contracts while remaining small enough to
 specify and implement end to end.
 
+### Confirmed command behavior
+
+With no positional file arguments, `wordfreq` reads text from `stdin`. This is
+the normal pipeline form:
+
+```text
+cat novel.txt | wordfreq --top 20
+```
+
+The bare, structured-parser, and declarative implementations must produce the
+same result for the same standard-input bytes and options.
+
 ### Confirmed implementation ladder
 
 The same word-frequency behavior will be expressed at three abstraction

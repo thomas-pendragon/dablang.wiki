@@ -850,6 +850,17 @@ post-construction instance mutation. The precise field, initializer, subclass,
 dynamic-field, internal-cache, and class-object-state restrictions remain in
 parked question 7G.
 
+`Path` is also immutable:
+
+```ruby
+Path == const Path
+```
+
+Joining, normalization, parent, filename, extension, and similar path
+operations return new Path values. A Path does not mutate merely because the
+process working directory changes; resolution against a working directory is
+an explicit operation that produces another value.
+
 Dab 0.1 standardizes locale-independent Unicode default case folding:
 
 ```ruby
@@ -2935,8 +2946,10 @@ confirmation.
 17. **Minimum standard library.** Define the Dab 0.1 supported contracts for
     collections, files, sockets, time, processes, environment access,
     randomness, and other APIs required by the selected general-purpose
-    acceptance programs. Concrete programs and library contracts are developed
-    in [Dab 0.1 Standard Library and Acceptance
+    acceptance programs. `Path` is already fixed as an immutable class, while
+    its construction, platform representation, resolution, comparison, and
+    filesystem interaction remain to be specified. Concrete programs and
+    library contracts are developed in [Dab 0.1 Standard Library and Acceptance
     Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
 
 ### Explicitly deferred beyond Dab 0.1

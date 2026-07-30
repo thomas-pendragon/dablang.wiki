@@ -268,6 +268,10 @@ let original = startup_directory
 let observed_now = current_directory
 ```
 
+`Path` is an immutable class, so `Path` and `const Path` are the same contract.
+Joining, normalization, and component operations produce new values rather
+than changing an existing path.
+
 `env` is a `const Map[String, String]` snapshot captured at CLI startup.
 Process-global environment mutation, if any, is a separate future API and
 cannot be performed through this Map.

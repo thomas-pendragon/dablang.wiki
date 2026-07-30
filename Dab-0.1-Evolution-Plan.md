@@ -61,7 +61,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | Original # | Version | Date | PR | Description |
 | --- | --- | --- | --- | --- |
 | 0.0.1 | 0.0.1 | 2026-07-30 | [#12](https://github.com/thomas-pendragon/dablang/pull/12) | Add one authoritative version source and compiler `--version`. |
-| 0.0.2 | 0.0.2 |  | [#13](https://github.com/thomas-pendragon/dablang/pull/13) | Report the same version from the assembler, VM, and remaining shipped tools. |
+| 0.0.2 | 0.0.2 | 2026-07-30 | [#13](https://github.com/thomas-pendragon/dablang/pull/13) | Report the same version from the assembler, VM, and remaining shipped tools. |
 | — | 0.0.3 |  |  | Build and test Dab on GitHub-hosted Windows and macOS runners in CI. |
 | 0.0.3 | 0.0.4 |  |  | Add an automatically checked supported-toolchain preflight. |
 | 0.0.4 | 0.0.5 |  |  | Provide one command that runs the complete inherited gate. |

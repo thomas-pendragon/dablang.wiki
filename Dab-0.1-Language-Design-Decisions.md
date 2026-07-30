@@ -874,8 +874,10 @@ let config = current_directory / "config" / "dab.toml"
 
 The operator has one callable contract whose right operand is `Path | String`;
 this is union-typed argument handling, not overloading. It returns a new Path
-and performs no filesystem access. The behavior of an absolute right operand
-remains to be decided.
+and performs no filesystem access. The right operand must be relative. An
+absolute Path or absolute String component is an invalid join rather than a
+request to discard the left operand; its exact public error class remains part
+of the Path error taxonomy.
 
 Dab 0.1 standardizes locale-independent Unicode default case folding:
 
@@ -2964,9 +2966,9 @@ confirmation.
     randomness, and other APIs required by the selected general-purpose
     acceptance programs. `Path` is already fixed as an immutable class, while
     `Path.new(String)` and `/` are fixed as non-accessing lexical construction
-    and joining. Absolute-right-operand behavior, platform representation,
-    resolution, comparison, and filesystem interaction remain to be specified.
-    Concrete programs and library contracts are developed in
+    and relative-only joining. Platform representation, resolution, comparison,
+    exact errors, and filesystem interaction remain to be specified. Concrete
+    programs and library contracts are developed in
     [Dab 0.1 Standard Library and Acceptance
     Programs](Dab-0.1-Standard-Library-and-Acceptance-Programs).
 

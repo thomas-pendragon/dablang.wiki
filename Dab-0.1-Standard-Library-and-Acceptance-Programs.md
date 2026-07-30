@@ -284,8 +284,9 @@ a new value:
 let fixture = startup_directory / "fixtures" / "novel.txt"
 ```
 
-Joining does not touch the filesystem. Absolute-right-operand behavior remains
-open.
+Joining does not touch the filesystem. The right operand must be relative; an
+absolute right operand is an invalid join and never silently discards the left
+side. Its exact error class remains open.
 
 `env` is a `const Map[String, String]` snapshot captured at CLI startup.
 Process-global environment mutation, if any, is a separate future API and

@@ -81,66 +81,62 @@ class CommandLineParser
   end
 end
 
-def counted_segment?(segment : String)
-  segment.unicode_scalars.any? do |scalar|
-    scalar.letter? || scalar.number?
-  end
-end
+class Counter
+  let @standard_input : InputStream
+  let @counts : Map[String, Int] = {}
 
-def count_segment!(
-  segment : String,
-  counts : Map[String, Int]
-)
-  if counted_segment?(segment)
-    let word = segment.nfc.casefold.nfc
-    let previous = counts.get(word) ?? 0
-    counts.set!(word, previous + 1)
-  end
-end
-
-def count_words!(
-  input : InputStream,
-  counts : Map[String, Int]
-)
-  let decoder = UTF8.strict_decoder
-  let segmenter = Unicode.default_word_segmenter
-
-  input.each_chunk do |bytes|
-    decoder.push!(bytes) do |text|
-      segmenter.push!(text) do |segment|
-        count_segment!(segment, counts)
-      end
-    end
+  initialize(standard_input : InputStream)
+    @standard_input = standard_input
   end
 
-  decoder.finish! do |text|
-    segmenter.push!(text) do |segment|
-      count_segment!(segment, counts)
-    end
-  end
-
-  segmenter.finish! do |segment|
-    count_segment!(segment, counts)
-  end
-end
-
-def count_sources!(
-  files : const Array[out String],
-  standard_input : InputStream,
-  counts : Map[String, Int]
-)
-  if files.empty?
-    count_words!(standard_input, counts)
-    return nil
-  end
-
-  for name in files
-    if name == "-"
-      count_words!(standard_input, counts)
+  def process!(filename : String)
+    if filename == "-"
+      count_words!(@standard_input)
     else
-      File.open(Path.new(name)) do |file|
-        count_words!(file, counts)
+      File.open(Path.new(filename)) do |file|
+        count_words!(file)
       end
+    end
+  end
+
+  def counts : const Map[String, Int]
+    @counts
+  end
+
+  private def counted_segment?(segment : String)
+    segment.unicode_scalars.any? do |scalar|
+      scalar.letter? || scalar.number?
+    end
+  end
+
+  private def count_segment!(segment : String)
+    if counted_segment?(segment)
+      let word = segment.nfc.casefold.nfc
+      let previous = @counts.get(word) ?? 0
+      @counts.set!(word, previous + 1)
+    end
+  end
+
+  private def count_words!(input : InputStream)
+    let decoder = UTF8.strict_decoder
+    let segmenter = Unicode.default_word_segmenter
+
+    input.each_chunk do |bytes|
+      decoder.push!(bytes) do |text|
+        segmenter.push!(text) do |segment|
+          count_segment!(segment)
+        end
+      end
+    end
+
+    decoder.finish! do |text|
+      segmenter.push!(text) do |segment|
+        count_segment!(segment)
+      end
+    end
+
+    segmenter.finish! do |segment|
+      count_segment!(segment)
     end
   end
 end
@@ -218,9 +214,17 @@ begin
     return 0
   end
 
-  let counts : Map[String, Int] = {}
-  count_sources!(command_line.files, stdin, counts)
-  write_results!(counts, command_line.top, stdout)
+  let counter = Counter.new(stdin)
+
+  if command_line.files.empty?
+    counter.process!("-")
+  else
+    for filename in command_line.files
+      counter.process!(filename)
+    end
+  end
+
+  write_results!(counter.counts, command_line.top, stdout)
   return 0
 rescue usage_error : UsageError
   write_usage_error!(program_name, usage_error, stderr)
@@ -237,6 +241,8 @@ end
 - Each `-` reads from the current position of the same borrowed `stdin`.
 - Files are opened in argument order and closed by the scoped `File.open`
   block.
+- One `Counter` owns the aggregate map; each `process!(filename)` call consumes
+  exactly one named source and adds its words to that shared result.
 - Options are recognized anywhere before `--`.
 - `--top`, `--top=`, and `-n` share one non-negative integer limit and reject
   duplicates.

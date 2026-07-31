@@ -72,7 +72,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 7 | 0.0.9 | 2026-07-31 | [#20](https://github.com/thomas-pendragon/dablang/pull/20) | Make the test harness enforce declared timeouts. |
 | 8 | 0.0.10 | 2026-07-31 | [#21](https://github.com/thomas-pendragon/dablang/pull/21) | Detect unintended generated-documentation churn during validation. |
 | 9 | 0.0.11 | 2026-07-31 | [#22](https://github.com/thomas-pendragon/dablang/pull/22) | Record active, pending, and disabled test suites in a machine-checkable manifest. |
-| 10 | 0.0.12 |  |  | Establish a reproducible legacy source-to-VM smoke test. |
+| 10 | 0.0.12 | 2026-07-31 | [#23](https://github.com/thomas-pendragon/dablang/pull/23) | Establish a reproducible legacy source-to-VM smoke test. |
 | 11 | 0.0.13 |  |  | Add a dedicated AddressSanitizer build. |
 | 12 | 0.0.14 |  |  | Add a dedicated UndefinedBehaviorSanitizer build. |
 | 13 | 0.0.15 |  |  | Fix the known dangling-pointer runtime path. |

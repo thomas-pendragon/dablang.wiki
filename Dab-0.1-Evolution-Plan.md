@@ -285,7 +285,8 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 217 | 0.0.222 |  |  | Implement usage, input, output, and cause-chain error behavior. |
 | 218 | 0.0.223 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
 | 219 | 0.0.224 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
-| 220 | 0.0.225 |  |  | Ship installable wordfreq with one reproducible build-and-run command and the final release gate. |
+| — | 0.0.225 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
+| 220 | 0.0.226 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
 | 221 | 0.1.0 |  |  | Promote the verified implementation without changing the recorded wordfreq source or its behavior. |
 
 ## Explicitly deferred beyond 0.1

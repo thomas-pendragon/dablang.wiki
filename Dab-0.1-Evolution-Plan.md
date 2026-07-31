@@ -75,7 +75,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 10 | 0.0.12 | 2026-07-31 | [#23](https://github.com/thomas-pendragon/dablang/pull/23) | Establish a reproducible legacy source-to-VM smoke test. |
 | 11 | 0.0.13 | 2026-07-31 | [#24](https://github.com/thomas-pendragon/dablang/pull/24) | Add a dedicated AddressSanitizer build. |
 | 12 | 0.0.14 | 2026-07-31 | [#25](https://github.com/thomas-pendragon/dablang/pull/25) | Add a dedicated UndefinedBehaviorSanitizer build. |
-| — | 0.0.15 |  |  | Define and enforce a curated public-site publication boundary and navigation so repository-internal, generated, and validation documentation is not presented automatically as product content while preserving `dablang.net` as the canonical domain. |
+| — | 0.0.15 | 2026-07-31 | [#26](https://github.com/thomas-pendragon/dablang/pull/26) | Define and enforce a curated public-site publication boundary and navigation so repository-internal, generated, and validation documentation is not presented automatically as product content while preserving `dablang.net` as the canonical domain. |
 | — | 0.0.16 |  |  | Use the Product Design workflow to produce exactly three visual directions, obtain an owner selection, implement the selected responsive and accessible public-site shell, and complete visual design QA. |
 | — | 0.0.17 |  |  | Rewrite the README and homepage as concise summaries of the Dab 1.0 design vision, and add prominent dedicated pages for the planned Dab 0.1 contract and its canonical reference program. |
 | 13 | 0.0.18 |  |  | Fix the known dangling-pointer runtime path. |

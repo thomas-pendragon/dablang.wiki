@@ -73,7 +73,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 8 | 0.0.10 | 2026-07-31 | [#21](https://github.com/thomas-pendragon/dablang/pull/21) | Detect unintended generated-documentation churn during validation. |
 | 9 | 0.0.11 | 2026-07-31 | [#22](https://github.com/thomas-pendragon/dablang/pull/22) | Record active, pending, and disabled test suites in a machine-checkable manifest. |
 | 10 | 0.0.12 | 2026-07-31 | [#23](https://github.com/thomas-pendragon/dablang/pull/23) | Establish a reproducible legacy source-to-VM smoke test. |
-| 11 | 0.0.13 |  |  | Add a dedicated AddressSanitizer build. |
+| 11 | 0.0.13 | 2026-07-31 | [#24](https://github.com/thomas-pendragon/dablang/pull/24) | Add a dedicated AddressSanitizer build. |
 | 12 | 0.0.14 |  |  | Add a dedicated UndefinedBehaviorSanitizer build. |
 | 13 | 0.0.15 |  |  | Fix the known dangling-pointer runtime path. |
 | 14 | 0.0.16 |  |  | Add a regression contract for correct multilevel Ring snapshot writing. |

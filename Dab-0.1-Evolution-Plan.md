@@ -66,7 +66,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | — | 0.0.3 | 2026-07-31 | [#14](https://github.com/thomas-pendragon/dablang/pull/14) | Build and test Dab on GitHub-hosted Windows and macOS runners in CI. |
 | 3 | 0.0.4 | 2026-07-31 | [#15](https://github.com/thomas-pendragon/dablang/pull/15) | Add an automatically checked supported-toolchain preflight. |
 | 4 | 0.0.5 | 2026-07-31 | [#16](https://github.com/thomas-pendragon/dablang/pull/16) | Provide one command that runs the complete inherited gate. |
-| 5 | 0.0.6 |  | [#17](https://github.com/thomas-pendragon/dablang/pull/17) | Run the real Ruby RSpec suite in the gate and remove the misleading `rake spec` meaning. |
+| 5 | 0.0.6 | 2026-07-31 | [#17](https://github.com/thomas-pendragon/dablang/pull/17) | Run the real Ruby RSpec suite in the gate and remove the misleading `rake spec` meaning. |
 | 6 | 0.0.7 |  |  | Fix the active `readbin_spec` failure. |
 | 7 | 0.0.8 |  |  | Make the test harness enforce declared timeouts. |
 | 8 | 0.0.9 |  |  | Detect unintended generated-documentation churn during validation. |

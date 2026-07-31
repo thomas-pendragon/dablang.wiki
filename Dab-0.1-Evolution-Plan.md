@@ -68,7 +68,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 4 | 0.0.5 | 2026-07-31 | [#16](https://github.com/thomas-pendragon/dablang/pull/16) | Provide one command that runs the complete inherited gate. |
 | 5 | 0.0.6 | 2026-07-31 | [#17](https://github.com/thomas-pendragon/dablang/pull/17) | Run the real Ruby RSpec suite in the gate and remove the misleading `rake spec` meaning. |
 | — | 0.0.7 | 2026-07-31 | [#18](https://github.com/thomas-pendragon/dablang/pull/18) | Reduce successful-test log verbosity while retaining full failure diagnostics and an explicit verbose mode. |
-| 6 | 0.0.8 |  | [#19](https://github.com/thomas-pendragon/dablang/pull/19) | Fix the active `readbin_spec` failure. |
+| 6 | 0.0.8 | 2026-07-31 | [#19](https://github.com/thomas-pendragon/dablang/pull/19) | Fix the active `readbin_spec` failure. |
 | 7 | 0.0.9 |  |  | Make the test harness enforce declared timeouts. |
 | 8 | 0.0.10 |  |  | Detect unintended generated-documentation churn during validation. |
 | 9 | 0.0.11 |  |  | Record active, pending, and disabled test suites in a machine-checkable manifest. |

@@ -84,7 +84,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | — | 0.0.17 | 2026-08-01 | [#28](https://github.com/thomas-pendragon/dablang/pull/28) | Rewrite the README and homepage as concise summaries of the Dab 1.0 design vision, and add prominent dedicated pages for the planned Dab 0.1 contract and its canonical reference program. |
 | 13 | 0.0.18 | 2026-08-01 | [#30](https://github.com/thomas-pendragon/dablang/pull/30) | Fix the known dangling-pointer runtime path. |
 | 14 | 0.0.19 | 2026-08-01 | [PR #29](https://github.com/thomas-pendragon/dablang/pull/29) | Add a regression contract for correct multilevel Ring snapshot writing. |
-| 15 | 0.0.20 |  |  | Validate the bytecode header and section table before loading. |
+| 15 | 0.0.20 | 2026-08-01 | [PR #31](https://github.com/thomas-pendragon/dablang/pull/31) | Validate the bytecode header and section table before loading. |
 | 16 | 0.0.21 |  |  | Validate section ranges, lengths, and arithmetic overflow. |
 | 17 | 0.0.22 |  |  | Reject unknown opcodes deterministically. |
 | 18 | 0.0.23 |  |  | Reject malformed String and symbol data deterministically. |

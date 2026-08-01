@@ -92,7 +92,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 13 | 0.0.18 | 2026-08-01 | [#30](https://github.com/thomas-pendragon/dablang/pull/30) | Fix the known dangling-pointer runtime path. |
 | 14 | 0.0.19 | 2026-08-01 | [PR #29](https://github.com/thomas-pendragon/dablang/pull/29) | Add a regression contract for correct multilevel Ring snapshot writing. |
 | 15 | 0.0.20 | 2026-08-01 | [PR #31](https://github.com/thomas-pendragon/dablang/pull/31) | Validate the bytecode header and section table before loading. |
-| 17 | 0.0.21 |  | [PR #32](https://github.com/thomas-pendragon/dablang/pull/32) | Reject unknown opcodes deterministically. |
+| 17 | 0.0.21 | 2026-08-01 | [PR #32](https://github.com/thomas-pendragon/dablang/pull/32) | Reject unknown opcodes deterministically. |
 | 16 | 0.0.22 |  |  | Validate section ranges, lengths, and arithmetic overflow. |
 | 18 | 0.0.23 |  |  | Reject malformed String and symbol data deterministically. |
 | 19 | 0.0.24 |  |  | Mark FFI explicitly as an unsafe trusted-local capability. |

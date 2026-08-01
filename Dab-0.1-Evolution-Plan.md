@@ -94,8 +94,8 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 15 | 0.0.20 | 2026-08-01 | [#31](https://github.com/thomas-pendragon/dablang/pull/31) | Validate the bytecode header and section table before loading. |
 | 17 | 0.0.21 | 2026-08-01 | [#32](https://github.com/thomas-pendragon/dablang/pull/32) | Reject unknown opcodes deterministically. |
 | 16 | 0.0.22 | 2026-08-01 | [#35](https://github.com/thomas-pendragon/dablang/pull/35) | Validate section ranges, lengths, and arithmetic overflow. |
-| 18 | 0.0.23 |  | [#36](https://github.com/thomas-pendragon/dablang/pull/36) | Reject malformed String and symbol data deterministically. |
-| 19 | 0.0.24 |  | [#34](https://github.com/thomas-pendragon/dablang/pull/34) | Mark FFI explicitly as an unsafe trusted-local capability. |
+| 18 | 0.0.23 | 2026-08-01 | [#36](https://github.com/thomas-pendragon/dablang/pull/36) | Reject malformed String and symbol data deterministically. |
+| 19 | 0.0.24 | 2026-08-01 | [#34](https://github.com/thomas-pendragon/dablang/pull/34) | Mark FFI explicitly as an unsafe trusted-local capability. |
 | 20 | 0.0.25 |  |  | Establish a combined sanitizer gate for supported trusted artifacts. |
 | 21 | 0.0.26 |  |  | Add an explicit syntax-profile model to the parser API. |
 | 22 | 0.0.27 |  |  | Add the explicit `--syntax=legacy` override. |

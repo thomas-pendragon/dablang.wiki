@@ -1,7 +1,7 @@
 # Dab 0.1 Evolution Plan
 
 **Status:** active rolling implementation plan<br>
-**Scenario:** B — incremental modernization of the existing Dab implementation<br>
+**Approach:** incremental modernization of the existing Dab implementation<br>
 **Acceptance program:** [Provisional `wordfreq` Bare CLI](Wordfreq-Bare-CLI-Provisional)
 
 ## Objective
@@ -29,6 +29,10 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
   implementations.
 - A later, separately reviewed migration will restore `.dab` as the canonical
   modern extension and retire or relocate the legacy syntax.
+- Public documentation may temporarily label modern Dab specimens as another
+  language for highlighting only. Before Dab 0.1, the site's syntax-highlighting
+  pipeline must recognize Dab Modern under the `dab` fence name, and public Dab
+  examples must use ```` ```dab ```` rather than ```` ```ruby ````.
 - Legacy compatibility is not a product requirement. Existing legacy behavior
   and tests are retained as implementation scaffolding until they are
   deliberately replaced.
@@ -271,22 +275,23 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 203 | 0.0.208 |  |  | Flush the final word segment correctly. |
 | 204 | 0.0.209 |  |  | Add `String#normalized_casefold`. |
 | 205 | 0.0.210 |  |  | Add locale-independent `compare_unicode_scalars`. |
-| 206 | 0.0.211 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
-| 207 | 0.0.212 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
-| 208 | 0.0.213 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
-| 209 | 0.0.214 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
-| 210 | 0.0.215 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
-| 211 | 0.0.216 |  |  | Preserve the default top limit through conditional keyword forwarding. |
-| 212 | 0.0.217 |  |  | Aggregate standard input and multiple files into one result. |
-| 213 | 0.0.218 |  |  | Process every source incrementally through `Counter`. |
-| 214 | 0.0.219 |  |  | Count normalized segments through Map and compound assignment. |
-| 215 | 0.0.220 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
-| 216 | 0.0.221 |  |  | Exit successfully on help without opening input or initializing Unicode. |
-| 217 | 0.0.222 |  |  | Implement usage, input, output, and cause-chain error behavior. |
-| 218 | 0.0.223 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
-| 219 | 0.0.224 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
-| — | 0.0.225 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
-| 220 | 0.0.226 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
+| — | 0.0.211 |  |  | Add Dab Modern support to the public site's syntax highlighter, register the `dab` fenced-code language, and render the canonical public program with ```` ```dab ```` instead of ```` ```ruby ````. |
+| 206 | 0.0.212 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
+| 207 | 0.0.213 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
+| 208 | 0.0.214 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
+| 209 | 0.0.215 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
+| 210 | 0.0.216 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
+| 211 | 0.0.217 |  |  | Preserve the default top limit through conditional keyword forwarding. |
+| 212 | 0.0.218 |  |  | Aggregate standard input and multiple files into one result. |
+| 213 | 0.0.219 |  |  | Process every source incrementally through `Counter`. |
+| 214 | 0.0.220 |  |  | Count normalized segments through Map and compound assignment. |
+| 215 | 0.0.221 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
+| 216 | 0.0.222 |  |  | Exit successfully on help without opening input or initializing Unicode. |
+| 217 | 0.0.223 |  |  | Implement usage, input, output, and cause-chain error behavior. |
+| 218 | 0.0.224 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
+| 219 | 0.0.225 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
+| — | 0.0.226 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
+| 220 | 0.0.227 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
 | 221 | 0.1.0 |  |  | Promote the verified implementation without changing the recorded wordfreq source or its behavior. |
 
 ## Explicitly deferred beyond 0.1

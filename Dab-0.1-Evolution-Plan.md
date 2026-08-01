@@ -90,12 +90,12 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | — | 0.0.16 | 2026-08-01 | [#27](https://github.com/thomas-pendragon/dablang/pull/27) | Use the Product Design workflow to produce exactly three visual directions, obtain an owner selection, implement the selected responsive and accessible public-site shell, and complete visual design QA. |
 | — | 0.0.17 | 2026-08-01 | [#28](https://github.com/thomas-pendragon/dablang/pull/28) | Rewrite the README and homepage as concise summaries of the Dab 1.0 design vision, and add prominent dedicated pages for the planned Dab 0.1 contract and its canonical reference program. |
 | 13 | 0.0.18 | 2026-08-01 | [#30](https://github.com/thomas-pendragon/dablang/pull/30) | Fix the known dangling-pointer runtime path. |
-| 14 | 0.0.19 | 2026-08-01 | [PR #29](https://github.com/thomas-pendragon/dablang/pull/29) | Add a regression contract for correct multilevel Ring snapshot writing. |
-| 15 | 0.0.20 | 2026-08-01 | [PR #31](https://github.com/thomas-pendragon/dablang/pull/31) | Validate the bytecode header and section table before loading. |
-| 17 | 0.0.21 | 2026-08-01 | [PR #32](https://github.com/thomas-pendragon/dablang/pull/32) | Reject unknown opcodes deterministically. |
-| 16 | 0.0.22 | 2026-08-01 | [PR #35](https://github.com/thomas-pendragon/dablang/pull/35) | Validate section ranges, lengths, and arithmetic overflow. |
-| 18 | 0.0.23 |  | [PR #36](https://github.com/thomas-pendragon/dablang/pull/36) | Reject malformed String and symbol data deterministically. |
-| 19 | 0.0.24 |  | [PR #34](https://github.com/thomas-pendragon/dablang/pull/34) | Mark FFI explicitly as an unsafe trusted-local capability. |
+| 14 | 0.0.19 | 2026-08-01 | [#29](https://github.com/thomas-pendragon/dablang/pull/29) | Add a regression contract for correct multilevel Ring snapshot writing. |
+| 15 | 0.0.20 | 2026-08-01 | [#31](https://github.com/thomas-pendragon/dablang/pull/31) | Validate the bytecode header and section table before loading. |
+| 17 | 0.0.21 | 2026-08-01 | [#32](https://github.com/thomas-pendragon/dablang/pull/32) | Reject unknown opcodes deterministically. |
+| 16 | 0.0.22 | 2026-08-01 | [#35](https://github.com/thomas-pendragon/dablang/pull/35) | Validate section ranges, lengths, and arithmetic overflow. |
+| 18 | 0.0.23 |  | [#36](https://github.com/thomas-pendragon/dablang/pull/36) | Reject malformed String and symbol data deterministically. |
+| 19 | 0.0.24 |  | [#34](https://github.com/thomas-pendragon/dablang/pull/34) | Mark FFI explicitly as an unsafe trusted-local capability. |
 | 20 | 0.0.25 |  |  | Establish a combined sanitizer gate for supported trusted artifacts. |
 | 21 | 0.0.26 |  |  | Add an explicit syntax-profile model to the parser API. |
 | 22 | 0.0.27 |  |  | Add the explicit `--syntax=legacy` override. |

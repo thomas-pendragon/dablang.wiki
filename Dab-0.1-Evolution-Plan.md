@@ -82,7 +82,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | — | 0.0.15 | 2026-07-31 | [#26](https://github.com/thomas-pendragon/dablang/pull/26) | Define and enforce a curated public-site publication boundary and navigation so repository-internal, generated, and validation documentation is not presented automatically as product content while preserving `dablang.net` as the canonical domain. |
 | — | 0.0.16 | 2026-08-01 | [#27](https://github.com/thomas-pendragon/dablang/pull/27) | Use the Product Design workflow to produce exactly three visual directions, obtain an owner selection, implement the selected responsive and accessible public-site shell, and complete visual design QA. |
 | — | 0.0.17 | 2026-08-01 | [#28](https://github.com/thomas-pendragon/dablang/pull/28) | Rewrite the README and homepage as concise summaries of the Dab 1.0 design vision, and add prominent dedicated pages for the planned Dab 0.1 contract and its canonical reference program. |
-| 13 | 0.0.18 |  |  | Fix the known dangling-pointer runtime path. |
+| 13 | 0.0.18 | 2026-08-01 | [#30](https://github.com/thomas-pendragon/dablang/pull/30) | Fix the known dangling-pointer runtime path. |
 | 14 | 0.0.19 |  |  | Add a regression contract for correct multilevel Ring snapshot writing. |
 | 15 | 0.0.20 |  |  | Validate the bytecode header and section table before loading. |
 | 16 | 0.0.21 |  |  | Validate section ranges, lengths, and arithmetic overflow. |

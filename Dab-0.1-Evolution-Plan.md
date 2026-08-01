@@ -46,6 +46,13 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 - A row inserted outside the initial roadmap uses `—` for `Original #`.
 - `Version` records the planned delivery version. It may move before delivery
   when an earlier version is inserted, without changing `Original #`.
+- Implementation and merge order do not have to follow `Original #`. Independent
+  rows may proceed in parallel, and the next ready owner-approved row may move
+  into the next delivery slot.
+- Root `VERSION` always advances monotonically and sequentially. A versioned
+  merge uses the next free patch number; it never skips or decreases a number.
+  Until a row is merged, its `Version` cell is provisional and may be reassigned
+  to reflect the actual merge order while its `Original #` remains unchanged.
 - One version row represents one small, independently testable contract,
   normally delivered by one focused pull request.
 - Each implementation task uses its own branch and isolated worktree.
@@ -85,8 +92,8 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 13 | 0.0.18 | 2026-08-01 | [#30](https://github.com/thomas-pendragon/dablang/pull/30) | Fix the known dangling-pointer runtime path. |
 | 14 | 0.0.19 | 2026-08-01 | [PR #29](https://github.com/thomas-pendragon/dablang/pull/29) | Add a regression contract for correct multilevel Ring snapshot writing. |
 | 15 | 0.0.20 | 2026-08-01 | [PR #31](https://github.com/thomas-pendragon/dablang/pull/31) | Validate the bytecode header and section table before loading. |
-| 16 | 0.0.21 |  |  | Validate section ranges, lengths, and arithmetic overflow. |
-| 17 | 0.0.22 |  |  | Reject unknown opcodes deterministically. |
+| 17 | 0.0.21 |  | [PR #32](https://github.com/thomas-pendragon/dablang/pull/32) | Reject unknown opcodes deterministically. |
+| 16 | 0.0.22 |  |  | Validate section ranges, lengths, and arithmetic overflow. |
 | 18 | 0.0.23 |  |  | Reject malformed String and symbol data deterministically. |
 | 19 | 0.0.24 |  |  | Mark FFI explicitly as an unsafe trusted-local capability. |
 | 20 | 0.0.25 |  |  | Establish a combined sanitizer gate for supported trusted artifacts. |

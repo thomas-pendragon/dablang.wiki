@@ -97,7 +97,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 18 | 0.0.23 | 2026-08-01 | [#36](https://github.com/thomas-pendragon/dablang/pull/36) | Reject malformed String and symbol data deterministically. |
 | 19 | 0.0.24 | 2026-08-01 | [#34](https://github.com/thomas-pendragon/dablang/pull/34) | Mark FFI explicitly as an unsafe trusted-local capability. |
 | 20 | 0.0.25 | 2026-08-02 | [#38](https://github.com/thomas-pendragon/dablang/pull/38) | Establish a combined sanitizer gate for supported trusted artifacts. |
-| 21 | 0.0.26 |  |  | Add an explicit syntax-profile model to the parser API. |
+| 21 | 0.0.26 | 2026-08-02 | [#39](https://github.com/thomas-pendragon/dablang/pull/39) | Add an explicit syntax-profile model to the parser API. |
 | 22 | 0.0.27 |  |  | Add the explicit `--syntax=legacy` override. |
 | 23 | 0.0.28 |  |  | Make `.dab` select legacy syntax automatically. |
 | 24 | 0.0.29 |  |  | Make `.dabm` select modern syntax automatically. |

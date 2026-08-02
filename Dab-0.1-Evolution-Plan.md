@@ -101,7 +101,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 22 | 0.0.27 | 2026-08-02 | [#40](https://github.com/thomas-pendragon/dablang/pull/40) | Add the explicit `--syntax=legacy` override. |
 | 23 | 0.0.28 | 2026-08-02 | [#41](https://github.com/thomas-pendragon/dablang/pull/41) | Make `.dab` select legacy syntax automatically. |
 | 24 | 0.0.29 | 2026-08-02 | [#42](https://github.com/thomas-pendragon/dablang/pull/42) | Make `.dabm` select modern syntax automatically. |
-| 25 | 0.0.30 |  |  | Select syntax per source unit rather than through global compiler state. |
+| 25 | 0.0.30 | 2026-08-02 | [#43](https://github.com/thomas-pendragon/dablang/pull/43) | Select syntax per source unit rather than through global compiler state. |
 | 26 | 0.0.31 |  |  | Share scanner and source-location infrastructure between syntax parsers. |
 | 27 | 0.0.32 |  |  | Add the modern-source fixture format. |
 | 28 | 0.0.33 |  |  | Add exact diagnostic fixtures for modern syntax. |

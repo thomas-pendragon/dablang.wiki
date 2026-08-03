@@ -107,7 +107,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 28 | 0.0.33 | 2026-08-02 | [#46](https://github.com/thomas-pendragon/dablang/pull/46) | Add exact diagnostic fixtures for modern syntax. |
 | 29 | 0.0.34 | 2026-08-02 | [#47](https://github.com/thomas-pendragon/dablang/pull/47) | Compile a modern application against the compiled legacy standard-library Ring. |
 | 30 | 0.0.35 | 2026-08-03 | [#48](https://github.com/thomas-pendragon/dablang/pull/48) | Compile and run a minimal modern `def main ... end` program. |
-| 31 | 0.0.36 |  |  | Treat a newline as a modern statement separator. |
+| 31 | 0.0.36 | 2026-08-03 | [#49](https://github.com/thomas-pendragon/dablang/pull/49) | Treat a newline as a modern statement separator. |
 | — | 0.0.37 |  |  | Replace the JSON `.dabmtest` envelope with the repository-native section format: required `## SOURCE`, `## SCHEMA VERSION`, and `## STATUS`, plus `## STDOUT` or `## STDERR` only when the exact expected stream is non-empty. |
 | 32 | 0.0.38 |  |  | Retain the semicolon as an optional modern statement separator. |
 | 33 | 0.0.39 |  |  | Support modern `#` and `//` comments. |

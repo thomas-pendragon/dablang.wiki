@@ -106,7 +106,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 27 | 0.0.32 | 2026-08-02 | [#45](https://github.com/thomas-pendragon/dablang/pull/45) | Add the modern-source fixture format. |
 | 28 | 0.0.33 | 2026-08-02 | [#46](https://github.com/thomas-pendragon/dablang/pull/46) | Add exact diagnostic fixtures for modern syntax. |
 | 29 | 0.0.34 | 2026-08-02 | [#47](https://github.com/thomas-pendragon/dablang/pull/47) | Compile a modern application against the compiled legacy standard-library Ring. |
-| 30 | 0.0.35 |  |  | Compile and run a minimal modern `def main ... end` program. |
+| 30 | 0.0.35 | 2026-08-03 | [#48](https://github.com/thomas-pendragon/dablang/pull/48) | Compile and run a minimal modern `def main ... end` program. |
 | 31 | 0.0.36 |  |  | Treat a newline as a modern statement separator. |
 | 32 | 0.0.37 |  |  | Retain the semicolon as an optional modern statement separator. |
 | 33 | 0.0.38 |  |  | Support modern `#` and `//` comments. |

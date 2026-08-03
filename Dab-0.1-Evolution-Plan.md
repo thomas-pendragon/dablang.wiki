@@ -108,197 +108,198 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 29 | 0.0.34 | 2026-08-02 | [#47](https://github.com/thomas-pendragon/dablang/pull/47) | Compile a modern application against the compiled legacy standard-library Ring. |
 | 30 | 0.0.35 | 2026-08-03 | [#48](https://github.com/thomas-pendragon/dablang/pull/48) | Compile and run a minimal modern `def main ... end` program. |
 | 31 | 0.0.36 |  |  | Treat a newline as a modern statement separator. |
-| 32 | 0.0.37 |  |  | Retain the semicolon as an optional modern statement separator. |
-| 33 | 0.0.38 |  |  | Support modern `#` and `//` comments. |
-| 34 | 0.0.39 |  |  | Support modern `nil`, Bool, and numeric literals. |
-| 35 | 0.0.40 |  |  | Support modern String literals and interpolation. |
-| 36 | 0.0.41 |  |  | Allow callable identifiers ending in `?` or `!`. |
-| 37 | 0.0.42 |  |  | Parse modern `def ... end`. |
-| 38 | 0.0.43 |  |  | Parse `name : Type` parameters and optional return contracts. |
-| 39 | 0.0.44 |  |  | Support ordinary parenthesized calls in modern syntax. |
-| 40 | 0.0.45 |  |  | Support dot calls and argumentless property-style calls. |
-| 41 | 0.0.46 |  |  | Add fixed local bindings with `let`. |
-| 42 | 0.0.47 |  |  | Add reassignable local bindings with `var`. |
-| 43 | 0.0.48 |  |  | Add colon-form local type annotations. |
-| 44 | 0.0.49 |  |  | Diagnose reassignment to a `let` binding. |
-| 45 | 0.0.50 |  |  | Support value-returning and bare `return`. |
-| 46 | 0.0.51 |  |  | Support `if`, `else`, and `end`. |
-| 47 | 0.0.52 |  |  | Support `elsif`. |
-| 48 | 0.0.53 |  |  | Support `unless`. |
-| 49 | 0.0.54 |  |  | Support postfix `if` and `unless`. |
-| 50 | 0.0.55 |  |  | Support `while ... end`. |
-| 51 | 0.0.56 |  |  | Support `for value in collection`. |
-| 52 | 0.0.57 |  |  | Support `break`. |
-| 53 | 0.0.58 |  |  | Support `next`. |
-| 54 | 0.0.59 |  |  | Evaluate a `case` subject exactly once. |
-| 55 | 0.0.60 |  |  | Support literal `when` patterns. |
-| 56 | 0.0.61 |  |  | Support comma-separated `when` alternatives. |
-| 57 | 0.0.62 |  |  | Add regular-expression literals. |
-| 58 | 0.0.63 |  |  | Match regular expressions in `case`. |
-| 59 | 0.0.64 |  |  | Give `case` an implicit `else nil`. |
-| 60 | 0.0.65 |  |  | Add interpolated, dedenting heredocs. |
-| 61 | 0.0.66 |  |  | Add canonical trailing `do ... end` blocks. |
-| 62 | 0.0.67 |  |  | Add block parameters with `do \|value\|`. |
-| 63 | 0.0.68 |  |  | Preserve lexical captures in modern blocks. |
-| 64 | 0.0.69 |  |  | Define the block yield and call contract. |
-| 65 | 0.0.70 |  |  | Parse modern `class ... end`. |
-| 66 | 0.0.71 |  |  | Support one nominal superclass. |
-| 67 | 0.0.72 |  |  | Dispatch modern instance methods. |
-| 68 | 0.0.73 |  |  | Support `self`. |
-| 69 | 0.0.74 |  |  | Support class-object methods written as `def self.name`. |
-| 70 | 0.0.75 |  |  | Normalize top-level CLI statements into the entry callable. |
-| 71 | 0.0.76 |  |  | Treat `!` as part of a callable name. |
-| 72 | 0.0.77 |  |  | Make every bang method mutation-capable by language guarantee. |
-| 73 | 0.0.78 |  |  | Add `mutable def` for mutation-capable non-bang methods. |
-| 74 | 0.0.79 |  |  | Preserve method-mutability metadata in compiled artifacts. |
-| 75 | 0.0.80 |  |  | Parse declared fields written as `let @name` or `var @name`. |
-| 76 | 0.0.81 |  |  | Add declared-field type contracts. |
-| 77 | 0.0.82 |  |  | Add literal field defaults. |
-| 78 | 0.0.83 |  |  | Add `public`, `protected`, and `private` member visibility. |
-| 79 | 0.0.84 |  |  | Generate public readers, including `name?` for exact Bool fields. |
-| 80 | 0.0.85 |  |  | Generate setters for `public writable var` fields. |
-| 81 | 0.0.86 |  |  | Parse construction-only `initialize`. |
-| 82 | 0.0.87 |  |  | Exclude `initialize` from ordinary method dispatch. |
-| 83 | 0.0.88 |  |  | Route normal construction exclusively through `Type.new`. |
-| 84 | 0.0.89 |  |  | Synthesize a no-argument initializer when every field has a valid default. |
-| 85 | 0.0.90 |  |  | Require every non-nullable field to be initialized on successful construction. |
-| 86 | 0.0.91 |  |  | Allow a `let` field to be assigned only once during construction. |
-| 87 | 0.0.92 |  |  | Add `autoinitialize`. |
-| 88 | 0.0.93 |  |  | Materialize fresh collection defaults for each constructed object. |
-| 89 | 0.0.94 |  |  | Let generated initializers accept positional and keyword arguments. |
-| 90 | 0.0.95 |  |  | Construct `Counter` correctly from its defaulted `@counts` field. |
-| 91 | 0.0.96 |  |  | Make every ordinary parameter addressable by its declared keyword name. |
-| 92 | 0.0.97 |  |  | Bind positional arguments left to right. |
-| 93 | 0.0.98 |  |  | Bind keyword arguments by name. |
-| 94 | 0.0.99 |  |  | Accept keyword arguments in any order. |
-| 95 | 0.0.100 |  |  | Reject a positional argument after the first keyword argument. |
-| 96 | 0.0.101 |  |  | Diagnose duplicate, missing, and unknown arguments precisely. |
-| 97 | 0.0.102 |  |  | Support immutable scalar literal parameter defaults. |
-| 98 | 0.0.103 |  |  | Support recursively literal Array, Map, and Set parameter defaults. |
-| 99 | 0.0.104 |  |  | Add conditional keyword forwarding with `name?: value`. |
-| 100 | 0.0.105 |  |  | Keep explicit `name: nil` distinct from omission through `name?: nil`. |
-| 101 | 0.0.106 |  |  | Distinguish dynamic `any` from statically restricted `Object`. |
-| 102 | 0.0.107 |  |  | Treat user classes as nominal types. |
-| 103 | 0.0.108 |  |  | Parse union contracts written as `A \| B`. |
-| 104 | 0.0.109 |  |  | Normalize union contracts. |
-| 105 | 0.0.110 |  |  | Define `T?` as `T \| Nil`. |
-| 106 | 0.0.111 |  |  | Check statically known call arguments. |
-| 107 | 0.0.112 |  |  | Check dynamic call contracts at runtime. |
-| 108 | 0.0.113 |  |  | Narrow control flow through `is`. |
-| 109 | 0.0.114 |  |  | Add the reserved, non-overridable `nil?` predicate. |
-| 110 | 0.0.115 |  |  | Narrow nullable values after `nil?`, including terminating postfix guards. |
-| 111 | 0.0.116 |  |  | Parse `const T` reference contracts. |
-| 112 | 0.0.117 |  |  | Enforce shallow const receiver access. |
-| 113 | 0.0.118 |  |  | Treat ordinary methods as non-mutating by default. |
-| 114 | 0.0.119 |  |  | Reject a bang call through a const receiver at compile time. |
-| 115 | 0.0.120 |  |  | Raise `MutabilityError` for a dynamically resolved mutable non-bang call through const. |
-| 116 | 0.0.121 |  |  | Add `immutable class`. |
-| 117 | 0.0.122 |  |  | Make String an immutable class. |
-| 118 | 0.0.123 |  |  | Parse applied generic types as `Type[T]`. |
-| 119 | 0.0.124 |  |  | Validate generic arity and preserve applied arguments as runtime metadata. |
-| 120 | 0.0.125 |  |  | Give invariant applied types distinct identities. |
-| 121 | 0.0.126 |  |  | Enforce element contracts for `Array[T]`. |
-| 122 | 0.0.127 |  |  | Enforce element contracts for `Set[T]`. |
-| 123 | 0.0.128 |  |  | Enforce key and value contracts for `Map[K, V]`. |
-| 124 | 0.0.129 |  |  | Add the read projection `out T`. |
-| 125 | 0.0.130 |  |  | Support the `const Array[out T]` read-only covariant view. |
-| 126 | 0.0.131 |  |  | Implement the target `truthy?` contract. |
-| 127 | 0.0.132 |  |  | Implement value-returning short-circuit `&&` and `\|\|`. |
-| 128 | 0.0.133 |  |  | Implement nil-only coalescing with `??`. |
-| 129 | 0.0.134 |  |  | Evaluate receiver and key exactly once in compound indexed assignment. |
-| 130 | 0.0.135 |  |  | Define comparator blocks through the negative, zero, positive contract. |
-| 131 | 0.0.136 |  |  | Add the runtime error-handler stack. |
-| 132 | 0.0.137 |  |  | Add the `Error` root class with an immutable message. |
-| 133 | 0.0.138 |  |  | Add the `raise` opcode and compiler lowering. |
-| 134 | 0.0.139 |  |  | Reject statically known non-Error raised values. |
-| 135 | 0.0.140 |  |  | Support one `begin` and `rescue` clause. |
-| 136 | 0.0.141 |  |  | Match rescued errors through nominal subtyping. |
-| 137 | 0.0.142 |  |  | Support union contracts in `rescue`. |
-| 138 | 0.0.143 |  |  | Define the implicit rescue-local `error`. |
-| 139 | 0.0.144 |  |  | Support an explicit rescue alias such as `rescue io_error : IOError`. |
-| 140 | 0.0.145 |  |  | Test multiple rescue clauses in source order. |
-| 141 | 0.0.146 |  |  | Add bare `raise` rethrow inside an active rescue. |
-| 142 | 0.0.147 |  |  | Record the handled error automatically as a replacement error's cause. |
-| 143 | 0.0.148 |  |  | Support `ensure`. |
-| 144 | 0.0.149 |  |  | Unwind correctly through nested blocks and ensure clauses. |
-| 145 | 0.0.150 |  |  | Standardize uncaught-Error diagnostics and process status. |
-| 146 | 0.0.151 |  |  | Introduce one unambiguous traced heap-object header. |
-| 147 | 0.0.152 |  |  | Maintain a registry of allocated heap objects. |
-| 148 | 0.0.153 |  |  | Trace VM registers as GC roots. |
-| 149 | 0.0.154 |  |  | Trace call frames as GC roots. |
-| 150 | 0.0.155 |  |  | Trace globals and class fields as GC roots. |
-| 151 | 0.0.156 |  |  | Trace Array elements. |
-| 152 | 0.0.157 |  |  | Trace Set elements. |
-| 153 | 0.0.158 |  |  | Trace Map keys and values. |
-| 154 | 0.0.159 |  |  | Trace closures and captured boxes. |
-| 155 | 0.0.160 |  |  | Trace Error objects and cause chains. |
-| 156 | 0.0.161 |  |  | Implement the GC mark phase. |
-| 157 | 0.0.162 |  |  | Implement the GC sweep phase. |
-| 158 | 0.0.163 |  |  | Add a safe allocation-trigger policy. |
-| 159 | 0.0.164 |  |  | Collect an unreachable cyclic object graph. |
-| 160 | 0.0.165 |  |  | Add a long-running sanitizer-backed memory stress gate. |
-| 161 | 0.0.166 |  |  | Add the modern Array literal `[]`. |
-| 162 | 0.0.167 |  |  | Define `{}` as the empty Map literal. |
-| 163 | 0.0.168 |  |  | Add non-empty Map literals. |
-| 164 | 0.0.169 |  |  | Add non-empty Set literals. |
-| 165 | 0.0.170 |  |  | Define `{,}` as the empty Set literal. |
-| 166 | 0.0.171 |  |  | Add `Array#shallow_copy`. |
-| 167 | 0.0.172 |  |  | Add `Array#shift!`. |
-| 168 | 0.0.173 |  |  | Add collection `empty?` and `size`. |
-| 169 | 0.0.174 |  |  | Add block-based `any?`. |
-| 170 | 0.0.175 |  |  | Add typed Set insertion, uniqueness, and iteration. |
-| 171 | 0.0.176 |  |  | Add Map `has?`, indexed getter, and indexed setter. |
-| 172 | 0.0.177 |  |  | Add compound Map value assignment. |
-| 173 | 0.0.178 |  |  | Add immutable `MapEntry`. |
-| 174 | 0.0.179 |  |  | Make `Map#entries` return a fresh mutable snapshot. |
-| 175 | 0.0.180 |  |  | Add comparator-block `Array#sort!`. |
-| 176 | 0.0.181 |  |  | Define the CLI entry source unit and its runtime scope. |
-| 177 | 0.0.182 |  |  | Provide const `arguments` and `program_name`. |
-| 178 | 0.0.183 |  |  | Provide const `startup_directory`. |
-| 179 | 0.0.184 |  |  | Provide a const startup snapshot of `env`. |
-| 180 | 0.0.185 |  |  | Provide `stdin`, `stdout`, and `stderr`. |
-| 181 | 0.0.186 |  |  | Convert the CLI entry result into process status. |
-| 182 | 0.0.187 |  |  | Add immutable lexical `Path`. |
-| 183 | 0.0.188 |  |  | Open a file through `File.open(Path)`. |
-| 184 | 0.0.189 |  |  | Close block-scoped files on success and error unwinding. |
-| 185 | 0.0.190 |  |  | Add `InputStream#each_chunk`. |
-| 186 | 0.0.191 |  |  | Add `OutputStream#write` and `puts`. |
-| 187 | 0.0.192 |  |  | Add `PathError` and `IOError`. |
-| 188 | 0.0.193 |  |  | Add `BrokenPipeError < IOError` and silent CLI-boundary handling. |
-| 189 | 0.0.194 |  |  | Add dynamic `current_directory`. |
-| 190 | 0.0.195 |  |  | Freeze the exact wordfreq help text as a golden result. |
-| 191 | 0.0.196 |  |  | Select an external Unicode provider and pin its data version. |
-| 192 | 0.0.197 |  |  | Materialize a bounded Unicode adapter through a lower Ring. |
-| 193 | 0.0.198 |  |  | Pass byte chunks without first converting them to String. |
-| 194 | 0.0.199 |  |  | Add `UTF8.strict_decoder`. |
-| 195 | 0.0.200 |  |  | Add the decoder `push!` and `process do` lifecycle. |
-| 196 | 0.0.201 |  |  | Raise `UTF8DecodeError` for malformed or incomplete input. |
-| 197 | 0.0.202 |  |  | Decode characters split across input chunks. |
-| 198 | 0.0.203 |  |  | Add an explicit Unicode-scalar view of String. |
-| 199 | 0.0.204 |  |  | Iterate String by extended-grapheme-cluster Character values. |
-| 200 | 0.0.205 |  |  | Add `Character#letter?` and `Character#number?`. |
-| 201 | 0.0.206 |  |  | Add the default Unicode word segmenter. |
-| 202 | 0.0.207 |  |  | Preserve word segmentation across decoded chunk boundaries. |
-| 203 | 0.0.208 |  |  | Flush the final word segment correctly. |
-| 204 | 0.0.209 |  |  | Add `String#normalized_casefold`. |
-| 205 | 0.0.210 |  |  | Add locale-independent `compare_unicode_scalars`. |
-| — | 0.0.211 |  |  | Add Dab Modern support to the public site's syntax highlighter, register the `dab` fenced-code language, and render the canonical public program with ```` ```dab ```` instead of ```` ```ruby ````. |
-| 206 | 0.0.212 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
-| 207 | 0.0.213 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
-| 208 | 0.0.214 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
-| 209 | 0.0.215 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
-| 210 | 0.0.216 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
-| 211 | 0.0.217 |  |  | Preserve the default top limit through conditional keyword forwarding. |
-| 212 | 0.0.218 |  |  | Aggregate standard input and multiple files into one result. |
-| 213 | 0.0.219 |  |  | Process every source incrementally through `Counter`. |
-| 214 | 0.0.220 |  |  | Count normalized segments through Map and compound assignment. |
-| 215 | 0.0.221 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
-| 216 | 0.0.222 |  |  | Exit successfully on help without opening input or initializing Unicode. |
-| 217 | 0.0.223 |  |  | Implement usage, input, output, and cause-chain error behavior. |
-| 218 | 0.0.224 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
-| 219 | 0.0.225 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
-| — | 0.0.226 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
-| 220 | 0.0.227 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
+| — | 0.0.37 |  |  | Replace the JSON `.dabmtest` envelope with the repository-native section format: required `## SOURCE`, `## SCHEMA VERSION`, and `## STATUS`, plus `## STDOUT` or `## STDERR` only when the exact expected stream is non-empty. |
+| 32 | 0.0.38 |  |  | Retain the semicolon as an optional modern statement separator. |
+| 33 | 0.0.39 |  |  | Support modern `#` and `//` comments. |
+| 34 | 0.0.40 |  |  | Support modern `nil`, Bool, and numeric literals. |
+| 35 | 0.0.41 |  |  | Support modern String literals and interpolation. |
+| 36 | 0.0.42 |  |  | Allow callable identifiers ending in `?` or `!`. |
+| 37 | 0.0.43 |  |  | Parse modern `def ... end`. |
+| 38 | 0.0.44 |  |  | Parse `name : Type` parameters and optional return contracts. |
+| 39 | 0.0.45 |  |  | Support ordinary parenthesized calls in modern syntax. |
+| 40 | 0.0.46 |  |  | Support dot calls and argumentless property-style calls. |
+| 41 | 0.0.47 |  |  | Add fixed local bindings with `let`. |
+| 42 | 0.0.48 |  |  | Add reassignable local bindings with `var`. |
+| 43 | 0.0.49 |  |  | Add colon-form local type annotations. |
+| 44 | 0.0.50 |  |  | Diagnose reassignment to a `let` binding. |
+| 45 | 0.0.51 |  |  | Support value-returning and bare `return`. |
+| 46 | 0.0.52 |  |  | Support `if`, `else`, and `end`. |
+| 47 | 0.0.53 |  |  | Support `elsif`. |
+| 48 | 0.0.54 |  |  | Support `unless`. |
+| 49 | 0.0.55 |  |  | Support postfix `if` and `unless`. |
+| 50 | 0.0.56 |  |  | Support `while ... end`. |
+| 51 | 0.0.57 |  |  | Support `for value in collection`. |
+| 52 | 0.0.58 |  |  | Support `break`. |
+| 53 | 0.0.59 |  |  | Support `next`. |
+| 54 | 0.0.60 |  |  | Evaluate a `case` subject exactly once. |
+| 55 | 0.0.61 |  |  | Support literal `when` patterns. |
+| 56 | 0.0.62 |  |  | Support comma-separated `when` alternatives. |
+| 57 | 0.0.63 |  |  | Add regular-expression literals. |
+| 58 | 0.0.64 |  |  | Match regular expressions in `case`. |
+| 59 | 0.0.65 |  |  | Give `case` an implicit `else nil`. |
+| 60 | 0.0.66 |  |  | Add interpolated, dedenting heredocs. |
+| 61 | 0.0.67 |  |  | Add canonical trailing `do ... end` blocks. |
+| 62 | 0.0.68 |  |  | Add block parameters with `do \|value\|`. |
+| 63 | 0.0.69 |  |  | Preserve lexical captures in modern blocks. |
+| 64 | 0.0.70 |  |  | Define the block yield and call contract. |
+| 65 | 0.0.71 |  |  | Parse modern `class ... end`. |
+| 66 | 0.0.72 |  |  | Support one nominal superclass. |
+| 67 | 0.0.73 |  |  | Dispatch modern instance methods. |
+| 68 | 0.0.74 |  |  | Support `self`. |
+| 69 | 0.0.75 |  |  | Support class-object methods written as `def self.name`. |
+| 70 | 0.0.76 |  |  | Normalize top-level CLI statements into the entry callable. |
+| 71 | 0.0.77 |  |  | Treat `!` as part of a callable name. |
+| 72 | 0.0.78 |  |  | Make every bang method mutation-capable by language guarantee. |
+| 73 | 0.0.79 |  |  | Add `mutable def` for mutation-capable non-bang methods. |
+| 74 | 0.0.80 |  |  | Preserve method-mutability metadata in compiled artifacts. |
+| 75 | 0.0.81 |  |  | Parse declared fields written as `let @name` or `var @name`. |
+| 76 | 0.0.82 |  |  | Add declared-field type contracts. |
+| 77 | 0.0.83 |  |  | Add literal field defaults. |
+| 78 | 0.0.84 |  |  | Add `public`, `protected`, and `private` member visibility. |
+| 79 | 0.0.85 |  |  | Generate public readers, including `name?` for exact Bool fields. |
+| 80 | 0.0.86 |  |  | Generate setters for `public writable var` fields. |
+| 81 | 0.0.87 |  |  | Parse construction-only `initialize`. |
+| 82 | 0.0.88 |  |  | Exclude `initialize` from ordinary method dispatch. |
+| 83 | 0.0.89 |  |  | Route normal construction exclusively through `Type.new`. |
+| 84 | 0.0.90 |  |  | Synthesize a no-argument initializer when every field has a valid default. |
+| 85 | 0.0.91 |  |  | Require every non-nullable field to be initialized on successful construction. |
+| 86 | 0.0.92 |  |  | Allow a `let` field to be assigned only once during construction. |
+| 87 | 0.0.93 |  |  | Add `autoinitialize`. |
+| 88 | 0.0.94 |  |  | Materialize fresh collection defaults for each constructed object. |
+| 89 | 0.0.95 |  |  | Let generated initializers accept positional and keyword arguments. |
+| 90 | 0.0.96 |  |  | Construct `Counter` correctly from its defaulted `@counts` field. |
+| 91 | 0.0.97 |  |  | Make every ordinary parameter addressable by its declared keyword name. |
+| 92 | 0.0.98 |  |  | Bind positional arguments left to right. |
+| 93 | 0.0.99 |  |  | Bind keyword arguments by name. |
+| 94 | 0.0.100 |  |  | Accept keyword arguments in any order. |
+| 95 | 0.0.101 |  |  | Reject a positional argument after the first keyword argument. |
+| 96 | 0.0.102 |  |  | Diagnose duplicate, missing, and unknown arguments precisely. |
+| 97 | 0.0.103 |  |  | Support immutable scalar literal parameter defaults. |
+| 98 | 0.0.104 |  |  | Support recursively literal Array, Map, and Set parameter defaults. |
+| 99 | 0.0.105 |  |  | Add conditional keyword forwarding with `name?: value`. |
+| 100 | 0.0.106 |  |  | Keep explicit `name: nil` distinct from omission through `name?: nil`. |
+| 101 | 0.0.107 |  |  | Distinguish dynamic `any` from statically restricted `Object`. |
+| 102 | 0.0.108 |  |  | Treat user classes as nominal types. |
+| 103 | 0.0.109 |  |  | Parse union contracts written as `A \| B`. |
+| 104 | 0.0.110 |  |  | Normalize union contracts. |
+| 105 | 0.0.111 |  |  | Define `T?` as `T \| Nil`. |
+| 106 | 0.0.112 |  |  | Check statically known call arguments. |
+| 107 | 0.0.113 |  |  | Check dynamic call contracts at runtime. |
+| 108 | 0.0.114 |  |  | Narrow control flow through `is`. |
+| 109 | 0.0.115 |  |  | Add the reserved, non-overridable `nil?` predicate. |
+| 110 | 0.0.116 |  |  | Narrow nullable values after `nil?`, including terminating postfix guards. |
+| 111 | 0.0.117 |  |  | Parse `const T` reference contracts. |
+| 112 | 0.0.118 |  |  | Enforce shallow const receiver access. |
+| 113 | 0.0.119 |  |  | Treat ordinary methods as non-mutating by default. |
+| 114 | 0.0.120 |  |  | Reject a bang call through a const receiver at compile time. |
+| 115 | 0.0.121 |  |  | Raise `MutabilityError` for a dynamically resolved mutable non-bang call through const. |
+| 116 | 0.0.122 |  |  | Add `immutable class`. |
+| 117 | 0.0.123 |  |  | Make String an immutable class. |
+| 118 | 0.0.124 |  |  | Parse applied generic types as `Type[T]`. |
+| 119 | 0.0.125 |  |  | Validate generic arity and preserve applied arguments as runtime metadata. |
+| 120 | 0.0.126 |  |  | Give invariant applied types distinct identities. |
+| 121 | 0.0.127 |  |  | Enforce element contracts for `Array[T]`. |
+| 122 | 0.0.128 |  |  | Enforce element contracts for `Set[T]`. |
+| 123 | 0.0.129 |  |  | Enforce key and value contracts for `Map[K, V]`. |
+| 124 | 0.0.130 |  |  | Add the read projection `out T`. |
+| 125 | 0.0.131 |  |  | Support the `const Array[out T]` read-only covariant view. |
+| 126 | 0.0.132 |  |  | Implement the target `truthy?` contract. |
+| 127 | 0.0.133 |  |  | Implement value-returning short-circuit `&&` and `\|\|`. |
+| 128 | 0.0.134 |  |  | Implement nil-only coalescing with `??`. |
+| 129 | 0.0.135 |  |  | Evaluate receiver and key exactly once in compound indexed assignment. |
+| 130 | 0.0.136 |  |  | Define comparator blocks through the negative, zero, positive contract. |
+| 131 | 0.0.137 |  |  | Add the runtime error-handler stack. |
+| 132 | 0.0.138 |  |  | Add the `Error` root class with an immutable message. |
+| 133 | 0.0.139 |  |  | Add the `raise` opcode and compiler lowering. |
+| 134 | 0.0.140 |  |  | Reject statically known non-Error raised values. |
+| 135 | 0.0.141 |  |  | Support one `begin` and `rescue` clause. |
+| 136 | 0.0.142 |  |  | Match rescued errors through nominal subtyping. |
+| 137 | 0.0.143 |  |  | Support union contracts in `rescue`. |
+| 138 | 0.0.144 |  |  | Define the implicit rescue-local `error`. |
+| 139 | 0.0.145 |  |  | Support an explicit rescue alias such as `rescue io_error : IOError`. |
+| 140 | 0.0.146 |  |  | Test multiple rescue clauses in source order. |
+| 141 | 0.0.147 |  |  | Add bare `raise` rethrow inside an active rescue. |
+| 142 | 0.0.148 |  |  | Record the handled error automatically as a replacement error's cause. |
+| 143 | 0.0.149 |  |  | Support `ensure`. |
+| 144 | 0.0.150 |  |  | Unwind correctly through nested blocks and ensure clauses. |
+| 145 | 0.0.151 |  |  | Standardize uncaught-Error diagnostics and process status. |
+| 146 | 0.0.152 |  |  | Introduce one unambiguous traced heap-object header. |
+| 147 | 0.0.153 |  |  | Maintain a registry of allocated heap objects. |
+| 148 | 0.0.154 |  |  | Trace VM registers as GC roots. |
+| 149 | 0.0.155 |  |  | Trace call frames as GC roots. |
+| 150 | 0.0.156 |  |  | Trace globals and class fields as GC roots. |
+| 151 | 0.0.157 |  |  | Trace Array elements. |
+| 152 | 0.0.158 |  |  | Trace Set elements. |
+| 153 | 0.0.159 |  |  | Trace Map keys and values. |
+| 154 | 0.0.160 |  |  | Trace closures and captured boxes. |
+| 155 | 0.0.161 |  |  | Trace Error objects and cause chains. |
+| 156 | 0.0.162 |  |  | Implement the GC mark phase. |
+| 157 | 0.0.163 |  |  | Implement the GC sweep phase. |
+| 158 | 0.0.164 |  |  | Add a safe allocation-trigger policy. |
+| 159 | 0.0.165 |  |  | Collect an unreachable cyclic object graph. |
+| 160 | 0.0.166 |  |  | Add a long-running sanitizer-backed memory stress gate. |
+| 161 | 0.0.167 |  |  | Add the modern Array literal `[]`. |
+| 162 | 0.0.168 |  |  | Define `{}` as the empty Map literal. |
+| 163 | 0.0.169 |  |  | Add non-empty Map literals. |
+| 164 | 0.0.170 |  |  | Add non-empty Set literals. |
+| 165 | 0.0.171 |  |  | Define `{,}` as the empty Set literal. |
+| 166 | 0.0.172 |  |  | Add `Array#shallow_copy`. |
+| 167 | 0.0.173 |  |  | Add `Array#shift!`. |
+| 168 | 0.0.174 |  |  | Add collection `empty?` and `size`. |
+| 169 | 0.0.175 |  |  | Add block-based `any?`. |
+| 170 | 0.0.176 |  |  | Add typed Set insertion, uniqueness, and iteration. |
+| 171 | 0.0.177 |  |  | Add Map `has?`, indexed getter, and indexed setter. |
+| 172 | 0.0.178 |  |  | Add compound Map value assignment. |
+| 173 | 0.0.179 |  |  | Add immutable `MapEntry`. |
+| 174 | 0.0.180 |  |  | Make `Map#entries` return a fresh mutable snapshot. |
+| 175 | 0.0.181 |  |  | Add comparator-block `Array#sort!`. |
+| 176 | 0.0.182 |  |  | Define the CLI entry source unit and its runtime scope. |
+| 177 | 0.0.183 |  |  | Provide const `arguments` and `program_name`. |
+| 178 | 0.0.184 |  |  | Provide const `startup_directory`. |
+| 179 | 0.0.185 |  |  | Provide a const startup snapshot of `env`. |
+| 180 | 0.0.186 |  |  | Provide `stdin`, `stdout`, and `stderr`. |
+| 181 | 0.0.187 |  |  | Convert the CLI entry result into process status. |
+| 182 | 0.0.188 |  |  | Add immutable lexical `Path`. |
+| 183 | 0.0.189 |  |  | Open a file through `File.open(Path)`. |
+| 184 | 0.0.190 |  |  | Close block-scoped files on success and error unwinding. |
+| 185 | 0.0.191 |  |  | Add `InputStream#each_chunk`. |
+| 186 | 0.0.192 |  |  | Add `OutputStream#write` and `puts`. |
+| 187 | 0.0.193 |  |  | Add `PathError` and `IOError`. |
+| 188 | 0.0.194 |  |  | Add `BrokenPipeError < IOError` and silent CLI-boundary handling. |
+| 189 | 0.0.195 |  |  | Add dynamic `current_directory`. |
+| 190 | 0.0.196 |  |  | Freeze the exact wordfreq help text as a golden result. |
+| 191 | 0.0.197 |  |  | Select an external Unicode provider and pin its data version. |
+| 192 | 0.0.198 |  |  | Materialize a bounded Unicode adapter through a lower Ring. |
+| 193 | 0.0.199 |  |  | Pass byte chunks without first converting them to String. |
+| 194 | 0.0.200 |  |  | Add `UTF8.strict_decoder`. |
+| 195 | 0.0.201 |  |  | Add the decoder `push!` and `process do` lifecycle. |
+| 196 | 0.0.202 |  |  | Raise `UTF8DecodeError` for malformed or incomplete input. |
+| 197 | 0.0.203 |  |  | Decode characters split across input chunks. |
+| 198 | 0.0.204 |  |  | Add an explicit Unicode-scalar view of String. |
+| 199 | 0.0.205 |  |  | Iterate String by extended-grapheme-cluster Character values. |
+| 200 | 0.0.206 |  |  | Add `Character#letter?` and `Character#number?`. |
+| 201 | 0.0.207 |  |  | Add the default Unicode word segmenter. |
+| 202 | 0.0.208 |  |  | Preserve word segmentation across decoded chunk boundaries. |
+| 203 | 0.0.209 |  |  | Flush the final word segment correctly. |
+| 204 | 0.0.210 |  |  | Add `String#normalized_casefold`. |
+| 205 | 0.0.211 |  |  | Add locale-independent `compare_unicode_scalars`. |
+| — | 0.0.212 |  |  | Add Dab Modern support to the public site's syntax highlighter, register the `dab` fenced-code language, and render the canonical public program with ```` ```dab ```` instead of ```` ```ruby ````. |
+| 206 | 0.0.213 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
+| 207 | 0.0.214 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
+| 208 | 0.0.215 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
+| 209 | 0.0.216 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
+| 210 | 0.0.217 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
+| 211 | 0.0.218 |  |  | Preserve the default top limit through conditional keyword forwarding. |
+| 212 | 0.0.219 |  |  | Aggregate standard input and multiple files into one result. |
+| 213 | 0.0.220 |  |  | Process every source incrementally through `Counter`. |
+| 214 | 0.0.221 |  |  | Count normalized segments through Map and compound assignment. |
+| 215 | 0.0.222 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
+| 216 | 0.0.223 |  |  | Exit successfully on help without opening input or initializing Unicode. |
+| 217 | 0.0.224 |  |  | Implement usage, input, output, and cause-chain error behavior. |
+| 218 | 0.0.225 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
+| 219 | 0.0.226 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
+| — | 0.0.227 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
+| 220 | 0.0.228 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
 | 221 | 0.1.0 |  |  | Promote the verified implementation without changing the recorded wordfreq source or its behavior. |
 
 ## Explicitly deferred beyond 0.1

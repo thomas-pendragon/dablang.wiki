@@ -71,6 +71,23 @@ a finished specification.
 - Declaration annotations use `[name]` or `[name(arguments)]`.
 - Class-object methods use `def self.name`.
 
+### Incremental basic-String contract for Dab 0.0.41
+
+The owner-approved first Modern String step is intentionally smaller than the
+long-term String design. It accepts only single-line, double-quoted source text
+that is valid UTF-8 and contains no NUL byte. The only recognized escapes are
+`\"`, `\n`, and `\r`; every other backslash sequence is rejected. A literal LF
+or CR inside the delimiters is rejected even though `\n` and `\r` may produce
+those characters in the decoded value. The `#{` marker is reserved and rejected
+rather than treated as literal text, so later Ruby-style interpolation can be
+added without changing the meaning of an already accepted source. Legacy String
+syntax and byte behavior remain unchanged.
+
+Separate evolution-plan rows own broader invalid-literal diagnostics, complex
+escape codes, simple `#{...}` interpolation, constant folding, advanced
+interpolation, ordinary multiline Strings, and HEREDOC syntax. None of those
+features is implied by accepting a basic String in Dab 0.0.41.
+
 Example:
 
 ```ruby
@@ -105,7 +122,9 @@ indentation of nonblank body lines is removed. All remaining line breaks are
 preserved, including the final line break immediately before the terminator.
 `<<~IDENTIFIER` uses the same escapes and `#{...}` interpolation as an ordinary
 double-quoted String. Raw heredoc syntax, if needed, remains a separate design
-choice rather than changing this form contextually.
+choice rather than changing this form contextually. This is the long-term
+HEREDOC target; the Dab 0.1 roadmap delivers HEREDOC as its own later contract
+after the narrower String and interpolation rows.
 
 Annotations are metadata attached to the immediately following declaration.
 They are general Ring inputs, not FFI-specific syntax:

@@ -111,7 +111,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | — | 0.0.37 | 2026-08-03 | [#50](https://github.com/thomas-pendragon/dablang/pull/50) | Replace the JSON `.dabmtest` envelope with the repository-native section format: required `## SOURCE`, `## SCHEMA VERSION`, and `## STATUS`, plus `## STDOUT` or `## STDERR` only when the exact expected stream is non-empty. |
 | 32 | 0.0.38 | 2026-08-03 | [#51](https://github.com/thomas-pendragon/dablang/pull/51) | Retain the semicolon as an optional modern statement separator. |
 | 33 | 0.0.39 | 2026-08-03 | [#52](https://github.com/thomas-pendragon/dablang/pull/52) | Support modern `#` and `//` comments. |
-| 34 | 0.0.40 |  |  | Support modern `nil`, Bool, and numeric literals. |
+| 34 | 0.0.40 | 2026-08-03 | [#55](https://github.com/thomas-pendragon/dablang/pull/55) | Support modern `nil`, Bool, and numeric literals. |
 | 35 | 0.0.41 |  |  | Support modern String literals and interpolation. |
 | 36 | 0.0.42 |  |  | Allow callable identifiers ending in `?` or `!`. |
 | 37 | 0.0.43 |  |  | Parse modern `def ... end`. |

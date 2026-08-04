@@ -88,6 +88,79 @@ escape codes, simple `#{...}` interpolation, constant folding, advanced
 interpolation, ordinary multiline Strings, and HEREDOC syntax. None of those
 features is implied by accepting a basic String in Dab 0.0.41.
 
+### Incremental complex-escape contract for Dab 0.0.43
+
+The owner-approved closed Modern String escape set retains `\"`, `\n`, and
+`\r` and adds `\\`, `\t`, `\b`, `\f`, `\v`, `\a`, `\e`, and the exact
+`\#{` spelling for a literal interpolation opener. `\#` is not a generic
+escape. Unescaped `#{` remains reserved and rejected until the separate
+interpolation row.
+
+Two Unicode scalar spellings are accepted: lowercase `\u` followed by exactly
+four ASCII hexadecimal digits, and lowercase `\u{` followed by exactly one
+scalar written with one through six ASCII hexadecimal digits and a closing
+brace. Hex digits are case-insensitive and leading zeros are allowed. Signs,
+prefixes, underscores, whitespace, and multiple code points are rejected.
+Fixed-width `\uHHHH` consumes exactly four digits, so a fifth hexadecimal
+character is ordinary following String text. The decoded value is canonical
+UTF-8 in the range U+0001 through U+10FFFF excluding surrogate code points
+U+D800 through U+DFFF. Unicode noncharacters remain accepted because current
+raw valid UTF-8 already accepts them. U+0000 is rejected through every source
+spelling.
+
+Hexadecimal byte escapes, octal escapes, `\s`, Ruby control/meta escapes,
+unknown-escape leniency, multiple braced scalars, and backslash line
+continuation are not part of this contract. The existing single-line,
+valid-UTF-8, no-NUL source/value boundary remains unchanged. Interpolation,
+multiline Strings, HEREDOC, bytecode, VM, runtime, FFI, and Ring behavior remain
+separate work.
+
+Modern canonical rendering uses the named spellings above for quote,
+backslash, LF, CR, TAB, BS, FF, VT, BEL, ESC, and a literal interpolation
+opener. Other C0 controls and U+007F through U+009F use the shortest uppercase
+braced Unicode spelling; other scalars are emitted as literal UTF-8. Alternate
+accepted spellings normalize by decoded value. This encoder is selected
+explicitly for a Modern syntax target. Existing formatter/decompiler defaults
+and all Legacy source, formatting, assembly, and byte behavior remain
+byte-for-byte unchanged. An existing decompiler may emit Modern canonical
+source only through a separately explicit target option; this row does not
+change its default. Representation-distinct constants are permitted only when
+needed to preserve Legacy textual assembly while safely emitting a
+Modern-origin backslash-bearing value; runtime values remain equal. The
+implementation must not globally reinterpret W_STRING and must retain the
+existing CONSTANT_STRING/LOAD_STRING behavior.
+
+The unknown-escape fixture and diagnostic may change to:
+
+`invalid Modern String literal escape "<escape>"; escape is not in the Dab 0.0.43 closed set`
+
+Structured escape failures begin at the leading backslash byte. Their token
+span covers the maximal unambiguous malformed escape through the first
+offending byte, delimiter, or EOF. The approved diagnostics are:
+
+- fixed Unicode malformed, truncated, or invalid digit:
+  `invalid Modern Unicode escape: expected exactly 4 hexadecimal digits after "\u"`;
+- braced Unicode empty, unclosed, invalid, whitespace-separated, multiple, or
+  overlong form:
+  `invalid Modern Unicode escape: expected exactly one code point written as 1..6 hexadecimal digits inside "\u{...}"`;
+- surrogate scalar:
+  `invalid Modern Unicode escape: U+D800 is not a Unicode scalar value`, with
+  the actual uppercase padded value substituted;
+- value above the Unicode range:
+  `invalid Modern Unicode escape: U+110000 is outside Unicode range`, with the
+  actual uppercase value substituted;
+- NUL through `\0`, `\u0000`, or `\u{0}`:
+  `invalid Modern String literal: escape decodes to NUL, which is not allowed`;
+- `\x` prefix:
+  `invalid Modern String literal: hexadecimal byte escapes are not supported`;
+- octal prefix:
+  `invalid Modern String literal: octal escapes are not supported`;
+- backslash before LF, CR, or CRLF:
+  `invalid Modern String literal: backslash line continuation is not allowed`.
+
+Existing raw LF/CR/NUL, invalid UTF-8, trailing escape, unterminated String,
+and unescaped interpolation-marker diagnostics remain unchanged.
+
 Example:
 
 ```ruby

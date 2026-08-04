@@ -113,7 +113,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 33 | 0.0.39 | 2026-08-03 | [#52](https://github.com/thomas-pendragon/dablang/pull/52) | Support modern `#` and `//` comments. |
 | 34 | 0.0.40 | 2026-08-03 | [#55](https://github.com/thomas-pendragon/dablang/pull/55) | Support modern `nil`, Bool, and numeric literals. |
 | 35 | 0.0.41 | 2026-08-04 | [#58](https://github.com/thomas-pendragon/dablang/pull/58) | Support basic single-line modern String literals: double quotes, valid UTF-8 excluding NUL, and exactly the `\"`, `\n`, and `\r` escapes, with no interpolation. |
-| — | 0.0.42 |  |  | Reject invalid modern literal forms with exact source-attributed diagnostics and transactional failure. |
+| — | 0.0.42 | 2026-08-04 | [#60](https://github.com/thomas-pendragon/dablang/pull/60) | Reject invalid modern literal forms with exact source-attributed diagnostics and transactional failure. |
 | — | 0.0.43 |  |  | Add complex String escape codes under a separately recorded closed escape contract. |
 | 36 | 0.0.44 |  |  | Allow callable identifiers ending in `?` or `!`. |
 | 37 | 0.0.45 |  |  | Parse modern `def ... end`. |

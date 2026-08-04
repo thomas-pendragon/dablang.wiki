@@ -161,6 +161,49 @@ offending byte, delimiter, or EOF. The approved diagnostics are:
 Existing raw LF/CR/NUL, invalid UTF-8, trailing escape, unterminated String,
 and unescaped interpolation-marker diagnostics remain unchanged.
 
+### Incremental recognized-main diagnostic contract
+
+The owner approved the bounded recognized-shell alternative for improving
+Modern diagnostics after Dab 0.0.43. This decision changes only rejection
+diagnostics for states that prove the source is an invalid form of the already
+implemented fixed single-`main` shell. It does not accept new syntax and does
+not classify deferred syntax as permanently invalid.
+
+The exact diagnostic messages are:
+
+1. `invalid Modern main declaration: expected one ASCII space after "def"`
+2. `invalid Modern main declaration: expected "main" after "def "`
+3. `invalid Modern main declaration: expected a separator (LF, semicolon, or line comment) after "main"`
+4. `invalid Modern main body: expected a separator (LF, semicolon, or line comment) after literal`
+5. `unterminated Modern main declaration: expected closing "end" before end of file`
+6. `invalid Modern main declaration: expected a separator (LF, semicolon, or line comment) after closing "end"`
+7. `unexpected Modern "end": no open main declaration`
+8. `invalid Modern separator: CR and CRLF are not supported; use LF`
+
+A missing token at EOF uses a zero-width half-open span at the exact EOF after
+all consumed separators and comments. A present offending token uses its full
+existing scanner span, while public stderr continues to print only the start
+location. CRLF in a structural separator slot spans both bytes and lone CR
+spans one. The first unmet production owns the error: EOF after a literal uses
+message 4, EOF after a completed closing `end` uses message 6, and leading or
+extra `end` uses message 7.
+
+Every new case retains one diagnostic, status 2, empty stdout, transactional
+failure before Ring loading or partial output, and existing byte-coordinate
+rules. Accepted Modern programs, assembly, bytecode, runtime behavior, every
+Legacy byte, and all existing M4/M5 contextual literal diagnostics remain
+unchanged.
+
+The generic unsupported-Modern fallback remains required for genuinely
+deferred or ambiguous syntax, including other function names, parameters,
+return annotations, identifiers, calls, bindings, `return`, control flow,
+types, signs and operators, additional declarations, top-level or trailing
+forms, interpolation, multiline Strings, HEREDOC, and later roadmap rows.
+Incomplete text indistinguishable from future identifier or expression grammar
+also remains generic. No parser recovery or multiple-diagnostic behavior is
+defined by this contract.
+
+
 Example:
 
 ```ruby

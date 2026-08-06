@@ -311,6 +311,90 @@ Ring requirement, and all Legacy behavior remain unchanged. No Modern
 formatter, call behavior, assembler, bytecode, VM, or runtime semantic change
 is authorized by this row.
 
+### Incremental Modern typed-parameter contract for Dab 0.0.47
+
+The owner selected R38 Option A. Modern function declarations may add an
+optional parenthesized typed-parameter clause and an optional typed return
+contract:
+
+```text
+declaration_header := callable_name horizontal_ws* [parameter_clause]
+                      horizontal_ws* [return_clause]
+parameter_clause := "(" horizontal_ws*
+                    [parameter (horizontal_ws* "," horizontal_ws* parameter)*]
+                    horizontal_ws* ")"
+parameter := identifier horizontal_ws* ":" horizontal_ws* type_name
+return_clause := ":" horizontal_ws* type_name
+horizontal_ws := ASCII space | TAB
+```
+
+Both bare zero-parameter declarations (`def main`) and explicit empty clauses
+(`def main()`) are accepted. Horizontal whitespace is optional and may be
+repeated around parentheses, commas, colons, parameters, and the return
+contract, so `name:Type`, `name : Type`, and tab-separated equivalents are the
+same grammar. LF, comments, CR, and CRLF are not horizontal whitespace inside
+the header: LF/comment still begins the established body separator after the
+complete header, and the established Modern CR/CRLF rejection remains intact.
+
+R38 accepts exactly the checked-in type names that resolve through the current
+compiler and runtime metadata path:
+
+```text
+String Fixnum Boolean Uint8 Uint16 Uint32 Uint64
+Int8 Int16 Int32 Int64 IntPtr NilClass Float
+```
+
+`ByteBuffer` is excluded because its checked-in resolver references an absent
+implementation. `Object`, `Array`, `Bool`, `Nil`, `Int`, `any`, nominal names,
+qualified names, unions, nullable forms, generics, defaults, and variadics are
+not introduced by R38. Accepting the 14 listed spellings makes them a Modern
+source-compatibility obligation; future aliases require a separate decision.
+
+Parameter names use the current unsuffixed base-identifier contract. Current
+scanner keywords are not parameter names. A later duplicate parameter name in
+one declaration is rejected at its full identifier span. A parameter may share
+its name with its function, a builtin, or another function because it is local.
+Callable declarations remain unique by callable name regardless of arity or
+types; R38 introduces no overload or replacement semantics.
+
+The scanner adds exact tokens for `(`, `)`, comma, colon, and TAB. The parser
+must issue dedicated, source-attributed Modern declaration diagnostics for the
+implemented R38 production rather than the generic unsupported-parser message:
+
+1. `invalid Modern parameter list: expected a parameter name or closing ")"`
+2. `invalid Modern parameter declaration: expected ":" after parameter name`
+3. `invalid Modern parameter declaration: expected a supported type name after ":"`
+4. `invalid Modern parameter list: expected "," or closing ")" after parameter`
+5. `invalid Modern parameter list: expected a parameter name after ","`
+6. `unterminated Modern parameter list: expected closing ")" before end of file`
+7. `invalid Modern return contract: expected a supported type name after ":"`
+8. `unknown Modern type "<name>"; supported types are String, Fixnum, Boolean, Uint8, Uint16, Uint32, Uint64, Int8, Int16, Int32, Int64, IntPtr, NilClass, and Float`
+9. `duplicate Modern parameter "<name>"`
+
+First-unmet-production precedence applies. Present offending tokens retain
+their full scanner half-open spans, unknown types and duplicates use the full
+identifier span, and missing tokens at EOF use a zero-width EOF span. Every
+failure remains status 2, empty stdout, one compiler diagnostic, and
+transactional before Ring loading, unit mutation, or assembly output. Forms
+outside the implemented typed-header production retain the established generic
+fallback.
+
+The parser validates the complete document, all parameter names, and every
+type before Ring loading and lowering. Ordered parameters lower through the
+existing `DabNodeArgDefinition` metadata path; an explicit return contract uses
+the existing function return-type metadata, while an omitted return retains the
+current `Object` metadata. Existing literal-only bodies still receive implicit
+Nil return, and current Legacy assignability remains implementation truth: R38
+does not promise future non-null soundness. Callable `?` remains lexical only
+and does not imply `Boolean`.
+
+R38 adds metadata syntax only. It does not add calls, dot calls, body parameter
+references, bindings, statements, defaults, generics, variadics, keyword
+invocation, inference, overloads, a Modern formatter, new bytecode fields, or
+runtime invocation behavior. Existing Modern and Legacy source, assembly,
+bytecode, runtime, formatter, and diagnostic behavior outside the newly
+accepted header forms remains unchanged.
+
 
 Example:
 

@@ -395,6 +395,92 @@ runtime invocation behavior. Existing Modern and Legacy source, assembly,
 bytecode, runtime, formatter, and diagnostic behavior outside the newly
 accepted header forms remains unchanged.
 
+### Incremental Modern ordinary-call contract for Dab 0.0.48
+
+The owner selected R39 Option A. Modern function bodies gain a narrow direct-
+call body item without introducing a general expression grammar:
+
+```text
+body := separator* (body_item body_item_separator separator*)*
+body_item := existing_literal | direct_call
+direct_call := callable_name horizontal_ws* "(" horizontal_ws*
+               [literal (horizontal_ws* "," horizontal_ws* literal)*]
+               horizontal_ws* ")"
+callable_name := identifier [adjacent "?" | adjacent "!"]
+horizontal_ws := ASCII space | TAB
+body_item_separator := LF | semicolon | line_comment
+literal := the existing Nil, Boolean, integer, or String literal
+```
+
+Zero or more literal arguments are accepted and lower in source order. Leading,
+doubled, missing, and trailing commas are invalid. LF, comments, CR, and CRLF
+are not whitespace inside a call. A body-item separator is required immediately
+after the closing parenthesis. R36 suffix composition remains exact, so
+`ready?()` and `save!()` are callable names while spaced, repeated, or mixed
+suffixes remain invalid. `?` adds no Boolean guarantee and `!` adds no mutation
+guarantee.
+
+Calls are body items only. They cannot be nested, used as arguments, assigned,
+returned, placed at top level, combined with operators, or supplied with body
+parameter references. Every accepted call result is deliberately discarded by
+lowering to the existing `RNIL` destination; the containing Modern function
+retains its existing implicit Nil return.
+
+The exact R39 target policy is:
+
+1. A distinct function declared in the same Modern document, including forward
+   calls and recursion. Exact declared arity and current checked-in
+   `can_assign_from?` behavior apply, including the current Nil/Object behavior.
+2. Builtin `print`, lowered through the existing variadic syscall path with zero
+   or more literal arguments.
+3. Free lower-Ring function `puts` only when the loaded artifact confirms the
+   expected one-argument `Object` signature. It accepts exactly one literal.
+
+Every other builtin, internal syscall, lower-Ring function, class/method target,
+and unsafe or FFI-adjacent target is unsupported. Resolution order is exact
+same-document composite name, approved builtin `print`, approved artifact-
+confirmed free `puts`, then unknown or unsupported failure. Callable names
+remain unique regardless of arity or type; R39 introduces no overload,
+replacement, default-argument, conversion, inference, or future non-null
+semantics. Recursion has no termination guarantee.
+
+The parser must issue these dedicated, source-attributed diagnostics after
+punctuation proves the implemented direct-call production:
+
+1. `invalid Modern call argument list: expected a literal argument or closing ")"`
+2. `invalid Modern call argument list: expected "," or closing ")" after argument`
+3. `invalid Modern call argument list: expected a literal argument after ","`
+4. `unterminated Modern call: expected closing ")" before end of file`
+5. `invalid Modern function body: expected a separator (LF, semicolon, or line comment) after call`
+6. `unknown Modern call target "<name>"`
+7. `unsupported Modern call target "<name>" in the R39 ordinary-call subset`
+8. `incorrect Modern call arity for "<name>": got <actual>, expected <expected>`
+9. `cannot pass Modern argument of type <actual> to parameter "<parameter>" of type <expected> in call "<name>"`
+
+Identifier, nested-call, body-reference, operator, and dot/property starts that
+do not prove this production retain the existing generic unsupported-Modern
+diagnostic for their later roadmap owners. Present offending tokens retain full
+scanner half-open spans; EOF is zero-width; unknown or unsupported targets use
+the full composite name span; arity uses the target-through-closing-parenthesis
+span; and type mismatch uses the exact literal span. Every failure remains one
+source-attributed diagnostic, status 2, empty stdout, and no partial output.
+
+Complete source syntax validation still precedes Ring loading. After a valid
+Ring loads, the compiler performs existing declaration collision preflight and
+then resolves and checks every call in source order before adding or lowering
+any declaration. Same-document calls use existing typed parameter metadata;
+`print` is variadic; `puts` must pass the exact artifact capability check. Any
+failure leaves the unit, lower artifact, symbols, and assembly output unchanged.
+
+Accepted same-document and `puts` calls reuse existing `DabNodeCall` and
+`CALL RNIL`; `print` reuses existing `SYSCALL RNIL, 0`. No opcode, symbol,
+artifact, assembler, bytecode, disassembler, VM, Ring trust-boundary, or runtime
+dispatch semantic change is authorized. R40 dot/property calls, bindings,
+assignments, explicit return, body parameter references, operators, control
+flow, defaults, keyword/named arguments, splats, blocks, generics, inference,
+overloads, classes/methods, extern/FFI expansion, formatter work, result use,
+general expressions, and all later rows remain deferred.
+
 
 Example:
 

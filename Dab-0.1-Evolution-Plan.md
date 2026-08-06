@@ -118,7 +118,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | — | 0.0.44 | 2026-08-06 | [#62](https://github.com/thomas-pendragon/dablang/pull/62) | Improve Modern structural diagnostics for invalid forms of the implemented fixed single-main shell while preserving the generic fallback for deferred grammar. |
 | 36 | 0.0.45 | 2026-08-06 | [#63](https://github.com/thomas-pendragon/dablang/pull/63) | Allow callable identifiers ending in `?` or `!`. |
 | 37 | 0.0.46 | 2026-08-06 | [#65](https://github.com/thomas-pendragon/dablang/pull/65) | Parse modern `def ... end`. |
-| 38 | 0.0.47 |  |  | Parse `name : Type` parameters and optional return contracts. |
+| 38 | 0.0.47 | 2026-08-06 | [#66](https://github.com/thomas-pendragon/dablang/pull/66) | Parse `name : Type` parameters and optional return contracts. |
 | 39 | 0.0.48 |  |  | Support ordinary parenthesized calls in modern syntax. |
 | 40 | 0.0.49 |  |  | Support dot calls and argumentless property-style calls. |
 | 41 | 0.0.50 |  |  | Add fixed local bindings with `let`. |

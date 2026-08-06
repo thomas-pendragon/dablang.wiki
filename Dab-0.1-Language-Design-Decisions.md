@@ -203,6 +203,50 @@ Incomplete text indistinguishable from future identifier or expression grammar
 also remains generic. No parser recovery or multiple-diagnostic behavior is
 defined by this contract.
 
+### Incremental callable-suffix lexical contract for Dab 0.0.45
+
+The owner selected the bounded contextual-token alternative for Original #36.
+This row establishes lexical infrastructure for callable names ending in `?`
+or `!`; it does not activate general Modern declarations, calls, or selectors,
+and therefore accepts no new complete Modern program by itself.
+
+The base identifier remains ASCII
+`[A-Za-z_][A-Za-z0-9_]*`. Outside Strings and comments, `?` is one dedicated
+`question_mark` token and `!` is one dedicated `bang` token, each retaining its
+exact one-byte half-open source span. A callable-name parser helper may compose
+one base identifier with zero or one immediately adjacent suffix token only in
+a callable-name or selector grammar slot. The composed value retains its exact
+source spelling, composite span from the base start through the suffix end, and
+the separate base and suffix source parts.
+
+Whitespace prevents composition. Standalone `?` or `!`, repeated or mixed
+suffixes such as `foo??`, `foo!!`, `foo?!`, and `foo!?`, and forms such as
+`foo?=`, `foo!bar`, `Type?`, `as?`, `value?.x`, `top?:`, unary `!`, and `!=`
+are not made callable identifiers by this row. Reserved words are not ordinary
+callable-name bases. Strings and comments remain opaque, and existing comment,
+String, escape, interpolation-reservation, separator, and source-location
+contracts remain unchanged.
+
+The current fixed-main parser continues to reject every deferred declaration,
+call, selector, operator, type, and expression form with its existing exact
+status, stdout, stderr, location, and transactionality. Internal suffix token
+kinds do not authorize a new public diagnostic. Later roadmap rows may compose
+the suffix only when they activate their own grammar slots: general function
+declarations, direct calls, and selectors remain separately owned.
+
+This decision is lexical only. A terminal `?` does not guarantee a Bool return,
+and a terminal `!` does not guarantee mutation, special dispatch, metadata, or
+const restrictions. Legacy parsing, including its broad terminal-`?` behavior,
+standalone `!` operator forms, symbols, formatting, assembly, bytecode, and VM
+dispatch, remains byte-for-byte unchanged and is not a template for broader
+Modern identifiers.
+
+Immutable Original #71 remains in the evolution plan as a verification-only
+integration row: it confirms the `!` callable-name lexical contract established
+by Original #36 is still active and adds no second suffix syntax. Original #72
+continues to own any future bang/mutation semantic guarantee. Neither original
+number is deleted or renumbered.
+
 
 Example:
 

@@ -155,7 +155,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 68 | 0.0.81 |  |  | Support `self`. |
 | 69 | 0.0.82 |  |  | Support class-object methods written as `def self.name`. |
 | 70 | 0.0.83 |  |  | Normalize top-level CLI statements into the entry callable. |
-| 71 | 0.0.84 |  |  | Treat `!` as part of a callable name. |
+| 71 | 0.0.84 |  |  | Verification-only: confirm the callable-name `!` lexical contract established by Original #36 remains active at this integration point; do not add a second suffix syntax. |
 | 72 | 0.0.85 |  |  | Make every bang method mutation-capable by language guarantee. |
 | 73 | 0.0.86 |  |  | Add `mutable def` for mutation-capable non-bang methods. |
 | 74 | 0.0.87 |  |  | Preserve method-mutability metadata in compiled artifacts. |

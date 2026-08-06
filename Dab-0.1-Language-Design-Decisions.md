@@ -247,6 +247,70 @@ by Original #36 is still active and adds no second suffix syntax. Original #72
 continues to own any future bang/mutation semantic guarantee. Neither original
 number is deleted or renumbered.
 
+### Incremental Modern function-declaration contract for Dab 0.0.46
+
+The owner selected R37 Option A. A Modern source document may contain zero or
+more distinct no-argument top-level function declarations:
+
+```text
+document := separator* declaration* EOF
+declaration := "def" ASCII_SPACE callable_name header_separator body "end" closing_separator
+callable_name := identifier [adjacent "?" | adjacent "!"]
+body := separator* (existing_literal literal_separator separator*)*
+separator/header_separator/literal_separator/closing_separator := LF | semicolon | line_comment
+```
+
+The base identifier and optional adjacent suffix use the Dab 0.0.45 callable
+suffix contract. Every declaration, including the last, requires a separator
+after `end`. Space, TAB, CR, and CRLF are not separators. Only tokens currently
+reserved by the checked-in scanner (`def`, `end`, `nil`, `true`, and `false`)
+are excluded as callable bases; this row does not reserve a speculative future
+keyword list.
+
+Multiple distinct names are accepted. `main` remains the existing default
+entry name; `main?` and `main!` are ordinary non-entry names. Parameters,
+parentheses, return contracts, calls, statements, bindings, control flow,
+types, operators, nested declarations, and top-level values remain deferred
+and retain the generic unsupported-Modern fallback at the first deferred
+token.
+
+The parser must complete the document and preflight all declaration names
+before adding any function to the unit. A same-document duplicate or a
+collision with a builtin or loaded lower-Ring function fails transactionally
+with the existing generic fallback attributed to the full second or colliding
+composite callable-name span. This row defines no overloading, replacement,
+duplicate resolution, or forward-reference/call semantics. Legacy's silent
+duplicate-function acceptance is explicitly not a Modern precedent.
+
+The former fixed-`main` structural diagnostics migrate uniformly to function
+wording:
+
+1. `invalid Modern function declaration: expected one ASCII space after "def"`
+2. `invalid Modern function declaration: expected a callable name after "def "`
+3. `invalid Modern function declaration: expected a separator (LF, semicolon, or line comment) after callable name`
+4. `invalid Modern function body: expected a separator (LF, semicolon, or line comment) after literal`
+5. `unterminated Modern function declaration: expected closing "end" before end of file`
+6. `invalid Modern function declaration: expected a separator (LF, semicolon, or line comment) after closing "end"`
+7. `unexpected Modern "end": no open function declaration`
+8. The existing `invalid Modern separator: CR and CRLF are not supported; use LF` remains unchanged.
+
+These messages apply only to malformed implemented productions. Deferred or
+ambiguous grammar and name collisions remain generic. Existing first-unmet-
+production precedence, one-diagnostic status 2, empty stdout, byte-based
+half-open spans, zero-width EOF spans, full CR/CRLF spans, source attribution,
+and failure before Ring loading or output remain required.
+
+Each accepted declaration lowers in source order to the existing
+`DabNodeFunction` boundary with zero arguments, no explicit return contract,
+the existing literal-only body, and implicit Nil return. Existing compiler
+sorting is preserved without assigning source-order semantics. Existing
+symbol and label encoding applies, including `ready?` to `Fready%QUEST` and
+`save!` to `Fsave%BANG`. The established fixed-main AST meaning, assembly,
+bytecode, default-entry runtime behavior, accepted literals/separators, lower-
+Ring requirement, and all Legacy behavior remain unchanged. No Modern
+formatter, call behavior, assembler, bytecode, VM, or runtime semantic change
+is authorized by this row.
+
 
 Example:
 

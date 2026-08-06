@@ -115,7 +115,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 35 | 0.0.41 | 2026-08-04 | [#58](https://github.com/thomas-pendragon/dablang/pull/58) | Support basic single-line modern String literals: double quotes, valid UTF-8 excluding NUL, and exactly the `\"`, `\n`, and `\r` escapes, with no interpolation. |
 | — | 0.0.42 | 2026-08-04 | [#60](https://github.com/thomas-pendragon/dablang/pull/60) | Reject invalid modern literal forms with exact source-attributed diagnostics and transactional failure. |
 | — | 0.0.43 | 2026-08-04 | [#61](https://github.com/thomas-pendragon/dablang/pull/61) | Add complex String escape codes under a separately recorded closed escape contract. |
-| — | 0.0.44 |  |  | Improve Modern structural diagnostics for invalid forms of the implemented fixed single-main shell while preserving the generic fallback for deferred grammar. |
+| — | 0.0.44 | 2026-08-06 | [#62](https://github.com/thomas-pendragon/dablang/pull/62) | Improve Modern structural diagnostics for invalid forms of the implemented fixed single-main shell while preserving the generic fallback for deferred grammar. |
 | 36 | 0.0.45 |  |  | Allow callable identifiers ending in `?` or `!`. |
 | 37 | 0.0.46 |  |  | Parse modern `def ... end`. |
 | 38 | 0.0.47 |  |  | Parse `name : Type` parameters and optional return contracts. |

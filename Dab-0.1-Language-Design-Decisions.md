@@ -659,8 +659,9 @@ same-document functions. A newly accepted `print` call containing a member
 result must contain exactly one total argument. This containment does not
 repair or expand the inherited literal-only `print()` and `print(1, 2)` source
 acceptance, even though current native execution of those forms aborts on the
-existing exactly-one-argument assertion. That mismatch is owned separately by
-the queued `PRINT-ARITY-01` maintenance decision.
+existing exactly-one-argument assertion. Dab 0.0.52 resolves that mismatch for
+Modern literal-only calls through the separate print-arity lowering contract
+below; M8 member-result calls remain exactly unary.
 
 For same-document functions, an M8 member result is assignable only to an
 exact `Int32` parameter or to `Object`. M8 deliberately does not inherit the
@@ -726,6 +727,57 @@ Bindings, returns, assignment, operators, chaining, parameter or local
 receivers, broader members, nested ordinary-call results, deeper expression
 nesting, formatter/decompiler redesign, new opcodes, VM or artifact semantics,
 and every later roadmap row remain deferred.
+
+### Modern print-arity lowering contract for Dab 0.0.52
+
+The owner selected `PRINT-ARITY-01` Option C. Modern keeps the complete R39
+source grammar and every established parse, target-resolution, diagnostic,
+status, and span boundary. The compiler changes only the lowering of the exact
+builtin `print` when all arguments are existing R39 literals:
+
+- `print()` lowers to no instruction and produces no output;
+- `print(value)` remains byte-for-byte identical to its existing unary
+  `SYSCALL RNIL, 0, Rn` lowering;
+- `print(a, b, ...)` lowers each literal from left to right and immediately
+  emits one existing unary print syscall for that value, producing concatenated
+  output with no inserted separator or newline.
+
+The containing function still returns implicit Nil. The expansion happens
+only after complete existing syntax, declaration, target, and arity preflight,
+so compiler rejection remains transactional with status 2, one exact
+source-attributed diagnostic, empty stdout, and no partial assembly mutation.
+Each synthetic unary operation retains the full outer-call source span, while
+each literal retains its own child span. No new public diagnostic is added.
+
+M8 containment remains exact: if any argument is an approved member result,
+the complete `print` call must still contain exactly one total argument and its
+existing lowering remains byte-for-byte unchanged. Member-plus-literal and
+multiple-member calls retain the current outer-arity rejection and precedence.
+No general expression, nested ordinary-call result, side-effecting argument,
+binding, assignment, return, operator, or broader member grammar is admitted.
+
+Ordered unary writes are intentionally not rollback-transactional at runtime:
+output completed by an earlier unary syscall remains if a later runtime action
+fails. The current bounded literal arguments have no source-visible evaluation
+side effect. Any future general-expression argument work must explicitly
+revisit this lowering rather than inherit it silently.
+
+Native `kernel_print`, `KERNEL_WARN`, opcodes, bytecode schema, assembler,
+disassembler, Rings, FFI, and Legacy source behavior remain unchanged. A
+manually constructed zero/multi-register KERNEL_PRINT artifact and Legacy
+zero/multi-argument `print` can therefore still reach the existing native
+assertion. This remains a documented trusted-local-input limitation and is not
+assigned a separate roadmap row by this decision.
+
+Primary evidence is sequential core `.dabmtest`: fixture 0054 must prove that
+`print(); print("after\n")` succeeds with exact application stdout `after\n`,
+contains no zero-arity syscall, and retains only the sentinel unary print;
+fixture 0055 must prove `print(1, 2); print("\n")` succeeds with exact stdout
+`12\n` and ordered load/unary-syscall assembly. Existing one-literal fixture
+0040, M8 fixtures 0046/0047, member-arity rejection 0050, malformed R39 calls,
+and excluded M8 near misses remain exact. RSpec is supplementary for expansion
+structure, source spans, byte identity, containment, precedence, and the
+invariant that Modern emits no print syscall with arity other than one.
 
 
 Example:

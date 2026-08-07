@@ -581,6 +581,57 @@ method declarations, blocks, named/default/splat arguments, overloads,
 inference, generics, FFI/extern/internal syscalls, new lower-Ring capabilities,
 formatter/decompiler redesign, R41, and all later rows remain deferred.
 
+### Dormant Modern member-result value contract for Dab 0.0.50
+
+The owner selected M7 Option A. This row prepares a real compiled value for the
+approved R40 String-literal `length` capability without adding any source
+construct that consumes the value. The Modern grammar remains exactly the
+0.0.49 grammar: only standalone `"abc".length` and `"abc".length()` body items
+are accepted, with zero arguments and the existing capability, override,
+diagnostic, span, and transactional preflight rules.
+
+After successful whole-document and Ring preflight, each approved member item
+has immutable Modern-only result metadata with exact type `Int32`. It compiles
+to `INSTCALL Rn` using a deterministic destination owned by the enclosing
+function's existing register allocator instead of `INSTCALL RNIL`. The
+receiver is evaluated exactly once. Direct calls remain `RNIL`, and the
+containing function still ends with implicit `RETURN RNIL`.
+
+The register is an artifact-observable dormant seam, not a source-level result
+use feature. The result cannot be printed, nested as another call's argument,
+assigned, bound, returned, chained, or otherwise consumed in Dab 0.0.50.
+`print("abc".length)` must retain its exact existing rejection until M8. No
+general expression, binding, return, assignment, operator, local/parameter
+receiver, broader member capability, formatter/decompiler redesign, opcode,
+assembler, bytecode-schema, VM, or artifact semantic change is authorized.
+
+Current native implementation truth is recorded without becoming a permanent
+language promise: `String#length` returns an immediate `Int32` derived from the
+String's UTF-8 byte count through the existing host integer conversion. It is
+not the future grapheme-oriented String length contract, and behavior beyond
+the representable `Int32` range remains parked for a later visible-value and
+String-semantics decision. M8 must not expose this result to source until that
+boundary is explicitly reconsidered.
+
+The intentional compatibility delta is limited to assembly, bytecode, and
+disassembly for the two already accepted standalone member forms:
+`INSTCALL RNIL` becomes `INSTCALL Rn`. Source acceptance, application output,
+implicit Nil return, diagnostics, formatter/decompiler behavior, lower-Ring
+override rejection, and trusted-local artifact boundary remain unchanged. A
+Modern-specific wrapper or annotation must own this behavior; shared Legacy
+`DabNodeInstanceCall#my_type` and generic unused-SSA pruning must not change.
+
+Core `.dabmtest` evidence is primary. Fixture 0041 must lock deterministic
+non-`RNIL` destinations for both spellings, unchanged application stdout
+`R40 core\n`, and final `RETURN RNIL`. New sequential fixture 0046 must lock
+`print("abc".length)` as status 2 with empty stdout and the exact pre-M8
+argument-separator diagnostic and source location. Supplementary RSpec covers
+exact `Int32` metadata before and after property conversion, register
+ownership, one receiver evaluation, override/static cases, diagnostics,
+transactionality, formatter canonicalization, and excluded near misses. Full
+Modern and Legacy corpora, authoritative complete gate, style, syntax, diff,
+generated-file, exact-head CI, and review convergence remain required.
+
 
 Example:
 

@@ -481,6 +481,106 @@ flow, defaults, keyword/named arguments, splats, blocks, generics, inference,
 overloads, classes/methods, extern/FFI expansion, formatter work, result use,
 general expressions, and all later rows remain deferred.
 
+### Incremental Modern dot/property-call contract for Dab 0.0.49
+
+The owner selected R40 Option A with every recommended boundary from the
+read-only audit. Modern gains a closed literal-member body item, not a general
+member-expression grammar:
+
+```text
+body_item := existing_literal | direct_call | literal_member_item
+literal_member_item := literal "." callable_name member_tail
+member_tail := body_item_separator
+             | horizontal_ws* "(" horizontal_ws*
+               [literal (horizontal_ws* "," horizontal_ws* literal)*]
+               horizontal_ws* ")" body_item_separator
+callable_name := identifier [adjacent "?" | adjacent "!"]
+horizontal_ws := ASCII space | TAB
+body_item_separator := LF | semicolon | line_comment
+literal := the existing Nil, Boolean, integer, or String literal
+```
+
+Receiver, dot, and member base must be immediately adjacent. Space, TAB,
+comment, LF, CR, or CRLF around the dot is invalid. Horizontal whitespace is
+permitted only after the complete member name toward an explicit opening
+parenthesis and inside its literal argument list, following the R39 rules.
+Property form is valid only when the complete member name is immediately
+followed by a body-item separator. Explicit form requires a body-item separator
+immediately after the closing parenthesis.
+
+The only approved R40 capability is exact String-literal `length` with zero
+arguments. Both `"abc".length` and `"abc".length()` are accepted and denote the
+same method call. Every argument is rejected by exact arity. The result is
+discarded as a body item and the containing function retains its implicit Nil
+return. All other receiver/member combinations are unknown or recognized-but-
+unsupported. If any loaded lower Ring defines or overrides `String#length`, the
+Modern call is rejected fail-closed; capability approval must conservatively
+scan every loaded String class definition rather than trusting first-match
+lookup.
+
+Receivers and arguments are limited to the four already implemented literal
+families. Body parameter references, local/binding receivers, direct-call
+results, nested or parenthesized expressions, class objects, fields, `self`,
+arrays, chaining, safe navigation, assignment, operators, and every general
+expression remain deferred. `?` and `!` remain lexical callable-name suffixes
+only and add no Boolean or mutation guarantee.
+
+Property spelling lowers through the existing `DabNodePropertyGet`; explicit
+spelling lowers through the existing `DabNodeInstanceCall`. Both converge on
+the existing `INSTCALL RNIL`, evaluating the receiver before any arguments and
+discarding the result. Receiver type is derived from the Modern literal token,
+not the current Legacy literal AST type, so the Legacy Boolean/Object mismatch
+does not authorize capabilities. No opcode, assembler, bytecode, VM,
+disassembler, artifact schema, formatter, or decompiler change is authorized.
+Because `INSTCALL` stores no property/call spelling bit, artifact decompilation
+may canonicalize property syntax to the explicit parenthesized form.
+
+The parser must provide the following R40 diagnostics after an adjacent
+literal-dot proves the implemented production:
+
+1. `invalid Modern dot call: expected a callable name immediately after "."`
+2. `invalid Modern dot/property call: expected "(" or a separator (LF, semicolon, or line comment) after member name`
+3. The existing four R39 explicit argument-list and unterminated-call messages
+   after `(` proves that production.
+4. `invalid Modern function body: expected a separator (LF, semicolon, or line comment) after member call`
+5. `unknown Modern member target "<Receiver>#<name>"`
+6. `unsupported Modern member target "<Receiver>#<name>" in the R40 dot/property-call subset`
+7. `incorrect Modern member-call arity for "<Receiver>#<name>": got <actual>, expected <expected>`
+
+Missing members use the first offending present token and EOF remains zero-
+width. Unknown or unsupported targets use the full composite member-name span;
+arity spans the receiver through the property name or explicit closing
+parenthesis. Receiver-literal diagnostics retain precedence. R39 result
+chaining retains its separator-after-call diagnostic, parameter receivers stay
+generic at the identifier, whitespace around the dot is rejected at that
+boundary, and a second dot fails the member-body-separator rule. Every failure
+remains one source-attributed diagnostic, status 2, empty stdout, and no
+partial output.
+
+The compiler parses and validates the complete document before Ring loading.
+After Rings load, declaration collisions remain first, followed by R39 direct
+and R40 member-call checks in source order, all before adding a Modern
+declaration or emitting output. Any failure leaves lower units, symbols,
+constants, declarations, and assembly unchanged.
+
+Core language fixtures are primary. Implementation must add sequential
+`.dabmtest` coverage for both successful String-length spellings with exact
+assembly and native application output, missing member, unknown member,
+recognized-but-unsupported member, and wrong arity. RSpec supplements this
+with scanner/source spans, immutable AST/source parts, whitespace/separator and
+suffix matrices, override rejection across every loaded class definition,
+transactionality, precedence, lowering, and excluded near misses. Full Modern
+and Legacy corpora in both orders, the authoritative complete gate, style,
+syntax, diff, generated-file, exact-head CI, and review convergence remain
+required.
+
+Fields and member storage, setters, assignment, chaining, safe navigation,
+operators or indexing, class/static receivers, `self`, local/binding/parameter
+receivers, result use, nesting/general expressions, explicit returns, class or
+method declarations, blocks, named/default/splat arguments, overloads,
+inference, generics, FFI/extern/internal syscalls, new lower-Ring capabilities,
+formatter/decompiler redesign, R41, and all later rows remain deferred.
+
 
 Example:
 

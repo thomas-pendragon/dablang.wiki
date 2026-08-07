@@ -367,7 +367,7 @@ With application arguments `alpha beta`, expected application stdout is
 | — | 0.0.50 | 2026-08-07 | [#69](https://github.com/thomas-pendragon/dablang/pull/69) | Allow an approved member-call result to be used as a value while keeping nested use as another call's argument deferred. |
 | — | 0.0.51 |  |  | Allow an approved member-call result to be nested as an argument of another ordinary call. |
 | — | 0.0.52 |  |  | Preserve Modern `print` source compatibility safely: lower zero literal arguments as no operation and multiple literal arguments as ordered unary print operations, while keeping M8 member-result calls exactly unary. |
-| — | 0.0.53 |  |  | Pass executable ladder [P01](#p01-call-a-helper): call a zero-argument helper from `main` and print `hello\n`. |
+| — | 0.0.53 | 2026-08-08 | [#72](https://github.com/thomas-pendragon/dablang/pull/72) | Pass executable ladder [P01](#p01-call-a-helper): call a zero-argument helper from `main` and print `hello\n`. |
 | 41 | 0.0.54 |  |  | Add fixed local bindings with `let`. |
 | — | 0.0.55 |  |  | Pass executable ladder [P02](#p02-bind-and-print-a-local): bind a String literal with `let` and print the local value. |
 | 42 | 0.0.56 |  |  | Add reassignable local bindings with `var`. |

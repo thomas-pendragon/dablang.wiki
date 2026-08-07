@@ -779,6 +779,27 @@ and excluded M8 near misses remain exact. RSpec is supplementary for expansion
 structure, source spans, byte identity, containment, precedence, and the
 invariant that Modern emits no print syscall with arity other than one.
 
+The compiler expansion is intentionally transitional rather than the final
+library architecture. A much later roadmap milestone, after positional rest
+parameters, blocks, `Array#each`, and ordinary `to_s` dispatch are available,
+must move public variadic `print` into the standard library with behavior
+equivalent to:
+
+```ruby
+def print(*args : Object)
+  args.each do |arg|
+    __sys_print(arg.to_s)
+  end
+end
+```
+
+`__sys_print` is a private unary runtime primitive, not a public language
+builtin. The migration must remove the temporary Modern compiler expansion,
+preserve exact zero-, one-, and multi-argument output, retain left-to-right
+conversion and writes, prevent ordinary source from invoking the primitive
+directly, and keep Legacy/manual-artifact compatibility as an explicit
+decision rather than an incidental side effect.
+
 
 Example:
 

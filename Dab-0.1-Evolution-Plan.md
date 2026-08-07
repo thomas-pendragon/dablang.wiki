@@ -520,54 +520,55 @@ With application arguments `alpha beta`, expected application stdout is
 | 174 | 0.0.203 |  |  | Make `Map#entries` return a fresh mutable snapshot. |
 | 175 | 0.0.204 |  |  | Add comparator-block `Array#sort!`. |
 | — | 0.0.205 |  |  | Pass executable ladder [P14](#p14-count-values-in-a-collection): count repeated Strings through Array iteration, Map indexing, coalescing, and assignment. |
-| 176 | 0.0.206 |  |  | Define the CLI entry source unit and its runtime scope. |
-| 177 | 0.0.207 |  |  | Provide const `arguments` and `program_name`. |
-| 178 | 0.0.208 |  |  | Provide const `startup_directory`. |
-| 179 | 0.0.209 |  |  | Provide a const startup snapshot of `env`. |
-| 180 | 0.0.210 |  |  | Provide `stdin`, `stdout`, and `stderr`. |
-| 181 | 0.0.211 |  |  | Convert the CLI entry result into process status. |
-| 182 | 0.0.212 |  |  | Add immutable lexical `Path`. |
-| 183 | 0.0.213 |  |  | Open a file through `File.open(Path)`. |
-| 184 | 0.0.214 |  |  | Close block-scoped files on success and error unwinding. |
-| 185 | 0.0.215 |  |  | Add `InputStream#each_chunk`. |
-| 186 | 0.0.216 |  |  | Add `OutputStream#write` and `puts`. |
-| — | 0.0.217 |  |  | Pass executable ladder [P15](#p15-echo-cli-arguments): iterate application arguments and write each one through `stdout.puts`. |
-| 187 | 0.0.218 |  |  | Add `PathError` and `IOError`. |
-| 188 | 0.0.219 |  |  | Add `BrokenPipeError < IOError` and silent CLI-boundary handling. |
-| 189 | 0.0.220 |  |  | Add dynamic `current_directory`. |
-| 190 | 0.0.221 |  |  | Freeze the exact wordfreq help text as a golden result. |
-| 191 | 0.0.222 |  |  | Select an external Unicode provider and pin its data version. |
-| 192 | 0.0.223 |  |  | Materialize a bounded Unicode adapter through a lower Ring. |
-| 193 | 0.0.224 |  |  | Pass byte chunks without first converting them to String. |
-| 194 | 0.0.225 |  |  | Add `UTF8.strict_decoder`. |
-| 195 | 0.0.226 |  |  | Add the decoder `push!` and `process do` lifecycle. |
-| 196 | 0.0.227 |  |  | Raise `UTF8DecodeError` for malformed or incomplete input. |
-| 197 | 0.0.228 |  |  | Decode characters split across input chunks. |
-| 198 | 0.0.229 |  |  | Add an explicit Unicode-scalar view of String. |
-| 199 | 0.0.230 |  |  | Iterate String by extended-grapheme-cluster Character values. |
-| 200 | 0.0.231 |  |  | Add `Character#letter?` and `Character#number?`. |
-| 201 | 0.0.232 |  |  | Add the default Unicode word segmenter. |
-| 202 | 0.0.233 |  |  | Preserve word segmentation across decoded chunk boundaries. |
-| 203 | 0.0.234 |  |  | Flush the final word segment correctly. |
-| 204 | 0.0.235 |  |  | Add `String#normalized_casefold`. |
-| 205 | 0.0.236 |  |  | Add locale-independent `compare_unicode_scalars`. |
-| — | 0.0.237 |  |  | Add Dab Modern support to the public site's syntax highlighter, register the `dab` fenced-code language, and render the canonical public program with ```` ```dab ```` instead of ```` ```ruby ````. |
-| 206 | 0.0.238 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
-| 207 | 0.0.239 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
-| 208 | 0.0.240 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
-| 209 | 0.0.241 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
-| 210 | 0.0.242 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
-| 211 | 0.0.243 |  |  | Preserve the default top limit through conditional keyword forwarding. |
-| 212 | 0.0.244 |  |  | Aggregate standard input and multiple files into one result. |
-| 213 | 0.0.245 |  |  | Process every source incrementally through `Counter`. |
-| 214 | 0.0.246 |  |  | Count normalized segments through Map and compound assignment. |
-| 215 | 0.0.247 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
-| 216 | 0.0.248 |  |  | Exit successfully on help without opening input or initializing Unicode. |
-| 217 | 0.0.249 |  |  | Implement usage, input, output, and cause-chain error behavior. |
-| 218 | 0.0.250 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
-| 219 | 0.0.251 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
-| — | 0.0.252 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
-| 220 | 0.0.253 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
+| — | 0.0.206 |  |  | Move public variadic `print` into the standard library after blocks and collection iteration are available: support the required final positional rest parameter and define behavior equivalent to `def print(*args : Object); args.each do |arg|; __sys_print(arg.to_s); end; end`, where `__sys_print` is a private unary runtime primitive. Remove the temporary Modern compiler expansion while preserving zero-, one-, and multi-argument output exactly. |
+| 176 | 0.0.207 |  |  | Define the CLI entry source unit and its runtime scope. |
+| 177 | 0.0.208 |  |  | Provide const `arguments` and `program_name`. |
+| 178 | 0.0.209 |  |  | Provide const `startup_directory`. |
+| 179 | 0.0.210 |  |  | Provide a const startup snapshot of `env`. |
+| 180 | 0.0.211 |  |  | Provide `stdin`, `stdout`, and `stderr`. |
+| 181 | 0.0.212 |  |  | Convert the CLI entry result into process status. |
+| 182 | 0.0.213 |  |  | Add immutable lexical `Path`. |
+| 183 | 0.0.214 |  |  | Open a file through `File.open(Path)`. |
+| 184 | 0.0.215 |  |  | Close block-scoped files on success and error unwinding. |
+| 185 | 0.0.216 |  |  | Add `InputStream#each_chunk`. |
+| 186 | 0.0.217 |  |  | Add `OutputStream#write` and `puts`. |
+| — | 0.0.218 |  |  | Pass executable ladder [P15](#p15-echo-cli-arguments): iterate application arguments and write each one through `stdout.puts`. |
+| 187 | 0.0.219 |  |  | Add `PathError` and `IOError`. |
+| 188 | 0.0.220 |  |  | Add `BrokenPipeError < IOError` and silent CLI-boundary handling. |
+| 189 | 0.0.221 |  |  | Add dynamic `current_directory`. |
+| 190 | 0.0.222 |  |  | Freeze the exact wordfreq help text as a golden result. |
+| 191 | 0.0.223 |  |  | Select an external Unicode provider and pin its data version. |
+| 192 | 0.0.224 |  |  | Materialize a bounded Unicode adapter through a lower Ring. |
+| 193 | 0.0.225 |  |  | Pass byte chunks without first converting them to String. |
+| 194 | 0.0.226 |  |  | Add `UTF8.strict_decoder`. |
+| 195 | 0.0.227 |  |  | Add the decoder `push!` and `process do` lifecycle. |
+| 196 | 0.0.228 |  |  | Raise `UTF8DecodeError` for malformed or incomplete input. |
+| 197 | 0.0.229 |  |  | Decode characters split across input chunks. |
+| 198 | 0.0.230 |  |  | Add an explicit Unicode-scalar view of String. |
+| 199 | 0.0.231 |  |  | Iterate String by extended-grapheme-cluster Character values. |
+| 200 | 0.0.232 |  |  | Add `Character#letter?` and `Character#number?`. |
+| 201 | 0.0.233 |  |  | Add the default Unicode word segmenter. |
+| 202 | 0.0.234 |  |  | Preserve word segmentation across decoded chunk boundaries. |
+| 203 | 0.0.235 |  |  | Flush the final word segment correctly. |
+| 204 | 0.0.236 |  |  | Add `String#normalized_casefold`. |
+| 205 | 0.0.237 |  |  | Add locale-independent `compare_unicode_scalars`. |
+| — | 0.0.238 |  |  | Add Dab Modern support to the public site's syntax highlighter, register the `dab` fenced-code language, and render the canonical public program with ```` ```dab ```` instead of ```` ```ruby ````. |
+| 206 | 0.0.239 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
+| 207 | 0.0.240 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
+| 208 | 0.0.241 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
+| 209 | 0.0.242 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
+| 210 | 0.0.243 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
+| 211 | 0.0.244 |  |  | Preserve the default top limit through conditional keyword forwarding. |
+| 212 | 0.0.245 |  |  | Aggregate standard input and multiple files into one result. |
+| 213 | 0.0.246 |  |  | Process every source incrementally through `Counter`. |
+| 214 | 0.0.247 |  |  | Count normalized segments through Map and compound assignment. |
+| 215 | 0.0.248 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
+| 216 | 0.0.249 |  |  | Exit successfully on help without opening input or initializing Unicode. |
+| 217 | 0.0.250 |  |  | Implement usage, input, output, and cause-chain error behavior. |
+| 218 | 0.0.251 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
+| 219 | 0.0.252 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
+| — | 0.0.253 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
+| 220 | 0.0.254 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
 | 221 | 0.1.0 |  |  | Promote the verified implementation without changing the recorded wordfreq source or its behavior. |
 
 ## Explicitly deferred beyond 0.1

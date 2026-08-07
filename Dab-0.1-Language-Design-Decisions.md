@@ -632,6 +632,97 @@ transactionality, formatter canonicalization, and excluded near misses. Full
 Modern and Legacy corpora, authoritative complete gate, style, syntax, diff,
 generated-file, exact-head CI, and review convergence remain required.
 
+### One-level Modern member-result argument contract for Dab 0.0.51
+
+The owner selected M8 Option B with the recommended containment and type
+boundaries. An approved M7 member result may become a one-level argument of an
+otherwise approved R39 ordinary call. This is a closed argument-production
+extension, not general expression grammar:
+
+```text
+argument := existing_literal | one_level_literal_member_result
+one_level_literal_member_result := String_literal "." length_member
+length_member := "length" | "length" horizontal_ws* "(" horizontal_ws* ")"
+```
+
+The property spelling ends at the outer comma or closing parenthesis; outer
+horizontal whitespace may follow it. The explicit spelling retains the R39
+horizontal-space rules. LF, comments, CR, and CRLF remain forbidden inside the
+outer call. Only an exact String-literal receiver, exact `length` name, and
+zero member arguments survive capability preflight. Nested ordinary-call
+results, a member result used as a receiver, a second dot, deeper nesting, and
+every other expression form remain rejected.
+
+Approved outer targets remain the R39 set: builtin `print`, the
+artifact-confirmed free one-Object-argument `puts`, and compatible
+same-document functions. A newly accepted `print` call containing a member
+result must contain exactly one total argument. This containment does not
+repair or expand the inherited literal-only `print()` and `print(1, 2)` source
+acceptance, even though current native execution of those forms aborts on the
+existing exactly-one-argument assertion. That mismatch is owned separately by
+the queued `PRINT-ARITY-01` maintenance decision.
+
+For same-document functions, an M8 member result is assignable only to an
+exact `Int32` parameter or to `Object`. M8 deliberately does not inherit the
+current broad numeric `can_assign_from?` result that would also admit every
+signed and unsigned integer width plus `Fixnum`; no width conversion is
+inserted. Multiple one-level member-result arguments are allowed only when the
+outer function's exact arity and every corresponding `Int32`/`Object`
+parameter pass this rule. `puts` remains exactly one Object argument.
+
+The source-visible value in Dab 0.0.51 is exact `Int32` UTF-8 byte count.
+`"abc".length` produces `3`, while `"é".length` produces `2`. Before lowering,
+the compiler must reject a decoded literal whose byte length exceeds
+`INT32_MAX`; unchecked host narrowing is not part of the language contract.
+This incremental byte-count rule is not the future grapheme-oriented String
+contract. Replacing it is a breaking semantic change requiring a separate
+owner decision and migration, or a distinct byte-size API.
+
+Arguments evaluate strictly from left to right. A consumed member result uses
+the register assigned for its outer argument and delegates value compilation
+to the existing instance call; it must not also allocate M7's dormant
+standalone destination. Existing standalone M7 register layout remains
+byte-for-byte unchanged. The outer call still discards its own result through
+`RNIL`, and the enclosing function retains its implicit Nil return. No opcode,
+artifact schema, assembler, VM, or native method change is authorized.
+
+The compiler parses the complete document before Ring loading. After Rings
+load, preflight order is: all declaration collisions; each outer call in
+source order; outer target and capability; outer arity; then arguments left to
+right, with nested member capability and lower-Ring override before that
+argument's exact type rule. Thus an unknown or unsupported outer target and an
+outer arity error win before an inner member error. Any loaded non-static
+`String#length` definition still fails closed after scanning every loaded
+String class definition. All validation completes before adding Modern
+declarations, constants, symbols, or assembly output.
+
+Existing diagnostics remain exact for all old sources. R40 member diagnostics
+are reused within the argument. Outer arity spans the outer target through its
+closing parenthesis; an M8 type mismatch spans the full nested member
+expression; an unknown or unsupported member spans the complete member name;
+EOF is zero-width; and a second dot retains the existing R39
+argument-separator diagnostic at that dot. Every failure emits one
+source-attributed diagnostic, status 2, empty standard output, and no partial
+artifact mutation.
+
+Primary evidence is sequential core `.dabmtest`, not RSpec. The first positive
+fixture must compile and run exact `print("abc".length)` with assembly ordering
+`LOAD_STRING R0`, `INSTCALL R1`, outer `SYSCALL RNIL` consuming `R1`, and final
+`RETURN RNIL`; application stdout is exactly `3`. A binary-safe multibyte
+fixture must prove `print("é".length)` emits `2`. Option B also requires core
+positive `puts` and same-document exact-`Int32` calls, one multi-argument
+same-document assembly fixture proving left-to-right registers, and narrow
+negative core fixtures for outer arity, Int32-to-String mismatch, unsupported
+or overridden member capability where fixtureable, overflow, and a second-dot
+boundary. RSpec remains supplementary for immutable metadata/source parts,
+span matrices, preflight precedence, transactionality, override scans,
+register ownership, single receiver evaluation, and excluded forms.
+
+Bindings, returns, assignment, operators, chaining, parameter or local
+receivers, broader members, nested ordinary-call results, deeper expression
+nesting, formatter/decompiler redesign, new opcodes, VM or artifact semantics,
+and every later roadmap row remain deferred.
+
 
 Example:
 

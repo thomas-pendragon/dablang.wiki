@@ -713,10 +713,14 @@ fixture must prove `print("é".length)` emits `2`. Option B also requires core
 positive `puts` and same-document exact-`Int32` calls, one multi-argument
 same-document assembly fixture proving left-to-right registers, and narrow
 negative core fixtures for outer arity, Int32-to-String mismatch, unsupported
-or overridden member capability where fixtureable, overflow, and a second-dot
-boundary. RSpec remains supplementary for immutable metadata/source parts,
-span matrices, preflight precedence, transactionality, override scans,
-register ownership, single receiver evaluation, and excluded forms.
+or overridden member capability where fixtureable, and a second-dot boundary.
+The `INT32_MAX` guard is covered honestly through a supplementary unit seam
+that evaluates production boundary values; the core fixture format must not
+override the language limit or make a small real String fail under a synthetic
+threshold. RSpec remains supplementary for that otherwise impractical
+greater-than-2-GiB boundary, immutable metadata/source parts, span matrices,
+preflight precedence, transactionality, override scans, register ownership,
+single receiver evaluation, and excluded forms.
 
 Bindings, returns, assignment, operators, chaining, parameter or local
 receivers, broader members, nested ordinary-call results, deeper expression

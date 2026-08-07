@@ -121,7 +121,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 | 38 | 0.0.47 | 2026-08-06 | [#66](https://github.com/thomas-pendragon/dablang/pull/66) | Parse `name : Type` parameters and optional return contracts. |
 | 39 | 0.0.48 | 2026-08-07 | [#67](https://github.com/thomas-pendragon/dablang/pull/67) | Support ordinary parenthesized calls in modern syntax. |
 | 40 | 0.0.49 | 2026-08-07 | [#68](https://github.com/thomas-pendragon/dablang/pull/68) | Support dot calls and argumentless property-style calls. |
-| — | 0.0.50 |  |  | Allow an approved member-call result to be used as a value while keeping nested use as another call's argument deferred. |
+| — | 0.0.50 | 2026-08-07 | [#69](https://github.com/thomas-pendragon/dablang/pull/69) | Allow an approved member-call result to be used as a value while keeping nested use as another call's argument deferred. |
 | — | 0.0.51 |  |  | Allow an approved member-call result to be nested as an argument of another ordinary call. |
 | 41 | 0.0.52 |  |  | Add fixed local bindings with `let`. |
 | 42 | 0.0.53 |  |  | Add reassignable local bindings with `var`. |

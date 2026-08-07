@@ -800,6 +800,45 @@ conversion and writes, prevent ordinary source from invoking the primitive
 directly, and keep Legacy/manual-artifact compatibility as an explicit
 decision rather than an incidental side effect.
 
+### Modern function-body indentation contract for Dab 0.0.53
+
+The owner selected P01 Option B. Inside a Modern `def ... end` body only, the
+parser consumes zero or more ASCII space bytes immediately after an LF line
+boundary and before an existing body item, line comment, blank LF, or closing
+`end`. This applies to the first body line after an LF header separator and to
+each later LF-started logical line. Indentation is non-semantic trivia: it sets
+no depth, creates no block, requires no matching width, and is omitted from AST
+nodes, source-part lowering, assembly, and runtime behavior.
+
+Indented comments, spaces-only blank LF lines, and an indented closing `end`
+are accepted for coherence. Tabs, CR/CRLF, top-level indentation, spaces after
+a semicolon on the same line, and trailing spaces between a completed body item
+and its required separator remain rejected. This is not a general whitespace
+policy and does not authorize formatter changes.
+
+After valid indentation is skipped, all existing parsing, semantic preflight,
+diagnostic precedence, spans, transactionality, declaration ordering, call
+resolution, implicit Nil, and lowering contracts begin at the real token and
+remain unchanged. Consequently, still-unsupported indented syntax now reports
+at its first actual token rather than at the first ignored space. In particular,
+P02 `let` remains the generic unsupported Modern syntax, but its location moves
+to the `let` token. This diagnostic-location change is intentional.
+
+Primary evidence is the next sequential core fixture 0056 containing the exact
+canonical P01 source: `emit()` prints `hello\n`, `main()` calls `emit()`, and
+the normal Modern harness must compile, assemble, and execute it with exact
+application stdout `hello\n`. The assembly must retain exact emit/main symbols,
+unary print, `CALL RNIL`, and implicit `RETURN RNIL` for both functions.
+Focused negative core evidence must keep tab-indented and top-level-indented
+forms rejected. RSpec is supplementary for comments, blank lines, indented
+`end`, semicolon/trailing-space containment, spans, source-order identity,
+collisions, arity, transactionality, and the P02 boundary.
+
+No parameter/body-reference expansion, binding, result use, return statement,
+operator, control flow, class, broader call/member syntax, opcode, assembler,
+bytecode schema, VM, disassembler, stdlib, FFI, Legacy, or trust-boundary change
+belongs to this contract.
+
 
 Example:
 

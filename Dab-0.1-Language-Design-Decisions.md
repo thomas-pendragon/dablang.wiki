@@ -1015,6 +1015,116 @@ fixture. Typed locals, local/member/call right-hand values, standalone reads,
 receivers, nested/general expressions, operators, control flow, returns,
 classes/fields, formatter work, and all later rows remain deferred.
 
+### Incremental Modern typed-local contract for Dab 0.0.58
+
+The owner selected OR-043 Option A, the declared-contract uniform-local model.
+Modern gains optional colon-form type annotations on both fixed `let` and
+mutable `var` bindings without opening typed reassignment syntax or a general
+expression grammar:
+
+```text
+horizontal_ws := ASCII space | TAB
+supported_type_name := String | Fixnum | Boolean | Uint8 | Uint16 | Uint32 |
+                       Uint64 | Int8 | Int16 | Int32 | Int64 | IntPtr |
+                       NilClass | Float
+local_type_annotation := ":" horizontal_ws* supported_type_name horizontal_ws*
+local_binding_head := identifier horizontal_ws* local_type_annotation?
+let_binding := "let" ASCII_SPACE local_binding_head "=" horizontal_ws* literal body_item_separator
+var_binding := "var" ASCII_SPACE local_binding_head "=" horizontal_ws* literal body_item_separator
+var_reassignment := earlier_var_name horizontal_ws* "=" horizontal_ws* literal body_item_separator
+literal := the existing Nil, Boolean, integer, or String literal
+body_item_separator := LF | semicolon | line_comment
+```
+
+The existing mandatory ASCII space after contextual `let` or `var` remains.
+Zero or more ASCII spaces or TABs are accepted before the colon, after it, and
+before or after `=`. LF and comments cannot split an annotation. Type spelling
+is case-sensitive and limited to the exact fourteen already accepted R38 type
+names above. `Object`, `ByteBuffer`, aliases, qualified or nominal names,
+nullable or union forms, generics, and case variants remain rejected. A
+reassignment has no annotation, and every Modern binding still requires an
+initializer.
+
+An annotation is a stable declared contract, not a hint or flow-narrowing
+request. A typed `let` checks its initializer. A typed `var` checks its
+initializer and every later literal write against the declared type. A direct
+call argument that references an annotated local is checked using that declared
+type even when its latest runtime value is a narrower literal. Untyped locals
+retain the existing Object metadata and latest-preceding-literal flow used only
+by current same-document call preflight. SSA continues to select the latest
+runtime write in both cases.
+
+Assignment uses the current `DabType.can_assign_from?` behavior already shared
+with the compiler: String accepts String or Nil; Boolean accepts Boolean or Nil;
+Fixnum and every supported signed or unsigned integer width accept an integer
+literal or Nil; IntPtr and Float currently accept only Nil because Modern has no
+matching literal; and NilClass accepts only Nil. This records current
+incremental behavior and does not establish general nullability, conversions,
+inference, non-null guarantees, or future control-flow merging.
+
+Typed bindings lower through the existing local IR with their declared
+`DabNodeType`. Typed mutable writes also retain the declared type so existing
+fixed-width numeric conversion and typed-load behavior applies consistently.
+Each initializer or write literal is evaluated once in source order. Colon,
+type, and horizontal-whitespace source parts retain their byte-based half-open
+spans, while indentation remains omitted under the 0.0.53 contract. No local
+type is serialized into a new bytecode, Ring, reflection, or VM field.
+
+Direct-call recognition remains before contextual binding recognition, so
+`def let()` / `let()` and `def var()` / `var()` remain valid. The existing
+same-function declaration-point scope, duplicate-local and parameter-collision
+rejection, separate-function reuse, callable/builtin/lower-Ring spelling
+compatibility, unary local-containing `print`, and untyped source behavior stay
+unchanged.
+
+The compiler parses the complete document first. It then performs local
+preflight in source order before opening a lower Ring: target and scope,
+duplicate and parameter collision, declared initializer/write assignability,
+read-before-use, and typed or untyped flow. After Ring loading, existing
+declaration collision and call target/capability/arity checks retain precedence;
+arguments are checked left to right using declared types for annotated locals
+and latest literal types for unannotated locals. Only after every check succeeds
+may lowering mutate the upper unit or emit assembly. Every failure remains
+status 2, empty stdout, one source-attributed diagnostic, and no partial unit or
+output.
+
+Existing binding diagnostics remain unchanged for the required space, name,
+unannotated missing `=`, missing literal, separator, duplicates, and parameter
+collisions. Once an annotation production is proven, add these exact families:
+
+1. `invalid Modern local type annotation: expected a supported type name after ":"`
+2. the exact R38 unknown-type diagnostic listing all fourteen supported names
+3. `invalid Modern let binding: expected "=" after local type annotation`
+4. `invalid Modern var binding: expected "=" after local type annotation`
+5. `cannot initialize Modern local "NAME" of type DECLARED with literal of type ACTUAL`
+6. `cannot assign Modern literal of type ACTUAL to local "NAME" of type DECLARED`
+
+An unknown type owns its full identifier span. A missing or invalid type and a
+missing `=` own the first unexpected present token, or a zero-width EOF span.
+Initializer and reassignment mismatches own the full offending literal. Existing
+duplicate/parameter collisions own the later binding name, and call mismatches
+own the local reference. CR/CRLF retain the existing dedicated full separator
+span and precedence.
+
+Primary acceptance is a noncanonical sequential typed-local fixture with both
+`let` and `var`, a typed same-document call, typed mutable reassignment, dead
+earlier-value elimination, two unary prints, implicit returns, deterministic
+assembly/artifact output, and exact native stdout `fixed\nmutable\n`. Existing
+fixture 0067 changes from generic colon rejection to accepted typed-local
+evidence. Core negatives cover unknown types, wrong typed initialization, wrong
+typed reassignment, and declared-type rather than latest-value call behavior.
+RSpec supplements the fourteen-type assignment matrix, source parts and spans,
+numeric conversions, contextual names, whitespace, EOF/CR precedence,
+collisions, transactionality, and unchanged untyped assembly.
+
+PL-004 remains a separate executable-ladder completion after OR-043. This
+contract does not add the exact canonical PL-004 fixture or claim that row.
+Nonliteral right-hand sides, local annotations on assignments, general
+expressions, operators, control flow, returns, classes and fields, new call or
+member forms, inference, generics, unions, nullability, defaults, formatter or
+decompiler work, opcode/schema/VM/FFI/Ring expansion, and later roadmap rows
+remain excluded.
+
 
 Example:
 

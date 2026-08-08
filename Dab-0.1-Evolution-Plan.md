@@ -377,7 +377,7 @@ With application arguments `alpha beta`, expected application stdout is
 | OR-041 | 0.0.54 | 2026-08-08 | [#73](https://github.com/thomas-pendragon/dablang/pull/73) | Add fixed local bindings with `let`. |
 | PL-002 | 0.0.55 | 2026-08-08 | [#74](https://github.com/thomas-pendragon/dablang/pull/74) | Pass executable ladder [PL-002](#pl-002-bind-and-print-a-local): bind a String literal with `let` and print the local value. |
 | OR-042 | 0.0.56 | 2026-08-08 | [#75](https://github.com/thomas-pendragon/dablang/pull/75) | Add reassignable local bindings with `var`. |
-| PL-003 | 0.0.57 |  |  | Pass executable ladder [PL-003](#pl-003-reassign-a-local): reassign a `var` local and print its final value. |
+| PL-003 | 0.0.57 | 2026-08-08 | [#77](https://github.com/thomas-pendragon/dablang/pull/77) | Pass executable ladder [PL-003](#pl-003-reassign-a-local): reassign a `var` local and print its final value. |
 | OR-043 | 0.0.58 |  |  | Add colon-form local type annotations. |
 | PL-004 | 0.0.59 |  |  | Pass executable ladder [PL-004](#pl-004-use-a-typed-local): bind and print a `String`-typed local. |
 | OR-044 | 0.0.60 |  |  | Diagnose reassignment to a `let` binding. |

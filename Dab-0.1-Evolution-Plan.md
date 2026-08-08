@@ -49,7 +49,7 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 - Existing ordinary non-program insertions are assigned `IN-001`–`IN-019` in
   their roadmap insertion order. A future ordinary insertion receives the next
   unused `IN-NNN` code even when its delivery version is placed earlier.
-- Existing scope-analysis expansions are assigned `EX-001`–`EX-020` in their
+- Existing scope-analysis expansions are assigned `EX-001`–`EX-034` in their
   approval order. A future step added specifically because scope analysis
   splits or fills a roadmap dependency receives the next unused `EX-NNN` code.
 - A code is never reused or renumbered when work is inserted, removed,
@@ -437,168 +437,182 @@ With application arguments `alpha beta`, expected application stdout is
 | OR-068 | 0.0.110 |  |  | Support `self`. |
 | OR-069 | 0.0.111 |  |  | Support class-object methods written as `def self.name`. |
 | PL-012 | 0.0.112 |  |  | Pass executable ladder [PL-012](#pl-012-call-a-class-object-method): define a class-object method and print its returned String. |
-| OR-070 | 0.0.113 |  |  | Normalize top-level CLI statements into the entry callable. |
-| OR-071 | 0.0.114 |  |  | Verification-only: confirm the callable-name `!` lexical contract established by OR-036 remains active at this integration point; do not add a second suffix syntax. |
-| OR-072 | 0.0.115 |  |  | Make every bang method mutation-capable by language guarantee. |
-| OR-073 | 0.0.116 |  |  | Add `mutable def` for mutation-capable non-bang methods. |
-| OR-074 | 0.0.117 |  |  | Preserve method-mutability metadata in compiled artifacts. |
-| OR-075 | 0.0.118 |  |  | Parse declared fields written as `let @name` or `var @name`. |
-| OR-076 | 0.0.119 |  |  | Add declared-field type contracts. |
-| OR-077 | 0.0.120 |  |  | Add literal field defaults. |
-| OR-078 | 0.0.121 |  |  | Add `public`, `protected`, and `private` member visibility. |
-| OR-079 | 0.0.122 |  |  | Generate public readers, including `name?` for exact Bool fields. |
-| OR-080 | 0.0.123 |  |  | Generate setters for `public writable var` fields. |
-| OR-081 | 0.0.124 |  |  | Parse construction-only `initialize`. |
-| OR-082 | 0.0.125 |  |  | Exclude `initialize` from ordinary method dispatch. |
-| OR-083 | 0.0.126 |  |  | Route normal construction exclusively through `Type.new`. |
-| OR-084 | 0.0.127 |  |  | Synthesize a no-argument initializer when every field has a valid default. |
-| OR-085 | 0.0.128 |  |  | Require every non-nullable field to be initialized on successful construction. |
-| OR-086 | 0.0.129 |  |  | Allow a `let` field to be assigned only once during construction. |
-| OR-087 | 0.0.130 |  |  | Add `autoinitialize`. |
-| OR-088 | 0.0.131 |  |  | Materialize fresh collection defaults for each constructed object. |
-| OR-089 | 0.0.132 |  |  | Let generated initializers accept positional and keyword arguments. |
-| OR-090 | 0.0.133 |  |  | Construct `Counter` correctly from its defaulted `@counts` field. |
-| PL-013 | 0.0.134 |  |  | Pass executable ladder [PL-013](#pl-013-mutate-an-object): construct a counter, call a bang mutator twice, and print the field-backed result. |
-| OR-091 | 0.0.135 |  |  | Make every ordinary parameter addressable by its declared keyword name. |
-| OR-092 | 0.0.136 |  |  | Bind positional arguments left to right. |
-| OR-093 | 0.0.137 |  |  | Bind keyword arguments by name. |
-| OR-094 | 0.0.138 |  |  | Accept keyword arguments in any order. |
-| OR-095 | 0.0.139 |  |  | Reject a positional argument after the first keyword argument. |
-| OR-096 | 0.0.140 |  |  | Diagnose duplicate, missing, and unknown arguments precisely. |
-| OR-097 | 0.0.141 |  |  | Support immutable scalar literal parameter defaults. |
-| OR-098 | 0.0.142 |  |  | Support recursively literal Array, Map, and Set parameter defaults. |
-| OR-099 | 0.0.143 |  |  | Add conditional keyword forwarding with `name?: value`. |
-| OR-100 | 0.0.144 |  |  | Keep explicit `name: nil` distinct from omission through `name?: nil`. |
-| OR-101 | 0.0.145 |  |  | Distinguish dynamic `any` from statically restricted `Object`. |
-| OR-102 | 0.0.146 |  |  | Treat user classes as nominal types. |
-| OR-103 | 0.0.147 |  |  | Parse union contracts written as `A \| B`. |
-| OR-104 | 0.0.148 |  |  | Normalize union contracts. |
-| OR-105 | 0.0.149 |  |  | Define `T?` as `T \| Nil`. |
-| OR-106 | 0.0.150 |  |  | Check statically known call arguments. |
-| OR-107 | 0.0.151 |  |  | Check dynamic call contracts at runtime. |
-| OR-108 | 0.0.152 |  |  | Narrow control flow through `is`. |
-| OR-109 | 0.0.153 |  |  | Add the reserved, non-overridable `nil?` predicate. |
-| OR-110 | 0.0.154 |  |  | Narrow nullable values after `nil?`, including terminating postfix guards. |
-| OR-111 | 0.0.155 |  |  | Parse `const T` reference contracts. |
-| OR-112 | 0.0.156 |  |  | Enforce shallow const receiver access. |
-| OR-113 | 0.0.157 |  |  | Treat ordinary methods as non-mutating by default. |
-| OR-114 | 0.0.158 |  |  | Reject a bang call through a const receiver at compile time. |
-| OR-115 | 0.0.159 |  |  | Raise `MutabilityError` for a dynamically resolved mutable non-bang call through const. |
-| OR-116 | 0.0.160 |  |  | Add `immutable class`. |
-| OR-117 | 0.0.161 |  |  | Make String an immutable class. |
-| OR-118 | 0.0.162 |  |  | Parse applied generic types as `Type[T]`. |
-| OR-119 | 0.0.163 |  |  | Validate generic arity and preserve applied arguments as runtime metadata. |
-| OR-120 | 0.0.164 |  |  | Give invariant applied types distinct identities. |
-| OR-121 | 0.0.165 |  |  | Enforce element contracts for `Array[T]`. |
-| OR-122 | 0.0.166 |  |  | Enforce element contracts for `Set[T]`. |
-| OR-123 | 0.0.167 |  |  | Enforce key and value contracts for `Map[K, V]`. |
-| OR-124 | 0.0.168 |  |  | Add the read projection `out T`. |
-| OR-125 | 0.0.169 |  |  | Support the `const Array[out T]` read-only covariant view. |
-| OR-126 | 0.0.170 |  |  | Implement the target `truthy?` contract. |
-| OR-127 | 0.0.171 |  |  | Implement value-returning short-circuit `&&` and `\|\|`. |
-| OR-128 | 0.0.172 |  |  | Implement nil-only coalescing with `??`. |
-| OR-129 | 0.0.173 |  |  | Evaluate receiver and key exactly once in compound indexed assignment. |
-| EX-005 | 0.0.174 |  |  | Constant-fold eligible literal expressions only after the supported operator set, precedence, and evaluation contracts are established, without changing runtime semantics. |
-| OR-130 | 0.0.175 |  |  | Define comparator blocks through the negative, zero, positive contract. |
-| OR-131 | 0.0.176 |  |  | Add the runtime error-handler stack. |
-| OR-132 | 0.0.177 |  |  | Add the `Error` root class with an immutable message. |
-| OR-133 | 0.0.178 |  |  | Add the `raise` opcode and compiler lowering. |
-| OR-134 | 0.0.179 |  |  | Reject statically known non-Error raised values. |
-| OR-135 | 0.0.180 |  |  | Support one `begin` and `rescue` clause. |
-| OR-136 | 0.0.181 |  |  | Match rescued errors through nominal subtyping. |
-| OR-137 | 0.0.182 |  |  | Support union contracts in `rescue`. |
-| OR-138 | 0.0.183 |  |  | Define the implicit rescue-local `error`. |
-| OR-139 | 0.0.184 |  |  | Support an explicit rescue alias such as `rescue io_error : IOError`. |
-| OR-140 | 0.0.185 |  |  | Test multiple rescue clauses in source order. |
-| OR-141 | 0.0.186 |  |  | Add bare `raise` rethrow inside an active rescue. |
-| OR-142 | 0.0.187 |  |  | Record the handled error automatically as a replacement error's cause. |
-| OR-143 | 0.0.188 |  |  | Support `ensure`. |
-| OR-144 | 0.0.189 |  |  | Unwind correctly through nested blocks and ensure clauses. |
-| OR-145 | 0.0.190 |  |  | Standardize uncaught-Error diagnostics and process status. |
-| OR-146 | 0.0.191 |  |  | Introduce one unambiguous traced heap-object header. |
-| OR-147 | 0.0.192 |  |  | Maintain a registry of allocated heap objects. |
-| OR-148 | 0.0.193 |  |  | Trace VM registers as GC roots. |
-| OR-149 | 0.0.194 |  |  | Trace call frames as GC roots. |
-| OR-150 | 0.0.195 |  |  | Trace globals and class fields as GC roots. |
-| OR-151 | 0.0.196 |  |  | Trace Array elements. |
-| OR-152 | 0.0.197 |  |  | Trace Set elements. |
-| OR-153 | 0.0.198 |  |  | Trace Map keys and values. |
-| OR-154 | 0.0.199 |  |  | Trace closures and captured boxes. |
-| OR-155 | 0.0.200 |  |  | Trace Error objects and cause chains. |
-| OR-156 | 0.0.201 |  |  | Implement the GC mark phase. |
-| OR-157 | 0.0.202 |  |  | Implement the GC sweep phase. |
-| OR-158 | 0.0.203 |  |  | Add a safe allocation-trigger policy. |
-| OR-159 | 0.0.204 |  |  | Collect an unreachable cyclic object graph. |
-| OR-160 | 0.0.205 |  |  | Add a long-running sanitizer-backed memory stress gate. |
-| OR-161 | 0.0.206 |  |  | Add the modern Array literal `[]`. |
-| EX-006 | 0.0.207 |  |  | Define and implement the `for` iteration binder and its lexical scope independently of iterable dispatch and loop lowering. |
-| EX-007 | 0.0.208 |  |  | Define the Modern iterable protocol and lower `for` through it after the block yield/call contract exists, without yet selecting a concrete iterable type. |
-| EX-008 | 0.0.209 |  |  | Make Array the first concrete Modern iterable, with deterministic source-order iteration through the established iterable protocol. |
-| OR-051 | 0.0.210 |  |  | Support `for value in collection`. |
-| OR-162 | 0.0.211 |  |  | Define `{}` as the empty Map literal. |
-| OR-163 | 0.0.212 |  |  | Add non-empty Map literals. |
-| OR-164 | 0.0.213 |  |  | Add non-empty Set literals. |
-| OR-165 | 0.0.214 |  |  | Define `{,}` as the empty Set literal. |
-| OR-166 | 0.0.215 |  |  | Add `Array#shallow_copy`. |
-| OR-167 | 0.0.216 |  |  | Add `Array#shift!`. |
-| OR-168 | 0.0.217 |  |  | Add collection `empty?` and `size`. |
-| OR-169 | 0.0.218 |  |  | Add block-based `any?`. |
-| OR-170 | 0.0.219 |  |  | Add typed Set insertion, uniqueness, and iteration. |
-| OR-171 | 0.0.220 |  |  | Add Map `has?`, indexed getter, and indexed setter. |
-| OR-172 | 0.0.221 |  |  | Add compound Map value assignment. |
-| OR-173 | 0.0.222 |  |  | Add immutable `MapEntry`. |
-| OR-174 | 0.0.223 |  |  | Make `Map#entries` return a fresh mutable snapshot. |
-| OR-175 | 0.0.224 |  |  | Add comparator-block `Array#sort!`. |
-| PL-014 | 0.0.225 |  |  | Pass executable ladder [PL-014](#pl-014-count-values-in-a-collection): count repeated Strings through Array iteration, Map indexing, coalescing, and assignment. |
-| IN-017 | 0.0.226 |  |  | Move public variadic `print` into the standard library after blocks and collection iteration are available: support the required final positional rest parameter and define behavior equivalent to `def print(*args : Object); args.each do |arg|; __sys_print(arg.to_s); end; end`, where `__sys_print` is a private unary runtime primitive. Remove the temporary Modern compiler expansion while preserving zero-, one-, and multi-argument output exactly. |
-| OR-176 | 0.0.227 |  |  | Define the CLI entry source unit and its runtime scope. |
-| OR-177 | 0.0.228 |  |  | Provide const `arguments` and `program_name`. |
-| OR-178 | 0.0.229 |  |  | Provide const `startup_directory`. |
-| OR-179 | 0.0.230 |  |  | Provide a const startup snapshot of `env`. |
-| OR-180 | 0.0.231 |  |  | Provide `stdin`, `stdout`, and `stderr`. |
-| OR-181 | 0.0.232 |  |  | Convert the CLI entry result into process status. |
-| OR-182 | 0.0.233 |  |  | Add immutable lexical `Path`. |
-| OR-183 | 0.0.234 |  |  | Open a file through `File.open(Path)`. |
-| OR-184 | 0.0.235 |  |  | Close block-scoped files on success and error unwinding. |
-| OR-185 | 0.0.236 |  |  | Add `InputStream#each_chunk`. |
-| OR-186 | 0.0.237 |  |  | Add `OutputStream#write` and `puts`. |
-| PL-015 | 0.0.238 |  |  | Pass executable ladder [PL-015](#pl-015-echo-cli-arguments): iterate application arguments and write each one through `stdout.puts`. |
-| OR-187 | 0.0.239 |  |  | Add `PathError` and `IOError`. |
-| OR-188 | 0.0.240 |  |  | Add `BrokenPipeError < IOError` and silent CLI-boundary handling. |
-| OR-189 | 0.0.241 |  |  | Add dynamic `current_directory`. |
-| OR-190 | 0.0.242 |  |  | Freeze the exact wordfreq help text as a golden result. |
-| OR-191 | 0.0.243 |  |  | Select an external Unicode provider and pin its data version. |
-| OR-192 | 0.0.244 |  |  | Materialize a bounded Unicode adapter through a lower Ring. |
-| OR-193 | 0.0.245 |  |  | Pass byte chunks without first converting them to String. |
-| OR-194 | 0.0.246 |  |  | Add `UTF8.strict_decoder`. |
-| OR-195 | 0.0.247 |  |  | Add the decoder `push!` and `process do` lifecycle. |
-| OR-196 | 0.0.248 |  |  | Raise `UTF8DecodeError` for malformed or incomplete input. |
-| OR-197 | 0.0.249 |  |  | Decode characters split across input chunks. |
-| OR-198 | 0.0.250 |  |  | Add an explicit Unicode-scalar view of String. |
-| OR-199 | 0.0.251 |  |  | Iterate String by extended-grapheme-cluster Character values. |
-| OR-200 | 0.0.252 |  |  | Add `Character#letter?` and `Character#number?`. |
-| OR-201 | 0.0.253 |  |  | Add the default Unicode word segmenter. |
-| OR-202 | 0.0.254 |  |  | Preserve word segmentation across decoded chunk boundaries. |
-| OR-203 | 0.0.255 |  |  | Flush the final word segment correctly. |
-| OR-204 | 0.0.256 |  |  | Add `String#normalized_casefold`. |
-| OR-205 | 0.0.257 |  |  | Add locale-independent `compare_unicode_scalars`. |
-| IN-018 | 0.0.258 |  |  | Add Dab Modern support to the public site's syntax highlighter, register the `dab` fenced-code language, and render the canonical public program with ```` ```dab ```` instead of ```` ```ruby ````. |
-| OR-206 | 0.0.259 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
-| OR-207 | 0.0.260 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
-| OR-208 | 0.0.261 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
-| OR-209 | 0.0.262 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
-| OR-210 | 0.0.263 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
-| OR-211 | 0.0.264 |  |  | Preserve the default top limit through conditional keyword forwarding. |
-| OR-212 | 0.0.265 |  |  | Aggregate standard input and multiple files into one result. |
-| OR-213 | 0.0.266 |  |  | Process every source incrementally through `Counter`. |
-| OR-214 | 0.0.267 |  |  | Count normalized segments through Map and compound assignment. |
-| OR-215 | 0.0.268 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
-| OR-216 | 0.0.269 |  |  | Exit successfully on help without opening input or initializing Unicode. |
-| OR-217 | 0.0.270 |  |  | Implement usage, input, output, and cause-chain error behavior. |
-| OR-218 | 0.0.271 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
-| OR-219 | 0.0.272 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
-| IN-019 | 0.0.273 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
-| OR-220 | 0.0.274 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
+| EX-021 | 0.0.113 |  |  | Synthesize one bounded implicit CLI entry callable from non-declaration top-level statements in the designated entry source unit, without top-level bindings, explicit-main coexistence, or multi-unit semantics. |
+| EX-022 | 0.0.114 |  |  | Define the collision and precedence policy between the implicit CLI entry, an explicit `main`, manifest-selected entrypoints, and reserved generated symbols. |
+| EX-023 | 0.0.115 |  |  | Define top-level `let` and `var` binding initialization, scope, capture, persistence, and teardown within the designated implicit CLI entry. |
+| EX-024 | 0.0.116 |  |  | Define designated-entry selection, declaration resolution, execution order, transactionality, and binding/object lifetime across multiple source units. |
+| OR-070 | 0.0.117 |  |  | Normalize top-level CLI statements into the entry callable. |
+| OR-071 | 0.0.118 |  |  | Verification-only: confirm the callable-name `!` lexical contract established by OR-036 remains active at this integration point; do not add a second suffix syntax. |
+| OR-073 | 0.0.119 |  |  | Add `mutable def` for mutation-capable non-bang methods. |
+| OR-074 | 0.0.120 |  |  | Preserve method-mutability metadata in compiled artifacts. |
+| OR-075 | 0.0.121 |  |  | Parse declared fields written as `let @name` or `var @name`. |
+| EX-026 | 0.0.122 |  |  | Store each declared field's type contract in class layout, compiler metadata, reflection, and artifacts without yet enforcing reads, writes, or construction completeness. |
+| EX-027 | 0.0.123 |  |  | Enforce declared-field read and assignment contracts, including assignability, receiver access, and provably invalid uninitialized reads, without completing constructor-path analysis. |
+| EX-028 | 0.0.124 |  |  | Parse, type-check, and store literal field defaults as immutable declaration metadata without applying them during object construction. |
+| EX-029 | 0.0.125 |  |  | Add per-declaration `public`, `protected`, and `private` syntax plus visibility metadata without enforcing access. |
+| EX-030 | 0.0.126 |  |  | Enforce private member access, inheritance visibility, generated-member access, and diagnostics. |
+| EX-031 | 0.0.127 |  |  | Enforce protected member access through the exact subclass, receiver, inheritance, and generated-member rules. |
+| OR-078 | 0.0.128 |  |  | Add `public`, `protected`, and `private` member visibility. |
+| EX-032 | 0.0.129 |  |  | Generate ordinary field readers with the declared return contract and visibility, without Bool-specific naming or unresolved-selector acceptance. |
+| EX-033 | 0.0.130 |  |  | Generate exact-Bool predicate readers with the `name?` selector while keeping nullable Bool, `any`, and other contracts on the ordinary reader name. |
+| EX-034 | 0.0.131 |  |  | Validate generated reader selectors against declared, inherited, overridden, and other generated methods, rejecting collisions instead of overloading. |
+| OR-079 | 0.0.132 |  |  | Generate public readers, including `name?` for exact Bool fields. |
+| OR-080 | 0.0.133 |  |  | Generate setters for `public writable var` fields. |
+| OR-081 | 0.0.134 |  |  | Parse construction-only `initialize`. |
+| OR-082 | 0.0.135 |  |  | Exclude `initialize` from ordinary method dispatch. |
+| OR-083 | 0.0.136 |  |  | Route normal construction exclusively through `Type.new`. |
+| OR-084 | 0.0.137 |  |  | Synthesize a no-argument initializer when every field has a valid default. |
+| OR-077 | 0.0.138 |  |  | Add literal field defaults. |
+| OR-085 | 0.0.139 |  |  | Require every non-nullable field to be initialized on successful construction. |
+| OR-076 | 0.0.140 |  |  | Add declared-field type contracts. |
+| OR-086 | 0.0.141 |  |  | Allow a `let` field to be assigned only once during construction. |
+| OR-087 | 0.0.142 |  |  | Add `autoinitialize`. |
+| OR-088 | 0.0.143 |  |  | Materialize fresh collection defaults for each constructed object. |
+| OR-089 | 0.0.144 |  |  | Let generated initializers accept positional and keyword arguments. |
+| OR-090 | 0.0.145 |  |  | Construct `Counter` correctly from its defaulted `@counts` field. |
+| PL-013 | 0.0.146 |  |  | Pass executable ladder [PL-013](#pl-013-mutate-an-object): construct a counter, call a bang mutator twice, and print the field-backed result. |
+| OR-091 | 0.0.147 |  |  | Make every ordinary parameter addressable by its declared keyword name. |
+| OR-092 | 0.0.148 |  |  | Bind positional arguments left to right. |
+| OR-093 | 0.0.149 |  |  | Bind keyword arguments by name. |
+| OR-094 | 0.0.150 |  |  | Accept keyword arguments in any order. |
+| OR-095 | 0.0.151 |  |  | Reject a positional argument after the first keyword argument. |
+| OR-096 | 0.0.152 |  |  | Diagnose duplicate, missing, and unknown arguments precisely. |
+| OR-097 | 0.0.153 |  |  | Support immutable scalar literal parameter defaults. |
+| OR-098 | 0.0.154 |  |  | Support recursively literal Array, Map, and Set parameter defaults. |
+| OR-099 | 0.0.155 |  |  | Add conditional keyword forwarding with `name?: value`. |
+| OR-100 | 0.0.156 |  |  | Keep explicit `name: nil` distinct from omission through `name?: nil`. |
+| OR-101 | 0.0.157 |  |  | Distinguish dynamic `any` from statically restricted `Object`. |
+| OR-102 | 0.0.158 |  |  | Treat user classes as nominal types. |
+| OR-103 | 0.0.159 |  |  | Parse union contracts written as `A \| B`. |
+| OR-104 | 0.0.160 |  |  | Normalize union contracts. |
+| OR-105 | 0.0.161 |  |  | Define `T?` as `T \| Nil`. |
+| OR-106 | 0.0.162 |  |  | Check statically known call arguments. |
+| OR-107 | 0.0.163 |  |  | Check dynamic call contracts at runtime. |
+| OR-108 | 0.0.164 |  |  | Narrow control flow through `is`. |
+| OR-109 | 0.0.165 |  |  | Add the reserved, non-overridable `nil?` predicate. |
+| OR-110 | 0.0.166 |  |  | Narrow nullable values after `nil?`, including terminating postfix guards. |
+| OR-111 | 0.0.167 |  |  | Parse `const T` reference contracts. |
+| OR-112 | 0.0.168 |  |  | Enforce shallow const receiver access. |
+| OR-113 | 0.0.169 |  |  | Treat ordinary methods as non-mutating by default. |
+| OR-114 | 0.0.170 |  |  | Reject a bang call through a const receiver at compile time. |
+| EX-025 | 0.0.171 |  |  | Enforce method-mutability compatibility across overrides and protocol requirements using the preserved metadata, without performing dynamic runtime enforcement. |
+| OR-115 | 0.0.172 |  |  | Raise `MutabilityError` for a dynamically resolved mutable non-bang call through const. |
+| OR-072 | 0.0.173 |  |  | Make every bang method mutation-capable by language guarantee. |
+| OR-116 | 0.0.174 |  |  | Add `immutable class`. |
+| OR-117 | 0.0.175 |  |  | Make String an immutable class. |
+| OR-118 | 0.0.176 |  |  | Parse applied generic types as `Type[T]`. |
+| OR-119 | 0.0.177 |  |  | Validate generic arity and preserve applied arguments as runtime metadata. |
+| OR-120 | 0.0.178 |  |  | Give invariant applied types distinct identities. |
+| OR-121 | 0.0.179 |  |  | Enforce element contracts for `Array[T]`. |
+| OR-122 | 0.0.180 |  |  | Enforce element contracts for `Set[T]`. |
+| OR-123 | 0.0.181 |  |  | Enforce key and value contracts for `Map[K, V]`. |
+| OR-124 | 0.0.182 |  |  | Add the read projection `out T`. |
+| OR-125 | 0.0.183 |  |  | Support the `const Array[out T]` read-only covariant view. |
+| OR-126 | 0.0.184 |  |  | Implement the target `truthy?` contract. |
+| OR-127 | 0.0.185 |  |  | Implement value-returning short-circuit `&&` and `\|\|`. |
+| OR-128 | 0.0.186 |  |  | Implement nil-only coalescing with `??`. |
+| OR-129 | 0.0.187 |  |  | Evaluate receiver and key exactly once in compound indexed assignment. |
+| EX-005 | 0.0.188 |  |  | Constant-fold eligible literal expressions only after the supported operator set, precedence, and evaluation contracts are established, without changing runtime semantics. |
+| OR-130 | 0.0.189 |  |  | Define comparator blocks through the negative, zero, positive contract. |
+| OR-131 | 0.0.190 |  |  | Add the runtime error-handler stack. |
+| OR-132 | 0.0.191 |  |  | Add the `Error` root class with an immutable message. |
+| OR-133 | 0.0.192 |  |  | Add the `raise` opcode and compiler lowering. |
+| OR-134 | 0.0.193 |  |  | Reject statically known non-Error raised values. |
+| OR-135 | 0.0.194 |  |  | Support one `begin` and `rescue` clause. |
+| OR-136 | 0.0.195 |  |  | Match rescued errors through nominal subtyping. |
+| OR-137 | 0.0.196 |  |  | Support union contracts in `rescue`. |
+| OR-138 | 0.0.197 |  |  | Define the implicit rescue-local `error`. |
+| OR-139 | 0.0.198 |  |  | Support an explicit rescue alias such as `rescue io_error : IOError`. |
+| OR-140 | 0.0.199 |  |  | Test multiple rescue clauses in source order. |
+| OR-141 | 0.0.200 |  |  | Add bare `raise` rethrow inside an active rescue. |
+| OR-142 | 0.0.201 |  |  | Record the handled error automatically as a replacement error's cause. |
+| OR-143 | 0.0.202 |  |  | Support `ensure`. |
+| OR-144 | 0.0.203 |  |  | Unwind correctly through nested blocks and ensure clauses. |
+| OR-145 | 0.0.204 |  |  | Standardize uncaught-Error diagnostics and process status. |
+| OR-146 | 0.0.205 |  |  | Introduce one unambiguous traced heap-object header. |
+| OR-147 | 0.0.206 |  |  | Maintain a registry of allocated heap objects. |
+| OR-148 | 0.0.207 |  |  | Trace VM registers as GC roots. |
+| OR-149 | 0.0.208 |  |  | Trace call frames as GC roots. |
+| OR-150 | 0.0.209 |  |  | Trace globals and class fields as GC roots. |
+| OR-151 | 0.0.210 |  |  | Trace Array elements. |
+| OR-152 | 0.0.211 |  |  | Trace Set elements. |
+| OR-153 | 0.0.212 |  |  | Trace Map keys and values. |
+| OR-154 | 0.0.213 |  |  | Trace closures and captured boxes. |
+| OR-155 | 0.0.214 |  |  | Trace Error objects and cause chains. |
+| OR-156 | 0.0.215 |  |  | Implement the GC mark phase. |
+| OR-157 | 0.0.216 |  |  | Implement the GC sweep phase. |
+| OR-158 | 0.0.217 |  |  | Add a safe allocation-trigger policy. |
+| OR-159 | 0.0.218 |  |  | Collect an unreachable cyclic object graph. |
+| OR-160 | 0.0.219 |  |  | Add a long-running sanitizer-backed memory stress gate. |
+| OR-161 | 0.0.220 |  |  | Add the modern Array literal `[]`. |
+| EX-006 | 0.0.221 |  |  | Define and implement the `for` iteration binder and its lexical scope independently of iterable dispatch and loop lowering. |
+| EX-007 | 0.0.222 |  |  | Define the Modern iterable protocol and lower `for` through it after the block yield/call contract exists, without yet selecting a concrete iterable type. |
+| EX-008 | 0.0.223 |  |  | Make Array the first concrete Modern iterable, with deterministic source-order iteration through the established iterable protocol. |
+| OR-051 | 0.0.224 |  |  | Support `for value in collection`. |
+| OR-162 | 0.0.225 |  |  | Define `{}` as the empty Map literal. |
+| OR-163 | 0.0.226 |  |  | Add non-empty Map literals. |
+| OR-164 | 0.0.227 |  |  | Add non-empty Set literals. |
+| OR-165 | 0.0.228 |  |  | Define `{,}` as the empty Set literal. |
+| OR-166 | 0.0.229 |  |  | Add `Array#shallow_copy`. |
+| OR-167 | 0.0.230 |  |  | Add `Array#shift!`. |
+| OR-168 | 0.0.231 |  |  | Add collection `empty?` and `size`. |
+| OR-169 | 0.0.232 |  |  | Add block-based `any?`. |
+| OR-170 | 0.0.233 |  |  | Add typed Set insertion, uniqueness, and iteration. |
+| OR-171 | 0.0.234 |  |  | Add Map `has?`, indexed getter, and indexed setter. |
+| OR-172 | 0.0.235 |  |  | Add compound Map value assignment. |
+| OR-173 | 0.0.236 |  |  | Add immutable `MapEntry`. |
+| OR-174 | 0.0.237 |  |  | Make `Map#entries` return a fresh mutable snapshot. |
+| OR-175 | 0.0.238 |  |  | Add comparator-block `Array#sort!`. |
+| PL-014 | 0.0.239 |  |  | Pass executable ladder [PL-014](#pl-014-count-values-in-a-collection): count repeated Strings through Array iteration, Map indexing, coalescing, and assignment. |
+| IN-017 | 0.0.240 |  |  | Move public variadic `print` into the standard library after blocks and collection iteration are available: support the required final positional rest parameter and define behavior equivalent to `def print(*args : Object); args.each do |arg|; __sys_print(arg.to_s); end; end`, where `__sys_print` is a private unary runtime primitive. Remove the temporary Modern compiler expansion while preserving zero-, one-, and multi-argument output exactly. |
+| OR-176 | 0.0.241 |  |  | Define the CLI entry source unit and its runtime scope. |
+| OR-177 | 0.0.242 |  |  | Provide const `arguments` and `program_name`. |
+| OR-178 | 0.0.243 |  |  | Provide const `startup_directory`. |
+| OR-179 | 0.0.244 |  |  | Provide a const startup snapshot of `env`. |
+| OR-180 | 0.0.245 |  |  | Provide `stdin`, `stdout`, and `stderr`. |
+| OR-181 | 0.0.246 |  |  | Convert the CLI entry result into process status. |
+| OR-182 | 0.0.247 |  |  | Add immutable lexical `Path`. |
+| OR-183 | 0.0.248 |  |  | Open a file through `File.open(Path)`. |
+| OR-184 | 0.0.249 |  |  | Close block-scoped files on success and error unwinding. |
+| OR-185 | 0.0.250 |  |  | Add `InputStream#each_chunk`. |
+| OR-186 | 0.0.251 |  |  | Add `OutputStream#write` and `puts`. |
+| PL-015 | 0.0.252 |  |  | Pass executable ladder [PL-015](#pl-015-echo-cli-arguments): iterate application arguments and write each one through `stdout.puts`. |
+| OR-187 | 0.0.253 |  |  | Add `PathError` and `IOError`. |
+| OR-188 | 0.0.254 |  |  | Add `BrokenPipeError < IOError` and silent CLI-boundary handling. |
+| OR-189 | 0.0.255 |  |  | Add dynamic `current_directory`. |
+| OR-190 | 0.0.256 |  |  | Freeze the exact wordfreq help text as a golden result. |
+| OR-191 | 0.0.257 |  |  | Select an external Unicode provider and pin its data version. |
+| OR-192 | 0.0.258 |  |  | Materialize a bounded Unicode adapter through a lower Ring. |
+| OR-193 | 0.0.259 |  |  | Pass byte chunks without first converting them to String. |
+| OR-194 | 0.0.260 |  |  | Add `UTF8.strict_decoder`. |
+| OR-195 | 0.0.261 |  |  | Add the decoder `push!` and `process do` lifecycle. |
+| OR-196 | 0.0.262 |  |  | Raise `UTF8DecodeError` for malformed or incomplete input. |
+| OR-197 | 0.0.263 |  |  | Decode characters split across input chunks. |
+| OR-198 | 0.0.264 |  |  | Add an explicit Unicode-scalar view of String. |
+| OR-199 | 0.0.265 |  |  | Iterate String by extended-grapheme-cluster Character values. |
+| OR-200 | 0.0.266 |  |  | Add `Character#letter?` and `Character#number?`. |
+| OR-201 | 0.0.267 |  |  | Add the default Unicode word segmenter. |
+| OR-202 | 0.0.268 |  |  | Preserve word segmentation across decoded chunk boundaries. |
+| OR-203 | 0.0.269 |  |  | Flush the final word segment correctly. |
+| OR-204 | 0.0.270 |  |  | Add `String#normalized_casefold`. |
+| OR-205 | 0.0.271 |  |  | Add locale-independent `compare_unicode_scalars`. |
+| IN-018 | 0.0.272 |  |  | Add Dab Modern support to the public site's syntax highlighter, register the `dab` fenced-code language, and render the canonical public program with ```` ```dab ```` instead of ```` ```ruby ````. |
+| OR-206 | 0.0.273 |  |  | Parse the complete recorded `wordfreq.dabm` source. |
+| OR-207 | 0.0.274 |  |  | Pass unit contracts for `CommandLine` and `CommandLineParser`. |
+| OR-208 | 0.0.275 |  |  | Implement all `--top`, `-n`, duplicate, and invalid-value behavior. |
+| OR-209 | 0.0.276 |  |  | Implement the confirmed `-` and `--` source-selection behavior. |
+| OR-210 | 0.0.277 |  |  | Deduplicate selected sources through Set exactly as the recorded program specifies. |
+| OR-211 | 0.0.278 |  |  | Preserve the default top limit through conditional keyword forwarding. |
+| OR-212 | 0.0.279 |  |  | Aggregate standard input and multiple files into one result. |
+| OR-213 | 0.0.280 |  |  | Process every source incrementally through `Counter`. |
+| OR-214 | 0.0.281 |  |  | Count normalized segments through Map and compound assignment. |
+| OR-215 | 0.0.282 |  |  | Sort by descending count and ascending Unicode scalar sequence. |
+| OR-216 | 0.0.283 |  |  | Exit successfully on help without opening input or initializing Unicode. |
+| OR-217 | 0.0.284 |  |  | Implement usage, input, output, and cause-chain error behavior. |
+| OR-218 | 0.0.285 |  |  | Guarantee all-or-nothing result output and silent broken-pipe termination. |
+| OR-219 | 0.0.286 |  |  | Pass large-input, chunk-boundary, invalid-UTF-8, and inherited legacy regression gates. |
+| IN-019 | 0.0.287 |  |  | Add a simple application bundler that combines a compiled Dab program image with the native VM into one directly runnable executable per supported target, requiring no Dab toolchain or runtime installation and no non-system runtime libraries except application-declared FFI dependencies. |
+| OR-220 | 0.0.288 |  |  | Ship installable wordfreq through the application bundler with one reproducible build-and-run command and the final release gate. |
 | OR-221 | 0.1.0 |  |  | Promote the verified implementation without changing the recorded wordfreq source or its behavior. |
 
 ## Explicitly deferred beyond 0.1

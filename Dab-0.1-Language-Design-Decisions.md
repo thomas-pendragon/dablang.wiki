@@ -839,6 +839,95 @@ operator, control flow, class, broader call/member syntax, opcode, assembler,
 bytecode schema, VM, disassembler, stdlib, FFI, Legacy, or trust-boundary change
 belongs to this contract.
 
+### Incremental Modern fixed-local contract for Dab 0.0.54
+
+The owner selected R41 Option B. Modern gains contextual fixed local bindings,
+not a global `let` keyword and not a general expression grammar:
+
+```text
+let_binding := "let" ASCII_SPACE identifier horizontal_ws* "=" horizontal_ws* literal body_item_separator
+horizontal_ws := ASCII space | TAB
+literal := the existing Nil, Boolean, integer, or String literal
+body_item_separator := LF | semicolon | line_comment
+call_argument := existing accepted argument | earlier_local_reference
+```
+
+`let` is recognized as binding syntax only at a Modern function-body item
+start when immediately followed by the required ASCII space. It remains an
+ordinary callable identifier elsewhere, preserving declarations and calls such
+as `def let()` and `let()`. Binding names use current base identifiers; current
+scanner keywords `def`, `end`, `nil`, `true`, and `false` are not valid binding
+names. The existing P01 LF-line-start ASCII indentation rule applies before a
+binding. Tabs, CR/CRLF, top-level indentation, trailing whitespace, and every
+other closed whitespace boundary remain unchanged.
+
+An initializer is exactly one already implemented literal and is evaluated
+once in source order. The binding is visible only after its initializer and
+through the end of the same flat function. There is no hoisting, cross-function
+visibility, nested scope, rebinding, assignment, or object freezing. A bare
+local reference is accepted only as an argument of an already implemented
+direct call; it is not a general expression, receiver, body item, initializer,
+return value, operator operand, member-chain component, or top-level form.
+
+A second binding with the same name in one function is rejected at the second
+full name span. A binding whose name collides with a parameter of the same
+function is also rejected at the binding name. Separate functions may reuse a
+local name. A local may have the same spelling as a same-document function,
+builtin, or lower-Ring callable; bare identifier arguments resolve to the local,
+while call syntax continues to resolve through the existing callable rules.
+Local names never participate in Ring callable collision lookup.
+
+The binding's public metadata remains dynamic/Object. The compiler may retain
+the initializer literal's existing precise type only for the already
+implemented same-document call preflight; this is bounded flow information,
+not general inference, a declared type, a non-null guarantee, or a conversion
+rule. Existing target/capability/arity checking remains authoritative. Any
+`print` call containing a local reference must contain exactly one total
+argument; the temporary literal-only multi-print lowering is not extended to
+locals. `puts` remains unary. Existing type-mismatch diagnostics use the full
+local-reference identifier span.
+
+The implementation uses immutable Modern binding/reference wrappers and lowers
+in source order through the existing `DabNodeDefineLocalVar` and
+`DabNodeLocalVar` machinery. No local opcode, bytecode field, VM metadata,
+Ring, assembler, disassembler, formatter, FFI, or native runtime change is
+authorized. Initializer and binding/reference source parts retain byte-based
+half-open spans; indentation remains omitted under the 0.0.53 contract.
+
+The compiler parses the complete Modern document and validates local scope,
+duplicate names, parameter collisions, and read-before-use before opening a
+lower Ring. It then loads Rings, performs existing declaration and call
+preflight in source order, and only then lowers or mutates the upper unit.
+Outer target/capability and arity checks retain precedence over argument checks;
+arguments are checked left to right. Any failure remains one source-attributed
+diagnostic, status 2, empty stdout, and no partial assembly or upper-unit
+mutation.
+
+Dedicated R41 diagnostics are emitted only after a contextual binding prefix
+is proven: missing required space, binding name, `=`, literal initializer,
+body-item separator, duplicate binding, and parameter collision. Unknown or
+read-before local identifiers remain on the generic Modern fallback at the full
+identifier span. `var`, reassignment, type annotations, nonliteral
+initializers, and every deferred expression retain their existing closed
+boundary. Present tokens own their full scanner spans, missing EOF tokens are
+zero-width, and CR/CRLF retain their full separator spans.
+
+Primary evidence is sequential `.dabmtest` coverage, including a noncanonical
+R41 positive with multiple literal bindings, unary local prints, and a typed
+same-document call; contextual `def let()`/`let()` compatibility; duplicate
+and parameter-collision failures; read-before generic attribution;
+local-containing multi-print rejection; and bounded `var`, reassignment,
+annotation, nonliteral, whitespace, and CRLF negatives. RSpec is supplementary
+for immutable AST/source parts, literal-flow types, cross-function scope,
+callable/Ring collisions, exact spans, precedence, and transactionality.
+
+P02 remains a separate VERSION 0.0.55 ladder row with its exact canonical
+sequential fixture and runtime evidence even if this contract incidentally
+makes the P02 source executable. R41 must not claim P02 completion. `var`,
+reassignment, typed locals, general expressions, operators, control flow,
+return-value work, nested new calls/members, classes/fields, formatter redesign,
+and all later roadmap rows remain deferred.
+
 
 Example:
 

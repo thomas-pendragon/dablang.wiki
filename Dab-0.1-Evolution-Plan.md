@@ -40,14 +40,18 @@ the longer `0.x` direction. They are not all prerequisites for `0.1.0`.
 ## Version and tracking rules
 
 - `Code` is the immutable identifier assigned to every roadmap row. Codes use
-  three stable namespaces: `OR-NNN` for the initial roadmap, `PL-NNN` for the
-  executable program ladder, and `IN-NNN` for every other inserted row.
+  four stable namespaces: `OR-NNN` for the initial roadmap, `PL-NNN` for the
+  executable program ladder, `IN-NNN` for ordinary inserted work, and `EX-NNN`
+  for extra steps introduced by roadmap scope analysis.
 - Initial implementation steps `1`–`220` map to `OR-001`–`OR-220`; the final
   `0.1.0` promotion is `OR-221`.
 - The fifteen executable program milestones use `PL-001`–`PL-015`.
-- Existing non-program insertions are assigned `IN-001`–`IN-023` in their
-  roadmap insertion order. A future non-program insertion receives the next
+- Existing ordinary non-program insertions are assigned `IN-001`–`IN-019` in
+  their roadmap insertion order. A future ordinary insertion receives the next
   unused `IN-NNN` code even when its delivery version is placed earlier.
+- Existing scope-analysis expansions are assigned `EX-001`–`EX-004` in their
+  approval order. A future step added specifically because scope analysis
+  splits or fills a roadmap dependency receives the next unused `EX-NNN` code.
 - A code is never reused or renumbered when work is inserted, removed,
   deferred, delivered, or reordered. The em dash is no longer an identifier.
 - `Version` records the planned delivery version. It may move before delivery
@@ -381,13 +385,13 @@ With application arguments `alpha beta`, expected application stdout is
 | OR-043 | 0.0.58 |  |  | Add colon-form local type annotations. |
 | PL-004 | 0.0.59 |  |  | Pass executable ladder [PL-004](#pl-004-use-a-typed-local): bind and print a `String`-typed local. |
 | OR-044 | 0.0.60 |  |  | Diagnose reassignment to a `let` binding. |
-| IN-020 | 0.0.61 |  |  | Add bare `return` as an immediate exit from the innermost Modern function, producing `nil`, without adding a returned-value expression. |
-| IN-021 | 0.0.62 |  |  | Add `return value` for the existing Modern value subset and check each explicit returned value against the function's declared return contract. |
+| EX-001 | 0.0.61 |  |  | Add bare `return` as an immediate exit from the innermost Modern function, producing `nil`, without adding a returned-value expression. |
+| EX-002 | 0.0.62 |  |  | Add `return value` for the existing Modern value subset and check each explicit returned value against the function's declared return contract. |
 | OR-045 | 0.0.63 |  |  | Support value-returning and bare `return`. |
-| IN-022 | 0.0.64 |  |  | Allow a same-document ordinary-call result to be produced and consumed as a one-level value or ordinary-call argument without admitting general expression nesting. |
+| EX-003 | 0.0.64 |  |  | Allow a same-document ordinary-call result to be produced and consumed as a one-level value or ordinary-call argument without admitting general expression nesting. |
 | PL-005 | 0.0.65 |  |  | Pass executable ladder [PL-005](#pl-005-print-a-returned-call-value): return a String from a helper and print the nested call result. |
 | IN-013 | 0.0.66 |  |  | Add simple Ruby-style String interpolation with `#{...}` for a separately bounded expression and text-conversion subset. |
-| IN-023 | 0.0.67 |  |  | Allow earlier function parameters to be referenced in existing Modern value slots without admitting general expressions, receivers, assignment, or new call forms. |
+| EX-004 | 0.0.67 |  |  | Allow earlier function parameters to be referenced in existing Modern value slots without admitting general expressions, receivers, assignment, or new call forms. |
 | PL-006 | 0.0.68 |  |  | Pass executable ladder [PL-006](#pl-006-interpolate-a-parameter): interpolate a typed parameter in a returned greeting and print it. |
 | IN-014 | 0.0.69 |  |  | Constant-fold eligible literal expressions and String interpolation without changing runtime semantics. |
 | OR-046 | 0.0.70 |  |  | Support `if`, `else`, and `end`. |

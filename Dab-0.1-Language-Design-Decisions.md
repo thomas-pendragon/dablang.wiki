@@ -205,7 +205,7 @@ defined by this contract.
 
 ### Incremental callable-suffix lexical contract for Dab 0.0.45
 
-The owner selected the bounded contextual-token alternative for Original #36.
+The owner selected the bounded contextual-token alternative for OR-036.
 This row establishes lexical infrastructure for callable names ending in `?`
 or `!`; it does not activate general Modern declarations, calls, or selectors,
 and therefore accepts no new complete Modern program by itself.
@@ -241,9 +241,9 @@ standalone `!` operator forms, symbols, formatting, assembly, bytecode, and VM
 dispatch, remains byte-for-byte unchanged and is not a template for broader
 Modern identifiers.
 
-Immutable Original #71 remains in the evolution plan as a verification-only
+Immutable OR-071 remains in the evolution plan as a verification-only
 integration row: it confirms the `!` callable-name lexical contract established
-by Original #36 is still active and adds no second suffix syntax. Original #72
+by OR-036 is still active and adds no second suffix syntax. OR-072
 continues to own any future bang/mutation semantic guarantee. Neither original
 number is deleted or renumbered.
 
@@ -802,7 +802,7 @@ decision rather than an incidental side effect.
 
 ### Modern function-body indentation contract for Dab 0.0.53
 
-The owner selected P01 Option B. Inside a Modern `def ... end` body only, the
+The owner selected PL-001 Option B. Inside a Modern `def ... end` body only, the
 parser consumes zero or more ASCII space bytes immediately after an LF line
 boundary and before an existing body item, line comment, blank LF, or closing
 `end`. This applies to the first body line after an LF header separator and to
@@ -821,18 +821,18 @@ diagnostic precedence, spans, transactionality, declaration ordering, call
 resolution, implicit Nil, and lowering contracts begin at the real token and
 remain unchanged. Consequently, still-unsupported indented syntax now reports
 at its first actual token rather than at the first ignored space. In particular,
-P02 `let` remains the generic unsupported Modern syntax, but its location moves
+PL-002 `let` remains the generic unsupported Modern syntax, but its location moves
 to the `let` token. This diagnostic-location change is intentional.
 
 Primary evidence is the next sequential core fixture 0056 containing the exact
-canonical P01 source: `emit()` prints `hello\n`, `main()` calls `emit()`, and
+canonical PL-001 source: `emit()` prints `hello\n`, `main()` calls `emit()`, and
 the normal Modern harness must compile, assemble, and execute it with exact
 application stdout `hello\n`. The assembly must retain exact emit/main symbols,
 unary print, `CALL RNIL`, and implicit `RETURN RNIL` for both functions.
 Focused negative core evidence must keep tab-indented and top-level-indented
 forms rejected. RSpec is supplementary for comments, blank lines, indented
 `end`, semicolon/trailing-space containment, spans, source-order identity,
-collisions, arity, transactionality, and the P02 boundary.
+collisions, arity, transactionality, and the PL-002 boundary.
 
 No parameter/body-reference expansion, binding, result use, return statement,
 operator, control flow, class, broader call/member syntax, opcode, assembler,
@@ -857,7 +857,7 @@ start when immediately followed by the required ASCII space. It remains an
 ordinary callable identifier elsewhere, preserving declarations and calls such
 as `def let()` and `let()`. Binding names use current base identifiers; current
 scanner keywords `def`, `end`, `nil`, `true`, and `false` are not valid binding
-names. The existing P01 LF-line-start ASCII indentation rule applies before a
+names. The existing PL-001 LF-line-start ASCII indentation rule applies before a
 binding. Tabs, CR/CRLF, top-level indentation, trailing whitespace, and every
 other closed whitespace boundary remain unchanged.
 
@@ -921,9 +921,9 @@ annotation, nonliteral, whitespace, and CRLF negatives. RSpec is supplementary
 for immutable AST/source parts, literal-flow types, cross-function scope,
 callable/Ring collisions, exact spans, precedence, and transactionality.
 
-P02 remains a separate VERSION 0.0.55 ladder row with its exact canonical
+PL-002 remains a separate VERSION 0.0.55 ladder row with its exact canonical
 sequential fixture and runtime evidence even if this contract incidentally
-makes the P02 source executable. R41 must not claim P02 completion. `var`,
+makes the PL-002 source executable. R41 must not claim PL-002 completion. `var`,
 reassignment, typed locals, general expressions, operators, control flow,
 return-value work, nested new calls/members, classes/fields, formatter redesign,
 and all later roadmap rows remain deferred.
@@ -948,7 +948,7 @@ declaration through the end of the same flat function. Reassignment is accepted
 only for an earlier `var` in that function. Unknown and read-before targets,
 assignment to a fixed `let`, `==`, and every other deferred assignment-like form
 remain on the existing generic Modern fallback at the full target identifier;
-Original #44 retains ownership of a dedicated fixed-`let` diagnostic.
+OR-044 retains ownership of a dedicated fixed-`let` diagnostic.
 
 The existing R41 collision policy extends uniformly across `let` and `var`:
 a second local declaration with the same name and a local colliding with a
@@ -996,7 +996,7 @@ Dedicated diagnostics are emitted only after their production is proven:
 
 Present tokens own full byte-based half-open spans; missing EOF tokens are
 zero-width; CR/CRLF retain full separator spans. Nonliteral right-hand sides
-remain generic at the first offending token. The existing P01 LF-line-start
+remain generic at the first offending token. The existing PL-001 LF-line-start
 ASCII indentation rule applies; its closed TAB, CR/CRLF, top-level, same-line,
 and trailing-space boundaries remain unchanged.
 
@@ -1010,7 +1010,7 @@ mutable-declaration evidence; 0066 continues to prove generic rejection of fixed
 all literal kinds and type changes, latest-write flow, collision/scope policy,
 diagnostic spans and precedence, transactionality, source parts, and SSA reuse.
 
-P03 remains a separate VERSION 0.0.57 ladder completion with its exact canonical
+PL-003 remains a separate VERSION 0.0.57 ladder completion with its exact canonical
 fixture. Typed locals, local/member/call right-hand values, standalone reads,
 receivers, nested/general expressions, operators, control flow, returns,
 classes/fields, formatter work, and all later rows remain deferred.

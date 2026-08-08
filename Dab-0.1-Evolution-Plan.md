@@ -365,12 +365,12 @@ With application arguments `alpha beta`, expected application stdout is
 | 39 | 0.0.48 | 2026-08-07 | [#67](https://github.com/thomas-pendragon/dablang/pull/67) | Support ordinary parenthesized calls in modern syntax. |
 | 40 | 0.0.49 | 2026-08-07 | [#68](https://github.com/thomas-pendragon/dablang/pull/68) | Support dot calls and argumentless property-style calls. |
 | — | 0.0.50 | 2026-08-07 | [#69](https://github.com/thomas-pendragon/dablang/pull/69) | Allow an approved member-call result to be used as a value while keeping nested use as another call's argument deferred. |
-| — | 0.0.51 |  |  | Allow an approved member-call result to be nested as an argument of another ordinary call. |
-| — | 0.0.52 |  |  | Preserve Modern `print` source compatibility safely: lower zero literal arguments as no operation and multiple literal arguments as ordered unary print operations, while keeping M8 member-result calls exactly unary. |
+| — | 0.0.51 | 2026-08-07 | [#70](https://github.com/thomas-pendragon/dablang/pull/70) | Allow an approved member-call result to be nested as an argument of another ordinary call. |
+| — | 0.0.52 | 2026-08-07 | [#71](https://github.com/thomas-pendragon/dablang/pull/71) | Preserve Modern `print` source compatibility safely: lower zero literal arguments as no operation and multiple literal arguments as ordered unary print operations, while keeping M8 member-result calls exactly unary. |
 | — | 0.0.53 | 2026-08-08 | [#72](https://github.com/thomas-pendragon/dablang/pull/72) | Pass executable ladder [P01](#p01-call-a-helper): call a zero-argument helper from `main` and print `hello\n`. |
 | 41 | 0.0.54 | 2026-08-08 | [#73](https://github.com/thomas-pendragon/dablang/pull/73) | Add fixed local bindings with `let`. |
 | — | 0.0.55 | 2026-08-08 | [#74](https://github.com/thomas-pendragon/dablang/pull/74) | Pass executable ladder [P02](#p02-bind-and-print-a-local): bind a String literal with `let` and print the local value. |
-| 42 | 0.0.56 |  |  | Add reassignable local bindings with `var`. |
+| 42 | 0.0.56 | 2026-08-08 | [#75](https://github.com/thomas-pendragon/dablang/pull/75) | Add reassignable local bindings with `var`. |
 | — | 0.0.57 |  |  | Pass executable ladder [P03](#p03-reassign-a-local): reassign a `var` local and print its final value. |
 | 43 | 0.0.58 |  |  | Add colon-form local type annotations. |
 | — | 0.0.59 |  |  | Pass executable ladder [P04](#p04-use-a-typed-local): bind and print a `String`-typed local. |

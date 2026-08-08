@@ -928,6 +928,93 @@ reassignment, typed locals, general expressions, operators, control flow,
 return-value work, nested new calls/members, classes/fields, formatter redesign,
 and all later roadmap rows remain deferred.
 
+### Incremental Modern mutable-local contract for Dab 0.0.56
+
+The owner selected R42 Option B. Modern gains contextual, literal-only mutable
+locals without reserving `var` globally or opening a general expression grammar:
+
+```text
+var_binding := "var" ASCII_SPACE identifier horizontal_ws* "=" horizontal_ws* literal body_item_separator
+var_reassignment := earlier_var_name horizontal_ws* "=" horizontal_ws* literal body_item_separator
+horizontal_ws := ASCII space | TAB
+literal := the existing Nil, Boolean, integer, or String literal
+body_item_separator := LF | semicolon | line_comment
+```
+
+Direct-call recognition retains precedence over contextual `var`, preserving
+existing declarations and calls such as `def var()` and `var()`. A mutable
+initializer is mandatory, evaluated exactly once, and visible only after the
+declaration through the end of the same flat function. Reassignment is accepted
+only for an earlier `var` in that function. Unknown and read-before targets,
+assignment to a fixed `let`, `==`, and every other deferred assignment-like form
+remain on the existing generic Modern fallback at the full target identifier;
+Original #44 retains ownership of a dedicated fixed-`let` diagnostic.
+
+The existing R41 collision policy extends uniformly across `let` and `var`:
+a second local declaration with the same name and a local colliding with a
+parameter reject at the later full name span. Separate functions may reuse names.
+Local spelling may match a same-document function, builtin, or lower-Ring
+callable; a bare argument resolves to the local while call syntax continues to
+resolve as a callable. Local names never participate in Ring callable lookup.
+
+Mutable-local public metadata remains dynamic/Object. For the already accepted
+same-document call preflight only, a reference has the precise literal type of
+its most recent preceding declaration or reassignment. This latest-write flow may
+change after every literal write and is not declared typing, general inference,
+conversion, nullability, or a future control-flow merge rule. Reads remain limited
+to existing direct-call argument positions. A `print` containing any local
+reference remains exactly unary, and existing target/capability/arity and
+left-to-right argument checks remain authoritative.
+
+The implementation uses immutable Modern mutable-binding, reassignment, and
+reference wrappers. Declarations lower through existing `DabNodeDefineLocalVar`,
+writes through `DabNodeSetLocalVar`, and reads through `DabNodeLocalVar`; existing
+SSA maps each read to the latest write. No local opcode, bytecode field, assembler,
+VM, Ring, FFI, formatter, disassembler, or trusted-artifact boundary changes.
+Writes and reads lower deterministically in source order, and each literal is
+evaluated once.
+
+The compiler parses the complete document and validates all local scope,
+duplicate/parameter collisions, assignment targets, read-before-use, and
+latest-write flow before opening a lower Ring. It then loads Rings, performs the
+existing declaration and call preflight, and only then lowers or mutates the
+upper unit. Structural syntax errors win during complete parsing; local preflight
+wins before Ring I/O; declaration collision and call target/capability/arity then
+retain their existing precedence, followed by left-to-right argument flow checks.
+Every failure remains status 2, empty stdout, one source-attributed diagnostic,
+and no partial assembly or upper-unit mutation.
+
+Dedicated diagnostics are emitted only after their production is proven:
+
+1. `invalid Modern var binding: expected one ASCII space after "var"`
+2. `invalid Modern var binding: expected a binding name after "var "`
+3. `invalid Modern var binding: expected "=" after binding name`
+4. `invalid Modern var binding: expected a literal initializer after "="`
+5. `invalid Modern function body: expected a separator (LF, semicolon, or line comment) after var binding`
+6. `invalid Modern local reassignment: expected a literal value after "="`
+7. `invalid Modern function body: expected a separator (LF, semicolon, or line comment) after local reassignment`
+
+Present tokens own full byte-based half-open spans; missing EOF tokens are
+zero-width; CR/CRLF retain full separator spans. Nonliteral right-hand sides
+remain generic at the first offending token. The existing P01 LF-line-start
+ASCII indentation rule applies; its closed TAB, CR/CRLF, top-level, same-line,
+and trailing-space boundaries remain unchanged.
+
+Primary acceptance is sequential noncanonical core fixture
+`0072_mutable_local_reassignment.dabmtest`, which declares a mutable String,
+prints `first\n`, reassigns it to another String literal, prints `second\n`, and
+requires deterministic source-order loads/unary prints, implicit `RETURN RNIL`,
+and exact native stdout `first\nsecond\n`. Existing fixture 0065 becomes accepted
+mutable-declaration evidence; 0066 continues to prove generic rejection of fixed
+`let` reassignment. Supplementary RSpec owns contextual-call compatibility,
+all literal kinds and type changes, latest-write flow, collision/scope policy,
+diagnostic spans and precedence, transactionality, source parts, and SSA reuse.
+
+P03 remains a separate VERSION 0.0.57 ladder completion with its exact canonical
+fixture. Typed locals, local/member/call right-hand values, standalone reads,
+receivers, nested/general expressions, operators, control flow, returns,
+classes/fields, formatter work, and all later rows remain deferred.
+
 
 Example:
 

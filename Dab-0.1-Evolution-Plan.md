@@ -369,7 +369,7 @@ With application arguments `alpha beta`, expected application stdout is
 | — | 0.0.52 |  |  | Preserve Modern `print` source compatibility safely: lower zero literal arguments as no operation and multiple literal arguments as ordered unary print operations, while keeping M8 member-result calls exactly unary. |
 | — | 0.0.53 | 2026-08-08 | [#72](https://github.com/thomas-pendragon/dablang/pull/72) | Pass executable ladder [P01](#p01-call-a-helper): call a zero-argument helper from `main` and print `hello\n`. |
 | 41 | 0.0.54 | 2026-08-08 | [#73](https://github.com/thomas-pendragon/dablang/pull/73) | Add fixed local bindings with `let`. |
-| — | 0.0.55 |  |  | Pass executable ladder [P02](#p02-bind-and-print-a-local): bind a String literal with `let` and print the local value. |
+| — | 0.0.55 | 2026-08-08 | [#74](https://github.com/thomas-pendragon/dablang/pull/74) | Pass executable ladder [P02](#p02-bind-and-print-a-local): bind a String literal with `let` and print the local value. |
 | 42 | 0.0.56 |  |  | Add reassignable local bindings with `var`. |
 | — | 0.0.57 |  |  | Pass executable ladder [P03](#p03-reassign-a-local): reassign a `var` local and print its final value. |
 | 43 | 0.0.58 |  |  | Add colon-form local type annotations. |

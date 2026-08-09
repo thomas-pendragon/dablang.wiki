@@ -581,7 +581,7 @@ With application arguments `alpha beta`, expected application stdout is
 | PL-003 | 0.0.57 | 2026-08-08 | [#77](https://github.com/thomas-pendragon/dablang/pull/77) | Pass executable ladder [PL-003](#pl-003-reassign-a-local): reassign a `var` local and print its final value. |
 | OR-043 | 0.0.58 | 2026-08-09 | [#78](https://github.com/thomas-pendragon/dablang/pull/78) | Add colon-form local type annotations. |
 | PL-004 | 0.0.59 | 2026-08-09 | [#81](https://github.com/thomas-pendragon/dablang/pull/81) | Pass executable ladder [PL-004](#pl-004-use-a-typed-local): bind and print a `String`-typed local. |
-| OR-044 | 0.0.60 |  |  | Diagnose reassignment to a `let` binding. |
+| OR-044 | 0.0.60 | 2026-08-09 | [#82](https://github.com/thomas-pendragon/dablang/pull/82) | Diagnose reassignment to a `let` binding. |
 | EX-001 | 0.0.61 |  |  | Add bare `return` as an immediate exit from the innermost Modern function, producing `nil`, without adding a returned-value expression. |
 | EX-002 | 0.0.62 |  |  | Add `return value` for the existing Modern value subset and check each explicit returned value against the function's declared return contract. |
 | OR-045 | 0.0.63 |  |  | Support value-returning and bare `return`. |

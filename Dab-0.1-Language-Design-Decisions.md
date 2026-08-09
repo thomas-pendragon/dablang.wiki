@@ -1125,6 +1125,80 @@ member forms, inference, generics, unions, nullability, defaults, formatter or
 decompiler work, opcode/schema/VM/FFI/Ring expansion, and later roadmap rows
 remain excluded.
 
+### Dedicated Modern fixed-let reassignment diagnostic for Dab 0.0.60
+
+OR-044 closes the one reassignment boundary deliberately left generic by the
+R41 and R42 incremental local contracts. A write to an earlier fixed `let` is
+not mutable behavior: it is a compiler error with one dedicated diagnostic.
+
+The parser recognizes only this bounded contextual structure:
+
+```text
+local_reassignment := earlier_local_name horizontal_ws* "=" horizontal_ws* literal body_item_separator
+horizontal_ws := ASCII space | TAB
+literal := the existing Nil, Boolean, integer, or String literal
+body_item_separator := LF | semicolon | line_comment
+```
+
+The target must be an earlier declaration-point-visible `let` or `var` in the
+same function. Direct-call recognition keeps precedence. An immediately
+adjacent second `=` keeps `==` outside this production. Unknown and read-before
+targets, parameters, cross-function names, callable-only names, standalone
+identifiers, and assignment annotations remain on the generic deferred-syntax
+boundary. This does not create a general assignment AST or value grammar.
+
+Both earlier `let` and `var` use the existing literal-only reassignment
+structure. After the complete document parses, source-ordered local preflight
+rejects a fixed target with exactly:
+
+```text
+cannot reassign Modern let binding "NAME"
+```
+
+The diagnostic owns the full target identifier's byte-based half-open span.
+Its public location is the 1-based source line and existing 0-based scanner
+column. It exits with status 2, writes zero bytes to stdout, emits exactly one
+source-attributed stderr line, performs no Ring I/O, and cannot mutate or emit
+an upper unit. For fixture 0066 the target span is `[31,36)`, line 3, column 0,
+and the exact message names `value`.
+
+Structural behavior is shared with mutable reassignment. A missing RHS at
+LF, comment, semicolon, or EOF uses the existing expected-literal diagnostic at
+the separator or zero-width EOF. A nonliteral RHS remains generic at its first
+offending token. A parsed literal followed by invalid whitespace or another
+token uses the existing expected-separator diagnostic at that token. CR/CRLF
+retain their full existing separator-token diagnostic. ASCII spaces and tabs
+around `=` are accepted. Spaced `= =` enters this production and remains
+generic at the second `=`; adjacent `==` remains generic at the full target.
+
+Precedence is exact. A structural failure anywhere in the complete document
+wins over any fixed-let semantic failure. After structural success, local
+preflight runs in body/source order: declaration collision and initializer
+checks precede each later write or reference. An earlier duplicate therefore
+beats a later fixed write, while an earlier fixed write beats a later duplicate
+or call failure. Fixedness at the target beats typed-RHS compatibility. Every
+local failure precedes lower-Ring open/read; existing declaration and call
+preflight remains after successful Ring loading but before lowering.
+
+The compatibility delta is limited to a proved assignment prefix targeting an
+earlier same-function fixed `let`. Complete literal writes receive the new
+diagnostic; malformed instances inside that exact prefix gain the already
+established reassignment structural diagnostics. Accepted R41, R42, OR-043,
+and PL-004 programs retain byte-identical assembly and runtime behavior. `var`
+flow, typing, and lowering remain unchanged; unrelated generic rejections stay
+generic.
+
+Primary acceptance migrates existing sequential fixture
+`0066_local_reassignment_remains_unsupported.dabmtest` in place, preserving its
+source, filename, schema, status, and empty stdout while replacing only stderr
+with the dedicated diagnostic. Focused RSpec supplements typed and untyped
+targets, structural boundaries, `var` controls, equality and annotation near
+misses, scope/name cases, source-order precedence, missing-Ring behavior, and
+zero unit mutation. Mutable `let`, nonliteral RHS acceptance, operators,
+general expressions, returns, call-result values, PL-005, interpolation,
+control flow, classes/fields, formatter/decompiler redesign, and
+opcode/schema/VM/FFI/Ring expansion remain excluded.
+
 
 Example:
 

@@ -1199,6 +1199,100 @@ general expressions, returns, call-result values, PL-005, interpolation,
 control flow, classes/fields, formatter/decompiler redesign, and
 opcode/schema/VM/FFI/Ring expansion remain excluded.
 
+### Globally reserved Modern bare return for Dab 0.0.61
+
+EX-001 adopts the owner-selected global-reservation contract. In the Modern
+scanner only, exact lowercase ASCII `return` is token kind `:return`, retains
+text and value `"return"`, and owns its full six-byte source span. Scanning is
+case-sensitive: `Return`, `returns`, `return1`, and `_return` remain ordinary
+identifiers. Legacy scanning and grammar are unchanged.
+
+The only new body grammar is:
+
+```text
+bare_return := RETURN body_item_separator
+body_item_separator := LF | semicolon | line_comment
+```
+
+A line comment is a separator only when adjacent to the keyword, so
+`return#...` and `return//...` are accepted. Horizontal whitespace after the
+keyword is never part of this production. Existing column-zero ASCII-space
+body indentation remains available; TAB indentation and CR/CRLF retain their
+existing rejection policies.
+
+The parser creates a frozen `DabModernBootstrapBareReturn` carrying only the
+keyword token, source part, keyword span, and `:bare_return` kind. It lowers to
+the existing `DabNodeReturn` with a synthesized `DabNodeLiteralNil`; the
+keyword SourceString is attached to the return node. Nil is semantic output,
+not a parsed returned-value expression. Existing fallthrough insertion still
+owns implicit returns, while the existing dead-tail pass removes every lowered
+item after the first explicit return in the block. Bare return allocates no
+value register and emits the existing `RETURN RNIL`.
+
+The exact new malformed-return diagnostic is:
+
+```text
+invalid Modern function body: expected a separator (LF, semicolon, or line comment) after bare return
+```
+
+Every non-CR disallowed token after `return` is attributed at that first
+token's byte-based half-open span; EOF is zero-width. Thus `return value`,
+`return 1`, `return()`, `return?()`, `return!()`, `return.`, `return=`, and
+other punctuation fail at the first byte after the keyword. `return` at EOF
+fails at the zero-width position after it. Direct CR/CRLF keeps the existing
+separator diagnostic over the full CR/CRLF token, including the established
+look-ahead precedence after one intervening space. All compiler failures have
+status 2, byte-empty stdout, and one source-attributed stderr line.
+
+Because `return` is globally reserved, exact-lowercase identifier uses are an
+intentional compatibility break. Function declaration names fail with the
+existing expected-callable-name diagnostic; parameter slots fail with their
+existing expected-parameter-name diagnostic; `let` and `var` names fail with
+their existing expected-binding-name diagnostics; direct and suffixed calls
+are parsed as malformed bare return rather than calls; member selectors fail
+with the existing expected-callable-name-after-dot diagnostic; call arguments
+fail with the existing literal-argument expectation; type slots use their
+existing expected-supported-type-name diagnostics; nonliteral RHS and
+top-level uses retain their existing generic boundary. No quoting or escape is
+introduced. Existing programs using exact lowercase `return` as an identifier
+must rename the declaration and every use, for example to `return_value`.
+
+Complete-document validation is preserved. The compiler scans and parses the
+entire document, including unreachable trailing items and later declarations;
+the first structural failure wins. Existing source-ordered local and typed
+local preflight then covers every item, including dead tail, before Ring I/O.
+After Ring loading, existing declaration and direct/member-call preflight also
+covers unreachable items before any unit mutation. Only after every gate
+succeeds does lowering and dead-tail elimination occur. Failures commit no
+unit, assembly, artifact, application output, or filesystem output.
+
+At runtime bare return immediately exits only its enclosing current Modern
+function declaration, produces Nil, and resumes its caller. Returning from the
+selected entry ends application execution normally with process status 0.
+Nested declarations, closures, and blocks are unavailable, so no broader
+innermost-callable policy is implemented. Existing declared-return metadata
+and current Nil assignability remain unchanged; EX-001 performs no explicit
+return-value or return-type checking.
+
+Primary acceptance is sequential fixture `0080_bare_return.dabmtest`: a helper
+prints `helper-before\n`, returns before `helper-after\n`, then `main` prints
+`main-after-helper\n` and returns before `main-after-return\n`. Exact native
+stdout is `helper-before\nmain-after-helper\n`; golden output contains one
+`RETURN RNIL` per explicit exit and no tail-only strings, calls, data, or
+register effects. Negative fixtures `0081_reserved_return_function_name` and
+`0082_return_value_remains_unsupported` lock global reservation and EX-002's
+continued closure. Focused RSpec owns scanner/source metadata, every separator
+and line-ending boundary, the complete reserved-name matrix, helper/main
+behavior, dead-tail determinism, complete preflight precedence, Ring ordering,
+and transactionality.
+
+No opcode, bytecode schema, VM, assembler, Ring, FFI, formatter, decompiler,
+general expression, other control flow, binding, class, field, or block change
+is authorized. EX-002 value returns and declared-return checking, OR-045
+integration, EX-003 call-result production/consumption, PL-005, and all later
+rows remain separate and closed. Runtime and artifacts remain trusted-local
+prototype inputs, not a sandbox.
+
 
 Example:
 

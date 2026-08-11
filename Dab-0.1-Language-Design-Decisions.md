@@ -1396,6 +1396,78 @@ transactionality, and all exclusions. EX-001 bare-return behavior must remain
 byte-identical. OR-045, EX-003, PL-005, parameter references, call-result
 production/consumption, general expressions, and later rows remain closed.
 
+
+### One-level Modern same-document call results for Dab 0.0.64
+
+The owner selected EX-003 Option A. A same-document ordinary call may now
+produce a value only when it is consumed as the complete existing
+`return` value or as one argument of one existing outer ordinary call. This
+opens one call-result edge without admitting a general expression tree.
+
+The closed additions are:
+
+```text
+call_result_return := RETURN ASCII_SPACE direct_call body_item_separator
+call_result_argument := direct_call
+  # only in one existing outer ordinary-call argument slot
+```
+
+The inner producer is an existing same-document direct call. Its arguments
+remain the already-approved literal, earlier-local, and one-level approved
+String-literal member-result subset. The consumers are the enclosing return,
+an existing same-document ordinary call, unary `print`, and the approved unary
+`puts` capability. The inner producer cannot itself consume another ordinary
+call result. Call-result bindings, reassignment, operators, interpolation,
+parenthesized general expressions, member receivers or chaining, and parameter
+body references remain rejected. PL-005 remains a separate executable ladder
+row and its canonical source is not consumed by EX-003 fixtures.
+
+The static result type comes only from the producer declaration's return
+metadata. An omitted return contract means `Object`. A result is accepted only
+when its type exactly equals the consumer slot type or the consumer slot is
+`Object`. No cast, conversion, numeric widening, broad `can_assign_from?`, or
+flow narrowing is performed. In particular, an omitted-`Object` producer
+cannot satisfy a `String`, integer, Boolean, or other concrete consumer. This
+row trusts the existing declared metadata and does not add return-path
+completeness analysis: the already-accepted bare-return and fallthrough
+behavior of a declared producer is unchanged. Stronger path completeness is
+deferred rather than inferred here.
+
+Standalone calls remain byte-for-byte `CALL RNIL`. A consumed producer is
+evaluated exactly once into the destination owned by its consumer. A return
+form emits `CALL Rn` followed by `RETURN Rn`; an argument form emits `CALL Rn`
+followed by the existing outer `CALL RNIL ... Rn` or
+`SYSCALL RNIL ... Rn`. Producer arguments and outer arguments retain
+left-to-right evaluation and deterministic register ownership. Existing self
+and mutual recursion remain permitted; no termination analysis is added.
+
+Preflight remains transactional. After complete-document parsing and existing
+Ring-independent local/return validation, an outer call validates target and
+arity before its arguments. Arguments are then checked left-to-right. For a
+call-result argument, validate the inner same-document target, inner arity,
+inner arguments, result metadata, and finally the consumer type. Declaration
+collisions, Ring loading, unreachable-tail validation, lowering, optimization,
+and publication retain their established order. Every failure has status 2,
+byte-empty stdout, one deterministic source-attributed diagnostic, and no
+partial unit, assembly, artifact, filesystem, or application output.
+
+Existing target diagnostics retain the callable-name span; arity diagnostics
+retain the complete affected call span; inner argument diagnostics retain the
+inner argument span; and a result/consumer mismatch owns the complete inner
+call expression. Existing messages remain unchanged wherever their inputs were
+already accepted or rejected. No opcode, bytecode schema, assembler, VM,
+native, Ring, FFI, formatter, decompiler, or trusted-local-input boundary
+change is authorized.
+
+Primary acceptance migrates fixture 0085 from its call-result rejection into a
+non-PL-005 same-document produced-and-returned result, locking `CALL Rn` then
+`RETURN Rn`. A separate sequential noncanonical fixture proves one-level
+argument consumption, exactly-once evaluation, source order, register reuse,
+and native output. Focused RSpec must preserve standalone `CALL RNIL` and cover
+explicit versus omitted metadata, exact/Object containment, target/arity/type
+precedence, recursion, dead-tail transactionality, diagnostics and spans,
+deterministic repeated assembly/artifacts, and every excluded deeper form.
+
 Example:
 
 ```ruby

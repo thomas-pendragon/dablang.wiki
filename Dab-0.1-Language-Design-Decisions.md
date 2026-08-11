@@ -1294,6 +1294,108 @@ rows remain separate and closed. Runtime and artifacts remain trusted-local
 prototype inputs, not a sandbox.
 
 
+### Bounded Modern value returns for Dab 0.0.62
+
+The owner selected EX-002 Option A. Modern `return value` accepts only the
+already-established incremental value subset: an existing literal, an earlier
+same-function `let` or `var` reference, or the approved one-level
+String-literal `length`/`length()` result. Parameter references, ordinary-call
+results, member calls on locals or parameters, chaining, operators, general
+expressions, and every EX-003/PL-005 consumer remain deferred.
+
+The closed grammar is:
+
+```text
+value_return := RETURN ASCII_SPACE return_value body_item_separator
+
+return_value :=
+    literal
+  | local_reference
+  | one_level_string_length_result
+
+local_reference := identifier
+  # semantic: an earlier same-function let or var
+
+one_level_string_length_result :=
+    String_literal "." "length"
+  | String_literal "." "length" horizontal_ws* "(" horizontal_ws* ")"
+
+literal := existing Nil | Boolean | integer | String
+body_item_separator := LF | semicolon | adjacent line_comment
+horizontal_ws := ASCII space | TAB
+```
+
+Exactly one ASCII space follows `return`. A TAB, two spaces, trailing
+horizontal whitespace before the separator, or any value outside the closed
+subset is rejected. The existing member-call adjacency, whitespace, Ring
+override, capability, arity, byte-count, and `INT32_MAX` rules remain exact.
+`return()` remains a malformed bare return. `return helper()` and unknown,
+parameter, read-before, or cross-function identifiers remain rejected and do
+not open ordinary-call results or parameter body references.
+
+Option A preserves slot-specific type policies and the source runtime type:
+
+- literals and locals use the established Modern literal-flow or declared-local
+  type and the current `can_assign_from?` relation;
+- an annotated local is checked using its declared type, while an unannotated
+  local uses its latest preceding literal-flow type;
+- a String `length` result retains M8's exact `Int32` or omitted-`Object`
+  containment instead of inheriting broad numeric assignability;
+- no return-site cast or conversion is inserted. The source value is lowered
+  unchanged; the declared return type is checking and function metadata only.
+
+This deliberately rejects Option B's broad member-result assignability and
+Option C's new declared-type conversion semantics. Current Nil assignability
+remains implementation truth for the supported declared contracts, not a new
+general nullability promise.
+
+A frozen Modern value-return wrapper owns the reserved keyword, returned
+value, separator, source parts, and the span from `return` through the value.
+It lowers the original value exactly once through the existing literal, local,
+or consumed member-result lowering and wraps it in the existing return node.
+Nil emits `RETURN RNIL`; every other accepted value uses one SSA destination
+and `RETURN Rn`. Consumed member results reuse the return value register and do
+not allocate the dormant standalone M7 destination. Existing dead-tail
+elimination removes all later runtime instructions, registers, and constants,
+but the complete unreachable tail is still parsed and preflighted. A helper
+return exits only that helper; a main or custom-entry return ends normally with
+host status zero. No opcode, bytecode schema, assembler, VM, Ring, FFI, native,
+formatter, or decompiler change is authorized.
+
+Two new diagnostics are exact:
+
+```text
+invalid Modern function body: expected a separator (LF, semicolon, or line comment) after returned value
+cannot return Modern value of type ACTUAL from function "NAME" with declared return type EXPECTED
+```
+
+The separator diagnostic owns the first offending token, with a zero-width EOF
+span; CR and CRLF retain their existing full-span diagnostic. A type mismatch
+owns the complete returned-value span: the full literal, local identifier, or
+member expression through its name or closing parenthesis. All failures use
+status 2, byte-empty stdout, and exactly one source-attributed stderr line.
+Existing member capability, override, arity, range, literal, and overflow
+diagnostics retain precedence before return-contract mismatch.
+
+The transaction order remains: parse the complete document including dead
+tails and later declarations; run source-ordered local and Ring-independent
+return checks; load Rings; preflight declaration collisions; preflight calls,
+member capability, and returned members in source order; then lower, optimize,
+and publish output. No failed source may partially mutate a unit, symbol table,
+constant table, assembly, artifact, application output, or filesystem output.
+
+Primary executable acceptance migrates fixture 0082 into the local
+read-before boundary, adds 0083 for literal/local/member value returns and
+helper/main dead-tail behavior with exact output
+`helper-before\nmain-after-helper\n`, adds 0084 for the exact declared-return
+mismatch, and adds 0085 to keep an ordinary-call result rejected. Focused RSpec
+owns the supported-type/value matrix, omitted contracts, Nil, annotated versus
+flow locals, M8 containment, immutable source metadata, separators and spans,
+scope, one-time evaluation, register ownership, dead-tail preflight,
+transactionality, and all exclusions. EX-001 bare-return behavior must remain
+byte-identical. OR-045, EX-003, PL-005, parameter references, call-result
+production/consumption, general expressions, and later rows remain closed.
+
 Example:
 
 ```ruby

@@ -1545,6 +1545,61 @@ composition; fixture 0091 proves latest-flow non-String rejection. EX-004,
 PL-006, IN-014, EX-011 through EX-013, conversion, nesting, general
 expressions, and all later rows remain separate and closed.
 
+### Modern parameter references for Dab 0.0.67
+
+EX-004 treats every declared function parameter as an immutable typed binding
+created at function entry and visible throughout the complete flat body of its
+own function. Parameter-list order continues to define ABI indexes and
+`LOAD_ARG` order, not visibility. Existing duplicate-parameter and
+parameter/local collision diagnostics prevent shadowing; identical spellings
+in separate functions remain independent.
+
+An exact bare parameter identifier is accepted only where an earlier local
+reference is already an atomic value: an existing direct-call argument
+(including unary `print`, approved unary `puts`, and a permitted one-level
+producer argument), the complete bounded value-return slot, and an IN-013
+identifier splice. Interpolation accepts only a parameter declared exactly
+`String`. Standalone identifier body items, `let`/`var` initializer and local
+write RHS positions, parameter assignment, member receivers or arguments,
+call targets, parentheses, operators, deeper nesting, defaults, blocks,
+capture, and general expressions remain rejected.
+
+Resolution reuses the existing immutable local-reference wrapper and lowers to
+the function-entry parameter definition produced by `ConvertArgToLocalvar`.
+Earlier `let`/`var` bindings are resolved first, then the enclosing function's
+parameters; the existing collision rule keeps this unambiguous. Each used
+parameter retains its declared `DabType`, stable SSA value, register, source
+span, and declaration-order load. No cast, conversion, coercion, extra
+evaluation, opcode, schema, assembler, VM, Ring, FFI, formatter, decompiler, or
+trust-boundary change is authorized.
+
+Same-document call and return checks use the parameter's declared type through
+the already established `DabType#can_assign_from?` policies. Interpolation is
+intentionally stricter and identity-only: only exact declared `String` is
+accepted, and every other parameter type receives:
+
+`cannot interpolate Modern parameter "NAME" of type ACTUAL; simple interpolation requires exact String`
+
+The diagnostic owns the full splice identifier span. Unknown, read-before, and
+cross-function identifiers retain the generic Modern fallback in admitted
+call/return shapes. Existing call and return mismatch messages and reference
+spans remain unchanged.
+
+Complete-document structural parsing and source-ordered local, reference,
+interpolation, and return validation still precede Ring I/O. Existing
+post-Ring declaration and call preflight completes before any declaration is
+lowered. Arity precedes argument checks, arguments remain left-to-right, dead
+tails are validated before removal, and failure publishes no partial unit,
+assembly, artifact, application output, or filesystem output.
+
+Compatibility is additive only for these bounded parameter-reference shapes;
+all previously accepted Modern and Legacy sources retain their assembly and
+runtime meaning. Primary acceptance uses noncanonical fixtures 0092 and 0093
+for runtime reference coverage and non-String interpolation rejection. The
+canonical PL-006 program may become executable by composition, but its source,
+fixture, completion, and planned VERSION 0.0.68 remain reserved for the later
+PL-006 integration row.
+
 Example:
 
 ```ruby

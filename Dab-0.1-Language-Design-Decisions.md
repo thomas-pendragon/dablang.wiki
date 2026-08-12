@@ -1468,6 +1468,83 @@ explicit versus omitted metadata, exact/Object containment, target/arity/type
 precedence, recursion, dead-tail transactionality, diagnostics and spans,
 deterministic repeated assembly/artifacts, and every excluded deeper form.
 
+### Bounded Modern String interpolation for Dab 0.0.66
+
+The owner selected IN-013 Option A. Simple Modern String interpolation accepts
+only an exact local-name splice:
+
+```text
+interpolated_string := '"' text_segment splice
+  (text_segment splice)* text_segment '"'
+splice := '#{' IDENTIFIER '}'
+```
+
+There is no whitespace, comment, suffix, punctuation, member, call, literal,
+operator, parenthesis, nested interpolation, or other expression inside a
+splice. Reserved word tokens are not identifiers. Raw `#{` activates the
+form; exact `\#{` remains literal text. Existing escape decoding, strict UTF-8,
+NUL rejection, single-line rule, and left-to-right backslash parity remain
+unchanged. Decoded escapes are never rescanned for interpolation. Text segments
+may be empty, and multiple, adjacent, and repeated splices are accepted.
+
+A splice name must resolve at that exact source point to an earlier,
+declaration-point-visible `let` or `var` in the same function whose latest
+preceding source-ordered value is proven exactly `String`. Parameters,
+read-before-use and cross-function names, `nil`, non-String values, literals,
+calls, members, operators, parentheses, and nested/general expressions remain
+rejected. Eligibility follows latest-write flow rather than only a declared
+type: an `Object` local with a latest proven String is eligible, while a
+declared `String` whose latest value is `nil` or non-String is not. A
+reassignment interpolation reads the prior value before recording the new
+exact-String result.
+
+The result type is exactly `String`. Composition is identity-only: there is no
+`to_s`, coercion, nil spelling, user dispatch, or conversion failure. Each
+splice occurrence is read exactly once in source order. The form is admitted
+only in existing String-literal value slots: standalone body value, `let` or
+`var` initializer, local reassignment RHS, direct-call argument, and value
+return. Interpolated member receivers remain closed.
+
+Lowering uses a dedicated frozen interpolation wrapper and dedicated
+exact-String node. Preserve the full literal span plus source parts for quotes,
+decoded text segments, each opener, identifier, and closer. Ignore empty text
+segments; a lone splice may reuse its String value; otherwise append nonempty
+components left-to-right using the existing String `+` operation. Allocate one
+result register per actual append, add only nonempty decoded text to literal
+data, emit no `to_s`, and do not constant-fold or propagate splice locals.
+Static folding remains IN-014. No opcode, bytecode schema, assembler, VM,
+native class, Ring, FFI, formatter, decompiler, or trust-boundary change is
+authorized.
+
+The dedicated diagnostic families are:
+
+- `invalid Modern String interpolation: expected an ASCII local identifier immediately after "#{"`
+- `invalid Modern String interpolation: expected "}" immediately after local identifier`
+- `unknown Modern interpolation local "NAME"; expected an earlier same-function local binding`
+- `unsupported Modern interpolation value "NAME": function parameters are not part of simple interpolation`
+- `cannot interpolate Modern local "NAME" of type ACTUAL; simple interpolation requires exact String`
+
+Structural scanner errors precede name and type checks; name visibility
+precedes type; interpolation failures precede enclosing call/return/type
+errors. Existing invalid-escape, UTF-8, NUL, LF, CR/CRLF, and unterminated
+String diagnostics retain byte-local precedence. Present tokens own their
+half-open spans and EOF is zero-width. Parse and validate the complete document,
+then perform source-ordered local visibility/latest-flow interpolation checks
+before Ring I/O; preserve existing post-Ring name/call/member preflight; lower
+only after all checks succeed. Failed input publishes no partial unit,
+constant/register state, assembly, artifact, application output, or filesystem
+output.
+
+Compatibility is additive only for formerly reserved raw `#{` sources that
+match this exact contract. Every previously accepted Modern and Legacy source
+retains its meaning and assembly. Exact `\#{` retains literal `#{` bytes and
+canonical rendering. Malformed forms remain rejected with the dedicated
+diagnostics. Fixture 0025 migrates to unknown/read-before-local evidence;
+fixture 0090 proves multiple/repeated String-local splices and runtime
+composition; fixture 0091 proves latest-flow non-String rejection. EX-004,
+PL-006, IN-014, EX-011 through EX-013, conversion, nesting, general
+expressions, and all later rows remain separate and closed.
+
 Example:
 
 ```ruby

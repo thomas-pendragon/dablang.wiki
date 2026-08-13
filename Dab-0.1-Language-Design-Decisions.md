@@ -1600,6 +1600,76 @@ canonical PL-006 program may become executable by composition, but its source,
 fixture, completion, and planned VERSION 0.0.68 remain reserved for the later
 PL-006 integration row.
 
+### Bounded static Modern String interpolation folding for Dab 0.0.69
+
+IN-014 folds only an already accepted IN-013 interpolation whose complete
+value is statically resolvable from source-ordered String provenance. A splice
+qualifies only when its precise SSA setter recursively contains an exact
+decoded String literal or another wholly static dedicated Modern
+interpolation. This includes immutable literal-origin `let`, the latest
+preceding literal or static-interpolation write to `var`, self-read
+reassignment against its prior version, chained static interpolations, and
+repeated references. Source/declaration order is authoritative; decoded bytes
+are concatenated exactly once and never rescanned.
+
+Parameters never qualify, even when a particular caller passes a literal.
+Likewise, a local whose provenance contains a parameter or any other runtime
+value vetoes folding of the whole interpolation. There is no partial folding,
+interprocedural specialization, conversion, coercion, `to_s`, new type rule,
+or new diagnostic. A lone-splice interpolation remains its existing identity
+operation and is not folded. Every nonqualifying interpolation must retain its
+current assembly and artifact bytes.
+
+Folding is owned only by the dedicated Modern interpolation node after SSA
+has made the exact latest setter explicit and before its append tree lowers to
+ordinary String `+` calls. It must not extend generic `FoldConstant` or
+`DabNodeOperator`; general literal-expression folding remains immutable
+EX-005 after the operator and precedence contracts. The resolver follows only
+dedicated interpolation/append/literal provenance, memoizes resolved values,
+checks accumulated byte lengths, and fails closed to the unchanged runtime
+form when it cannot resolve safely.
+
+A composed static interpolation must preserve its observable runtime
+representation. `LOAD_STRING` creates `LiteralString`, while the existing
+String `+` operation creates `DynamicString`, and a consumer loaded through a
+Ring can observe `result.class`. Replacing the whole interpolation with one
+literal would therefore be an incompatible semantic change. Instead, IN-014
+coalesces the resolved bytes into exactly one existing dedicated append:
+
+```text
+"" + FOLDED_BYTES
+```
+
+The retained append materializes the same `DynamicString` class as the
+current composed interpolation while removing the component reads and all
+other pure appends. If a later change requires removing this final append, it
+needs a separate semantic decision; IN-014 does not authorize it.
+
+The original frozen interpolation wrapper, consumed state, full source span,
+and complete source parts remain authoritative. Synthetic empty/folded child
+literals receive no misleading component attribution. Parsing and all
+complete-document local, parameter, interpolation, return, Ring, declaration,
+and call preflight retain their established ordering and diagnostics before
+optimization. Invalid dead tails still reject; valid dead tails may be
+removed by existing optimization without creating a new reachability rule.
+
+For each qualifying composed wrapper, the String `+` count becomes exactly
+one, never zero. Existing SSA and constant cleanup may remove component local
+reads, unused literal definitions, registers, moves, and dead data. Runtime
+parameter controls, including PL-006 fixture 0094, remain byte-identical.
+Fixture 0090 receives a regenerated golden assembly with unchanged native
+output, while a new sequential integration fixture covers latest writes,
+self-read, static chains, repeated references, consumers, dead-tail behavior,
+and the one-materializer representation contract. Focused tests must also
+prove the Ring-visible `DynamicString` class and lone-splice identity.
+
+This decision changes optimization only; accepted source syntax, diagnostics,
+runtime bytes, trusted-local-input boundary, opcode/schema, assembler, VM,
+native classes, Rings, FFI, formatter, and decompiler remain unchanged.
+EX-005, EX-011 through EX-013, broader interpolation or nesting, operators,
+parentheses, general expressions, control flow, local-RHS expansion, new
+call/member forms, PL-007, and all later rows remain separate and closed.
+
 Example:
 
 ```ruby

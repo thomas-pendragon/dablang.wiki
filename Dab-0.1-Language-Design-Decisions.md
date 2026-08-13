@@ -1762,6 +1762,83 @@ OR-049 postfix guards, loops, branch bindings/writes, truthiness, operators,
 general expressions, classes, blocks, closures, native/schema work, and later
 rows remain separate and closed.
 
+### Bounded contextual Modern elsif for Dab 0.0.72
+
+OR-047 extends the bounded OR-046 conditional with zero or more contextual
+`elsif` clauses. The scanner continues to emit lowercase `elsif` as an ordinary
+identifier, preserving declarations, suffixed callable names, and current
+direct-call forms including `elsif(...)` and the accepted horizontal-space call
+shape. At a branch-item boundary, clause-shaped lowercase `elsif` is structural
+only for the nearest open conditional chain, or receives the dedicated dangling
+clause diagnostic when no such chain exists.
+
+```text
+if_chain     := "if" " " condition separator branch_items
+                elsif_clause*
+                ["else" separator branch_items]
+                "end" separator
+elsif_clause := "elsif" " " condition separator branch_items
+```
+
+Every `elsif` requires exactly one ASCII space. Conditions, separators,
+indentation, CR/CRLF handling, Boolean latest-flow rules, permitted branch
+items, returns, fallthrough, and complete dead/unselected validation are exactly
+those of OR-046. One or arbitrarily many clauses are accepted, each body may be
+empty, and the final `else` remains optional. `elsif`, `else`, and `end` attach
+to the nearest unmatched chain regardless of indentation. `elsif` after the
+final `else` is misordered; a clause after a completed chain is dangling.
+
+Every `let`, `var`, and recognized earlier-local reassignment remains rejected
+in every initial, `elsif`, or `else` body, including nested, post-return, and
+statically unselected content. Each clause therefore sees the identical
+incoming environment and the environment after the chain remains unchanged.
+OR-047 defines no branch scope, definite assignment, flow/type merge, setter
+merge, or phi behavior.
+
+Conditions are evaluated once each in source order. Evaluation stops after the
+first true condition; later conditions and bodies do not run. The final `else`
+runs only when all conditions are false, and an absent `else` falls through.
+Literal conditions may optimize only after the complete chain has passed every
+structural and semantic preflight. A chain with N dynamic conditions emits N
+source-ordered existing conditional jumps, with every later jump reachable only
+from the preceding false arm.
+
+The new diagnostics are:
+
+- `invalid Modern elsif clause: expected exactly one ASCII space after "elsif"`
+- `invalid Modern elsif condition: expected true, false, or an earlier Boolean parameter/local`
+- `invalid Modern elsif clause: expected a separator (LF, semicolon, or line comment) after condition`
+- `unexpected Modern "elsif": no open if statement`
+- `unexpected Modern "elsif": if statement already has an else branch`
+
+Keyword and ordering errors own the full `elsif` token; semantic reference
+errors own the identifier; unsupported conditions own the complete attempted
+form; separator errors own the first invalid token; CR/CRLF retain their
+complete existing separator-token diagnostic; and missing tokens at EOF remain
+zero-width. Existing if/else/end, branch-binding/write, status, stdout,
+single-diagnostic, and zero-publication contracts remain unchanged.
+
+Frontend source ownership uses one frozen `DabModernBootstrapIfStatement` chain
+and ordered frozen per-clause values holding each exact `elsif` token, space,
+condition, separator, body, source parts, and half-open clause span. The shared
+closing `end` and final separator belong only to the outer chain. Lowering builds
+the false arm tail-to-head from the optional final else and reversed clauses,
+using only existing `DabNodeTreeBlock` and nested `DabNodeIf`, then attaches that
+tail to the initial condition. No backend chain node, opcode, schema, VM branch,
+formatter, or decompiler feature is introduced.
+
+The complete document is parsed recursively before Ring-independent local,
+condition, return, interpolation, and type preflight across every clause. Lower
+Rings then load and existing declaration/call/member checks cover every live or
+dead clause before any declaration lowers. Failure publishes no partial unit,
+constants, assembly, artifact, application output, Ring, or filesystem output.
+
+Zero-clause OR-046 sources and fixtures, accepted callable/declaration/call
+shapes, and Legacy behavior remain byte-compatible. OR-048 `unless`, OR-049
+postfix guards, PL-008, loops, branch writes/flow/phi, truthiness, general
+expressions/operators, classes/blocks/closures, new call/member forms,
+native/schema/Ring/FFI work, and later rows remain separate and closed.
+
 Example:
 
 ```ruby

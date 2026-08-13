@@ -1670,6 +1670,98 @@ EX-005, EX-011 through EX-013, broader interpolation or nesting, operators,
 parentheses, general expressions, control flow, local-RHS expansion, new
 call/member forms, PL-007, and all later rows remain separate and closed.
 
+### Bounded structured Modern if-else for Dab 0.0.70
+
+OR-046 adds a contextual structured `if` statement without globally reserving
+`if` or `else`. The Modern scanner continues to emit both spellings as ordinary
+identifiers, preserving declarations and direct calls named `if` or `else`.
+At a function-body item boundary, exact lowercase `if` begins structure only
+when followed immediately by exactly one ASCII space; `if(...)` remains a
+direct call. Exact lowercase `else` is structural only for the currently open
+`if` when immediately followed by an established separator; call-shaped
+`else(...)` remains a call. Existing globally reserved `end` closes the nearest
+open structure.
+
+The bounded grammar is:
+
+```text
+if_statement := "if" " " condition separator branch_items
+                ["else" separator branch_items]
+                "end" separator
+condition    := "true" | "false" | earlier_boolean_reference
+separator    := LF | ";" | adjacent_line_comment
+branch_items := zero or more permitted existing body items or if_statement
+```
+
+An `earlier_boolean_reference` is a bare same-function Boolean parameter or an
+earlier local whose exact source-ordered flow type at the `if` is Boolean. The
+latest preceding write is authoritative; a broader declaration or a latest
+`nil`/non-Boolean value does not qualify. The condition grammar admits no
+truthiness, call or member result, interpolation, parentheses, unary/binary or
+logical operator, general expression, conversion, or coercion. The condition
+is evaluated exactly once. A dynamic Boolean lowers through one existing
+conditional jump; literal branches may be removed only after complete parsing
+and preflight have validated both sides.
+
+`else` is optional. Either branch may be empty, nested `if` statements are
+accepted, and `else`/`end` belong to the nearest unmatched `if`. Permitted
+branch items are the already accepted literal/value statements, direct calls,
+literal-member calls, bare or bounded value returns, and nested bounded
+conditionals. Existing reads of incoming parameters or locals remain available
+only in their already accepted call, return, and interpolation positions.
+
+Every `let`, `var`, and local reassignment inside either branch is rejected,
+including nested, statically unselected, post-return, and otherwise dead code.
+This is a deliberate semantic boundary: the environment after the conditional
+is exactly its incoming environment. OR-046 defines no branch-local visibility,
+shadowing, collision, definite-assignment, mutable flow merge, type merge, SSA
+setter merge, or phi policy. Existing backend phi capability is implementation
+evidence only and must not be exposed by this row.
+
+Return retains its current meaning. An absent `else` or a nonreturning branch
+falls through to the following body item. If both branches return, following
+items are unreachable at runtime but remain subject to complete-document
+structural and semantic validation before optimization.
+
+The dedicated diagnostics are:
+
+- `invalid Modern if statement: expected exactly one ASCII space after "if"`
+- `invalid Modern if condition: expected true, false, or an earlier Boolean parameter/local`
+- `invalid Modern if statement: expected a separator (LF, semicolon, or line comment) after condition`
+- `invalid Modern else clause: expected a separator (LF, semicolon, or line comment) after "else"`
+- `invalid Modern if statement: expected a separator (LF, semicolon, or line comment) after closing "end"`
+- `unexpected Modern "else": no open if statement`
+- `unexpected Modern "else": if statement already has an else branch`
+- `unterminated Modern if statement: expected closing "end"`
+- `Modern if branches do not yet support local bindings`
+- `Modern if branches do not yet support local reassignment`
+
+Unsupported conditions own the complete attempted condition token or form;
+dangling or duplicate `else` and extra `end` own their keyword; branch binding
+and write errors own the initiating keyword or assignment target; separator
+errors own the first invalid token; CR and CRLF retain their complete existing
+separator-token diagnostic; and a missing closing `end` at EOF owns a
+zero-width EOF span. All frontend failures remain status 2 with empty stdout,
+one deterministic source-attributed line, and no partial unit, assembly,
+artifact, application output, or filesystem publication.
+
+Full-document structure is parsed recursively before source-ordered local,
+condition, return, and interpolation preflight. Every branch and dead tail is
+validated. Lower Rings then load, existing declaration/call/member preflight
+completes, and only then may declarations lower. The frozen Modern wrapper owns
+the contextual tokens, separators, frozen branch items, full span, and source
+parts. It lowers the condition once and maps each branch to `DabNodeTreeBlock`
+inside the existing `DabNodeIf`; generic conditional IR, SSA/phi processing,
+optimizer policy, `JMP_IF`, assembler, VM, native code, Rings, FFI, formatter,
+and decompiler remain unchanged.
+
+All previously accepted Modern and Legacy source retains its meaning,
+including callable names and call-shaped uses of `if` and `else`. Canonical
+PL-007 remains a separate integration fixture. OR-047 `elsif`, OR-048 `unless`,
+OR-049 postfix guards, loops, branch bindings/writes, truthiness, operators,
+general expressions, classes, blocks, closures, native/schema work, and later
+rows remain separate and closed.
+
 Example:
 
 ```ruby

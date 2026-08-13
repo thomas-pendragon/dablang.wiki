@@ -591,7 +591,7 @@ With application arguments `alpha beta`, expected application stdout is
 | EX-004 | 0.0.67 | 2026-08-13 | [#89](https://github.com/thomas-pendragon/dablang/pull/89) | Allow earlier function parameters to be referenced in existing Modern value slots without admitting general expressions, receivers, assignment, or new call forms. |
 | PL-006 | 0.0.68 | 2026-08-13 | [#90](https://github.com/thomas-pendragon/dablang/pull/90) | Pass executable ladder [PL-006](#pl-006-interpolate-a-parameter): interpolate a typed parameter in a returned greeting and print it. |
 | IN-014 | 0.0.69 | 2026-08-13 | [#91](https://github.com/thomas-pendragon/dablang/pull/91) | Constant-fold statically resolvable String interpolation within the bounded interpolation subset, without opening or folding general literal expressions. |
-| OR-046 | 0.0.70 |  |  | Support `if`, `else`, and `end`. |
+| OR-046 | 0.0.70 | 2026-08-13 | [#92](https://github.com/thomas-pendragon/dablang/pull/92) | Support `if`, `else`, and `end`. |
 | PL-007 | 0.0.71 |  |  | Pass executable ladder [PL-007](#pl-007-choose-a-value-with-if): choose and print a returned String through `if`/`else`. |
 | OR-047 | 0.0.72 |  |  | Support `elsif`. |
 | OR-048 | 0.0.73 |  |  | Support `unless`. |

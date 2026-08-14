@@ -593,7 +593,7 @@ With application arguments `alpha beta`, expected application stdout is
 | IN-014 | 0.0.69 | 2026-08-13 | [#91](https://github.com/thomas-pendragon/dablang/pull/91) | Constant-fold statically resolvable String interpolation within the bounded interpolation subset, without opening or folding general literal expressions. |
 | OR-046 | 0.0.70 | 2026-08-13 | [#92](https://github.com/thomas-pendragon/dablang/pull/92) | Support `if`, `else`, and `end`. |
 | PL-007 | 0.0.71 | 2026-08-13 | [#93](https://github.com/thomas-pendragon/dablang/pull/93) | Pass executable ladder [PL-007](#pl-007-choose-a-value-with-if): choose and print a returned String through `if`/`else`. |
-| OR-047 | 0.0.72 |  |  | Support `elsif`. |
+| OR-047 | 0.0.72 | 2026-08-14 | [#94](https://github.com/thomas-pendragon/dablang/pull/94) | Support `elsif`. |
 | OR-048 | 0.0.73 |  |  | Support `unless`. |
 | OR-049 | 0.0.74 |  |  | Support postfix `if` and `unless`. |
 | PL-008 | 0.0.75 |  |  | Pass executable ladder [PL-008](#pl-008-use-postfix-guards): use postfix guards to print exactly one branch. |

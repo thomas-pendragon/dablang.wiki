@@ -1946,6 +1946,123 @@ PL-008, loops, truthiness, general expressions/operators, branch bindings and
 writes, flow/phi semantics, classes/blocks/closures, new call/member forms,
 native/schema work, and later rows remain separate and closed.
 
+### Bounded Modern postfix if and unless for Dab 0.0.74
+
+OR-049 adds one contextual postfix `if` or `unless` guard to every established
+nonbinding simple Modern body item. The owner selected guarded-item Option B
+and repetition policy 1. The scanner continues to emit `if` and `unless` as
+ordinary identifiers, preserving declarations, suffixed callable names,
+immediate and accepted spaced direct-call forms, member names, interpolation
+references, strings, and comments.
+
+```text
+postfix_guarded_item := guardable_simple_item " " guard_keyword " " condition separator
+guard_keyword       := "if" | "unless"
+condition           := "true" | "false" | earlier_boolean_reference
+separator           := LF | ";" | adjacent_line_comment
+```
+
+A `guardable_simple_item` is exactly one already accepted nonbinding simple
+body item from the OR-046 branch set:
+
+- an established literal or value statement;
+- an established direct-call statement, including same-document calls,
+  `print`, and approved `puts` forms;
+- an established literal-member call statement;
+- a bare `return`; or
+- an established bounded value return.
+
+OR-049 does not add a new value, call, member, argument, result, return, or
+expression form. A completed structured `if`/`elsif`/`unless`, `let`, `var`,
+recognized reassignment, unknown assignment-shaped text, or any other body item
+is not guardable. In particular, `end if condition` and `end unless condition`
+remain rejected by the existing closing-`end` separator boundary.
+
+Contextual recognition occurs only after one complete eligible item and exactly
+one ASCII space on the same physical statement line. The keyword is followed
+by exactly one ASCII space. Zero, multiple, or TAB spacing is rejected. LF, a
+semicolon, or a preceding adjacent line comment already ends the item and
+therefore cannot begin its postfix guard. The condition requires its own
+immediate established LF, semicolon, or adjacent `#`/`//` line-comment
+separator; EOF never terminates it implicitly. Existing line-start ASCII-space
+indentation remains nonsemantic, TAB indentation remains rejected, and CR/CRLF
+outside comments retain their complete existing separator diagnostic.
+
+Direct-call and return precedence remains source compatible. `return if(flag)`
+continues to be a bounded value return whose value is the direct call named
+`if`; it is not a bare return with a postfix guard. Likewise, `if(...)`,
+`unless(...)`, and accepted horizontal-space call forms remain calls wherever
+the current item parser already owns them. Strings, comments, interpolation
+names, and member names never trigger structural postfix recognition.
+
+Conditions inherit OR-046 exactly: a Boolean literal, an exact-Boolean
+parameter, or an earlier same-function local whose latest preceding
+source-ordered flow value is Boolean. No truthiness, `nil`, String or numeric
+condition, call/member result, interpolation, parentheses, unary/binary or
+logical operator, conversion, coercion, or general expression is admitted.
+
+Exactly one postfix guard is allowed. A second same-keyword or mixed guard,
+including `item if first unless second`, is rejected. OR-049 defines no
+right-nested, Ruby-like, or source-order chaining semantics.
+
+Evaluation is condition-first. The condition is evaluated exactly once. For
+postfix `if`, a true condition evaluates the guarded item; for postfix
+`unless`, a false condition evaluates it. Only after selection are the guarded
+item and any call receiver/arguments evaluated, in their existing order. A
+skipped item produces no item value, call/member/argument side effect, output,
+or return, and execution falls through. A selected bare or value return retains
+its existing function-exit behavior. Expanded multi-argument `print` nodes and
+every other multi-node representation of one guarded item stay entirely inside
+the selected branch.
+
+The dedicated diagnostics are:
+
+- `invalid Modern postfix guard: expected exactly one ASCII space before "if" or "unless"`
+- `invalid Modern postfix if guard: expected exactly one ASCII space after "if"`
+- `invalid Modern postfix unless guard: expected exactly one ASCII space after "unless"`
+- `invalid Modern postfix if condition: expected true, false, or an earlier Boolean parameter/local`
+- `invalid Modern postfix unless condition: expected true, false, or an earlier Boolean parameter/local`
+- `invalid Modern postfix if guard: expected a separator (LF, semicolon, or line comment) after condition`
+- `invalid Modern postfix unless guard: expected a separator (LF, semicolon, or line comment) after condition`
+- `unexpected Modern postfix guard: chained postfix guards are not supported`
+
+Unsupported condition forms own the complete attempted form; semantic
+references own their identifier; spacing errors own the first offending gap or
+token; CR/CRLF own their complete token; a second guard owns its keyword; and a
+missing condition or separator at EOF owns a zero-width EOF span. Ineligible
+target forms retain the diagnostic and span of the parser boundary that already
+rejects their suffix; OR-049 does not reinterpret them as guardable items.
+
+The complete document is parsed before semantic preflight. Ring-independent
+guard-condition, local, return, interpolation, and type checks cover every
+guarded item, including statically skipped, post-return, and otherwise dead
+content. Lower Rings load only after those checks. Existing recursive
+declaration/call/member/arity/result preflight then validates every guarded
+item, even behind a literal-skipped guard, before any declaration lowers.
+Failure remains status 2, empty stdout, one deterministic source-attributed
+diagnostic, and no partial unit, constants, assembly, artifact, application
+output, Ring, or filesystem publication.
+
+A frozen frontend postfix wrapper owns the complete guarded item, exact spaces,
+keyword, condition, final separator, half-open full span, and source parts. It
+lowers solely through existing `DabNodeIf` and `DabNodeTreeBlock`:
+
+```text
+postfix if     -> DabNodeIf(condition, guarded_item_block, empty_block)
+postfix unless -> DabNodeIf(condition, empty_block, guarded_item_block)
+```
+
+No logical `not`, backend postfix node, opcode, schema, assembler, VM, native,
+Ring, FFI, formatter, or decompiler behavior is introduced. Literal-condition
+optimization may occur only after complete parsing and preflight.
+
+All previously accepted Modern and Legacy sources retain their meaning.
+Fixtures 0096 through 0099 remain byte-compatible. Canonical PL-008 remains a
+separate integration fixture. Loops, break/next, branch bindings and writes,
+flow/phi semantics, truthiness, general expressions/operators, structured-item
+suffixing, classes/blocks/closures, new call/member forms, backend/native/schema
+work, OR-050+, and later rows remain separate and closed.
+
 Example:
 
 ```ruby

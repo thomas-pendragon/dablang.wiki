@@ -2156,6 +2156,63 @@ truthiness/general expressions/operators, OR-051+, classes/blocks/closures,
 new call/member forms, backend/native/schema work, and later rows remain
 separate and closed.
 
+### Immediate Boolean loop-guard reassignment for Dab 0.0.77
+
+PL-009 admits the smallest write surface required by the canonical finite
+`while` program. The owner selected Option A on 2026-08-15: an immediate item
+of a loop body may reassign only the exact earlier mutable Boolean `var` used
+as that loop's condition, and its right-hand side must be the literal `true` or
+`false`.
+
+The qualifying reassignment belongs directly to that loop body. It is not
+admitted through a nested `if`, `elsif`, or `unless` arm. An auxiliary local,
+an immutable `let`, a parameter, an unknown name, or a mutable local other than
+the loop's own guard remains ineligible. A nested `while` independently owns
+only its own exact guard and does not inherit write authority for an enclosing
+guard. A syntactically qualifying reassignment after `return` is still parsed
+and type-checked, but remains dead at runtime under existing control-flow
+rules.
+
+No nullable or broader assignability rule applies at this slot. Even when a
+guard has an explicit Boolean annotation, only the exact Boolean literals
+`true` and `false` qualify; `nil`, identifiers, calls, members,
+interpolations, parentheses, operators, conversions, and general expressions
+remain rejected. An invalid right-hand side uses:
+
+- `invalid Modern while guard reassignment: expected true or false`
+
+The diagnostic owns the complete offending right-hand-side literal or form.
+An ineligible target retains the established
+`Modern while bodies do not yet support local reassignment` diagnostic on the
+full target identifier. Existing binding, condition, separator, CR/CRLF, EOF,
+and structural diagnostics and spans remain unchanged.
+
+The complete document, every loop body, every nested structure, and every dead
+or unreachable tail must be parsed recursively before semantic preflight.
+Malformed later syntax therefore retains precedence over an earlier semantic
+write failure, and an invalid loop condition retains its established
+condition diagnostic. Ring-independent local, condition, return,
+interpolation, type, and guard-write checks finish before Ring I/O. Recursive
+call/member/arity/result checks finish after Rings load but before any
+declaration lowers. Failure remains status 2, empty stdout, one deterministic
+source-attributed diagnostic, and zero partial unit, constants, assembly,
+artifact, application output, Ring, or filesystem publication.
+
+On success, the condition reads the current guard value before every possible
+iteration. The qualifying body write updates the existing local value seen by
+the backward edge, so assigning `false` terminates the next test. Lowering and
+SSA use the existing local setter, `DabNodeWhile`, tree blocks, conditional and
+ordinary jumps, SSA/backedge processing, and VM instructions. No new backend
+node, opcode, schema, assembler, VM, native, Ring, FFI, formatter, or
+decompiler behavior is authorized.
+
+This decision does not admit writes through conditional arms, general writes
+to earlier mutable locals, loop-local bindings, post-loop flow/type policy for
+auxiliary variables, `break`, `next`, truthiness, general expressions or
+operators, loop sugar, OR-051+, or later rows. Previously accepted Modern and
+Legacy sources and fixtures 0096 through 0102 retain their behavior. Canonical
+fixture 0103 owns the PL-009 integration proof and exact `once\n` output.
+
 Example:
 
 ```ruby

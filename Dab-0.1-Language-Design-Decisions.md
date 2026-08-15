@@ -2213,6 +2213,91 @@ operators, loop sugar, OR-051+, or later rows. Previously accepted Modern and
 Legacy sources and fixtures 0096 through 0102 retain their behavior. Canonical
 fixture 0103 owns the PL-009 integration proof and exact `once\n` output.
 
+### Bounded lexical Modern break for Dab 0.0.78
+
+OR-052 adds one contextual no-value `break` item to the bounded Modern loop
+surface. The scanner continues to emit lowercase `break` as an ordinary
+identifier. Existing declarations, parameters, locals, reassignment targets,
+members, strings/comments, `break?`/`break!` names, immediate and accepted
+spaced direct calls, and `return break()` therefore retain their meanings.
+Direct-call and reassignment recognition remains authoritative before the
+contextual item.
+
+```text
+break_item := "break" separator
+            | "break" " " ("if" | "unless") " " boolean_condition separator
+separator  := LF | ";" | adjacent_line_comment
+```
+
+Bare `break` requires its immediate established LF, semicolon, or adjacent
+`#`/`//` line-comment separator. The postfix form reuses the existing exact
+one-ASCII-space and Boolean-condition contract. Existing LF indentation,
+TAB, CR/CRLF, comment, semicolon, closing-`end`, and EOF rules are unchanged.
+`break #comment` is invalid because the space occupies the separator slot;
+`break#comment`, `break//comment`, and `break;` are accepted. `break()` and
+accepted `break ()` remain direct calls.
+
+The item has no value and accepts no label. `break 1`, `break outer`,
+`break:`, parenthesized value forms, operators, calls, members, interpolation,
+and every general expression remain outside OR-052. A malformed value, label,
+or separator uses:
+
+- `invalid Modern break statement: expected a separator (LF, semicolon, or line comment) after "break"`
+
+The diagnostic owns the first offending token or byte; a missing separator at
+EOF owns zero-width EOF. Existing CR/CRLF diagnostics own their full token.
+
+Parsing recognizes the contextual item in a callable body, then
+Ring-independent semantic preflight requires an enclosing lexical `while` in
+that same callable. A dangling, outside-loop, post-loop, or cross-function
+item uses:
+
+- `unexpected Modern "break": no enclosing loop in this function`
+
+This diagnostic owns the full five-byte `break` token. A legal item may occur
+directly in a loop body or recursively inside bounded `if`, `elsif`, `else`,
+`unless`, and established postfix-guard structure. It always exits the nearest
+lexically enclosing loop; an inner-loop `break` cannot exit an outer loop.
+
+The first runtime-selected `break` exits its owning loop and execution resumes
+at the loop's following item. Literal-false loops never execute it. Multiple
+items are all parsed and validated, while the first selected one wins at
+runtime. A preceding selected `return` wins over a later dead `break`; a
+selected `break` makes later body items runtime-dead, but those items remain
+fully validated. Existing PL-009 guard writes retain their exact policy. A
+break path preserves the current guard value, while a normal guard-write path
+may update it before loop termination.
+
+The complete document and all nested, unselected, post-return, and post-break
+content are parsed recursively before semantic preflight. Ring-independent
+loop ownership, condition, local/type, return, interpolation, guard-write, and
+postfix-condition checks finish before Ring I/O. Recursive
+declaration/call/member/arity/result preflight then covers all dead content
+after Rings load but before any declaration lowers. Malformed later syntax
+therefore retains parse-phase precedence. Failure remains status 2, empty
+stdout, one deterministic source-attributed diagnostic, and zero partial unit,
+constants, assembly, artifact, application output, Ring, or filesystem
+publication.
+
+Lowering introduces one compiler tree-level `DabNodeBreak` marker. Its nearest
+`DabNodeWhile` binds it to that loop's existing after block before tree
+extraction. The marker emits the existing unconditional jump and starts a new
+unreachable continuation block so later structurally validated items are not
+appended after a terminator. Nested-loop markers are excluded from an outer
+loop's binding pass. Existing optimization may remove unreachable tails only
+after complete parsing and preflight.
+
+No new opcode, schema, assembler, VM, native, Ring, FFI, formatter, or
+decompiler behavior is introduced. Existing `JMP`, `JMP_IF`, tree-block, SSA,
+and optimizer machinery owns runtime behavior. Previously accepted Modern and
+Legacy sources and fixtures 0096 through 0103 remain byte-compatible.
+
+Noncanonical fixture 0104 owns true/false entry, nearest inner-loop ownership,
+postfix outer break, dead-tail validation, and post-loop fallthrough. `next`,
+break values or labels, loop values/expressions, non-loop control flow,
+truthiness/general expressions/operators, OR-053+, backend/native/schema work,
+and later rows remain separate and closed.
+
 Example:
 
 ```ruby

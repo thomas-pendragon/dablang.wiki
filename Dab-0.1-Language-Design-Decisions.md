@@ -1839,6 +1839,113 @@ postfix guards, PL-008, loops, branch writes/flow/phi, truthiness, general
 expressions/operators, classes/blocks/closures, new call/member forms,
 native/schema/Ring/FFI work, and later rows remain separate and closed.
 
+### Bounded contextual Modern unless for Dab 0.0.73
+
+OR-048 adds a contextual block `unless` statement while preserving `unless` as
+an ordinary scanner identifier. Declarations and callable spellings named
+`unless`, `unless?`, or `unless!`, plus current direct-call forms including
+`unless(...)` and the accepted horizontal-space call shape, remain valid.
+At a function-body item boundary, exact lowercase `unless` begins structure
+only when it is not a parenthesized direct call and is followed immediately by
+exactly one ASCII space.
+
+The owner selected Option A: block `unless` is permanently a two-arm inverted
+conditional and does not accept `elsif`. This matches Ruby's block grammar and
+keeps OR-048 from expanding the already separate OR-047 conditional-chain
+surface.
+
+```text
+unless_statement := "unless" " " condition separator branch_items
+                    ["else" separator branch_items]
+                    "end" separator
+condition        := "true" | "false" | earlier_boolean_reference
+separator        := LF | ";" | adjacent_line_comment
+branch_items     := zero or more permitted existing body items,
+                    if_chain, or unless_statement
+```
+
+Conditions inherit OR-046 exactly: a Boolean literal, an exact-Boolean
+parameter, or an earlier same-function local whose latest preceding
+source-ordered flow value is Boolean. No truthiness, `nil`, String or numeric
+condition, call/member result, interpolation, parentheses, unary/binary or
+logical operator, conversion, coercion, or general expression is admitted.
+The condition is evaluated exactly once.
+
+`else` is optional and either arm may be empty. Nested `if`/`elsif` chains and
+nested `unless` statements are accepted; `else` and `end` attach to the nearest
+unmatched structure regardless of indentation. Clause-shaped `elsif` in an
+open `unless` is rejected with:
+
+```text
+unexpected Modern "elsif": unless statement does not support elsif clauses
+```
+
+An `elsif(...)` call remains a call where current call syntax applies; OR-048
+does not globally reserve `elsif` or `unless`.
+
+Permitted arm items remain the established literal/value statements, direct
+calls, literal-member calls, bare or bounded value returns, and nested bounded
+conditionals. Every `let`, `var`, and recognized earlier-local reassignment is
+rejected in both arms, including nested, statically unselected, post-return,
+and otherwise dead content. Therefore each arm sees the identical incoming
+environment and the environment after `unless` remains unchanged. OR-048
+defines no branch scope, shadowing, definite assignment, flow/type merge,
+setter merge, or phi behavior.
+
+Return and fallthrough behavior is unchanged. The `unless` body runs when the
+condition is false. The optional `else` body runs when it is true; without an
+`else`, a true condition falls through. Following runtime-dead items and every
+unselected arm remain subject to complete structural and semantic validation.
+
+The dedicated diagnostics are:
+
+- `invalid Modern unless statement: expected exactly one ASCII space after "unless"`
+- `invalid Modern unless condition: expected true, false, or an earlier Boolean parameter/local`
+- `invalid Modern unless statement: expected a separator (LF, semicolon, or line comment) after condition`
+- `invalid Modern else clause: expected a separator (LF, semicolon, or line comment) after "else"`
+- `invalid Modern unless statement: expected a separator (LF, semicolon, or line comment) after closing "end"`
+- `unexpected Modern "else": unless statement already has an else branch`
+- `unexpected Modern "elsif": unless statement does not support elsif clauses`
+- `unterminated Modern unless statement: expected closing "end"`
+- `Modern unless branches do not yet support local bindings`
+- `Modern unless branches do not yet support local reassignment`
+
+Keyword and clause-order errors own the full keyword; semantic reference errors
+own the identifier; unsupported conditions own the complete attempted form;
+spacing and separator failures own the first offending byte or token; CR and
+CRLF retain their complete existing separator-token diagnostic; binding/write
+failures own the initiating keyword or assignment target; and a missing token
+at EOF owns a zero-width EOF span. Frontend failure remains status 2 with empty
+stdout, one deterministic source-attributed diagnostic, and no partial unit,
+constants, assembly, artifact, application output, Ring, or filesystem output.
+
+The complete document is parsed recursively before source-ordered
+Ring-independent local, condition, return, interpolation, and type preflight.
+Every unselected arm, nested structure, and dead tail is validated. Lower Rings
+then load, existing declaration/call/member preflight covers all arms, and only
+then may any declaration lower.
+
+A frozen frontend `DabModernBootstrapUnlessStatement` owns the exact keyword,
+space, condition, separators, frozen arms, closing `end`, full half-open span,
+and source parts. Lowering maps each arm to `DabNodeTreeBlock` and constructs the
+existing conditional as:
+
+```text
+DabNodeIf(condition, else_body_or_empty_block, unless_body)
+```
+
+Swapping arms preserves exactly-once evaluation without introducing logical
+`not`, a backend `unless` node, new IR, opcode, schema, assembler, VM, native,
+Ring, FFI, formatter, or decompiler behavior. Literal-condition optimization
+may occur only after complete parsing and preflight.
+
+All previously accepted Modern and Legacy sources retain their meaning,
+including callable/declaration/direct-call forms named `unless`. Existing
+fixtures 0096 through 0098 remain byte-compatible. OR-049 postfix guards,
+PL-008, loops, truthiness, general expressions/operators, branch bindings and
+writes, flow/phi semantics, classes/blocks/closures, new call/member forms,
+native/schema work, and later rows remain separate and closed.
+
 Example:
 
 ```ruby

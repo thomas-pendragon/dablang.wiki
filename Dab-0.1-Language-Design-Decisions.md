@@ -2298,6 +2298,87 @@ break values or labels, loop values/expressions, non-loop control flow,
 truthiness/general expressions/operators, OR-053+, backend/native/schema work,
 and later rows remain separate and closed.
 
+### Bounded lexical Modern next for Dab 0.0.79
+
+OR-053 adds one contextual no-value `next` item to bounded Modern `while`
+loops. The scanner continues to emit lowercase `next` as an ordinary
+identifier. Existing declarations, parameters, locals, recognized
+reassignment targets, members, interpolation names, strings/comments,
+`next?`/`next!`, immediate and accepted spaced direct calls, and
+`return next()` retain their meanings. Direct-call and recognized-assignment
+parsing remains authoritative; structural recognition occurs only at a
+callable body-item boundary.
+
+```text
+next_item := "next" separator
+           | "next" " " ("if" | "unless") " " boolean_condition separator
+separator := LF | ";" | adjacent_line_comment
+```
+
+The separator and postfix condition contracts are exactly the established
+`break` and single-postfix-guard contracts. `next;`, `next#comment`, and
+`next//comment` are accepted. EOF without a separator, TAB, CR/CRLF,
+`next #comment`, multiple or missing spaces, values, labels, colons,
+operators, member/value forms, and chained guards remain rejected. The item
+has no value and accepts no label. A malformed separator or attached form
+uses:
+
+- `invalid Modern next statement: expected a separator (LF, semicolon, or line comment) after "next"`
+
+The diagnostic owns the first offending byte or token; missing EOF separation
+is zero-width, while existing CR/CRLF diagnostics retain their full-token
+ownership.
+
+Ring-independent semantic preflight requires an enclosing lexical `while` in
+the same callable. A dangling, outside-loop, post-loop, or cross-function item
+uses:
+
+- `unexpected Modern "next": no enclosing loop in this function`
+
+This diagnostic owns the full four-byte token. Legal placement includes a
+direct loop-body item and recursive placement in bounded `if`, `elsif`,
+`else`, `unless`, and established postfix-guard structure. The nearest
+enclosing loop owns the item; an inner-loop `next` cannot advance an outer
+loop, and a callee cannot inherit its caller's loop.
+
+A selected `next` skips all remaining items in the current iteration and
+jumps to its owning loop's existing condition block. The condition is
+reevaluated exactly once: false falls through after the loop and true begins
+the next iteration. A PL-009 guard write before `next` is visible to that
+test. Items after a selected `next` are runtime-dead but remain parsed and
+type-checked. A selected earlier `return` or `break` wins; a selected `next`
+skips a later transfer. An unselected postfix `next` falls through normally,
+and its Boolean condition is evaluated exactly once.
+
+The complete document and every nested, unselected, post-return, post-break,
+and post-next tail are parsed before semantic preflight. Ring-independent loop
+ownership, condition, local/type, return, interpolation, guard-write, and
+postfix checks finish before Ring I/O. Recursive call/member/arity/result
+preflight covers dead tails before lowering or publication. Malformed later
+syntax retains parse precedence. Failure remains status 2, empty stdout, one
+deterministic source-attributed diagnostic, and no partial unit, constants,
+assembly, artifact, application, Ring, or filesystem publication.
+
+Lowering introduces one compiler tree-only `DabNodeNext` marker. Its nearest
+`DabNodeWhile` binds it to that loop's already-created condition block,
+excluding nested `DabNodeWhile` subtrees. The marker emits the existing
+unconditional jump and starts an unreachable continuation block so no later
+item is appended after a terminator. Existing `DabNodeBreak` binding to the
+after block is unchanged. Existing `JMP`, `JMP_IF`, tree blocks, SSA/backedge,
+optimizer, assembler, schema, VM, native, Ring, FFI, formatter, and decompiler
+machinery owns all other behavior; no expansion of those surfaces is
+authorized.
+
+Noncanonical fixture 0105 owns finite guard writes, recursive conditional and
+postfix `next`, nearest nested-loop ownership, dead-tail validation, and
+post-loop fallthrough. Existing accepted Modern/Legacy sources and fixtures
+0096 through 0104 retain their behavior and artifact hashes. Loop values,
+labels, expressions, `for`/`until`/`case`, general control flow, broader
+writes/bindings/flow/phi, new opcodes or native behavior, OR-054+, and later
+rows remain separate and closed. A `next` before the only terminating guard
+write may intentionally produce an infinite loop; tests must cover that
+structure without hanging.
+
 Example:
 
 ```ruby

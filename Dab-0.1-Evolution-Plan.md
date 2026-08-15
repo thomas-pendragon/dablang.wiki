@@ -596,7 +596,7 @@ With application arguments `alpha beta`, expected application stdout is
 | OR-047 | 0.0.72 | 2026-08-14 | [#94](https://github.com/thomas-pendragon/dablang/pull/94) | Support `elsif`. |
 | OR-048 | 0.0.73 | 2026-08-15 | [#95](https://github.com/thomas-pendragon/dablang/pull/95) | Support `unless`. |
 | OR-049 | 0.0.74 | 2026-08-15 | [#96](https://github.com/thomas-pendragon/dablang/pull/96) | Support postfix `if` and `unless`. |
-| PL-008 | 0.0.75 |  |  | Pass executable ladder [PL-008](#pl-008-use-postfix-guards): use postfix guards to print exactly one branch. |
+| PL-008 | 0.0.75 | 2026-08-15 | [#97](https://github.com/thomas-pendragon/dablang/pull/97) | Pass executable ladder [PL-008](#pl-008-use-postfix-guards): use postfix guards to print exactly one branch. |
 | OR-050 | 0.0.76 |  |  | Support `while ... end`. |
 | PL-009 | 0.0.77 |  |  | Pass executable ladder [PL-009](#pl-009-run-a-finite-while-loop): reassign a Bool guard so a `while` loop prints exactly once and terminates. |
 | OR-052 | 0.0.78 |  |  | Support `break`. |

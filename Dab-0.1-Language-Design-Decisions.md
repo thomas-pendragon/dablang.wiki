@@ -2063,6 +2063,99 @@ flow/phi semantics, truthiness, general expressions/operators, structured-item
 suffixing, classes/blocks/closures, new call/member forms, backend/native/schema
 work, OR-050+, and later rows remain separate and closed.
 
+### Bounded structured Modern while for Dab 0.0.76
+
+OR-050 adds one contextual structured `while ... end` form without opening
+loop-local bindings, reassignment, truthiness, general expressions, or new
+backend behavior. The scanner continues to emit `while` as an ordinary
+identifier, preserving declarations, local/interpolation names, suffixed
+callable names, immediate and accepted spaced direct calls, member names,
+strings, and comments.
+
+```text
+while_statement := "while" " " condition separator loop_items
+                   "end" separator
+condition       := "true" | "false" | earlier_boolean_reference
+separator       := LF | ";" | adjacent_line_comment
+```
+
+Contextual structure is recognized only at a body-item boundary for exact
+lowercase `while` followed by exactly one ASCII space and a non-call-shaped
+condition. Existing `while(...)`, accepted `while (...)`, `while?`, `while!`,
+binding/interpolation names, recognized reassignment targets, and
+`return while(...)` retain their existing meanings. TAB, missing or multiple
+spaces reject. The condition requires its immediate established LF, semicolon,
+or adjacent `#`/`//` line-comment separator. Existing indentation, comment,
+CR/CRLF, closing-`end`, and EOF rules remain unchanged; nearest unmatched
+structure, not indentation, owns `end`.
+
+Conditions inherit OR-046 exactly: a Boolean literal, an exact-Boolean
+parameter, or an earlier same-function local whose latest preceding
+source-ordered flow value is Boolean. No truthiness, `nil`, String or numeric
+condition, call/member result, interpolation, parentheses, unary/binary or
+logical operator, conversion, coercion, or general expression is admitted.
+
+The condition is evaluated exactly once before each possible iteration. False
+falls through without evaluating the body. True evaluates the complete body in
+its existing source order and, after normal fallthrough, returns to reevaluate
+the condition. A selected `return` exits the function immediately. Literal
+`false` therefore performs zero iterations; literal `true` without an exiting
+return is intentionally nonterminating. Empty and nested loops are accepted,
+as are existing nonbinding simple items, bounded structured conditionals, and
+postfix guards.
+
+Every `let`, `var`, and recognized reassignment anywhere in a loop body is
+rejected, including nested, statically unreachable, post-return, and otherwise
+dead content. The body and post-loop binding/type environment are therefore
+identical to the incoming environment. OR-050 defines no loop-local scope,
+shadowing, collision, definite assignment, latest-flow merge, backedge setter,
+SSA merge, or semantic phi policy. PL-009 separately owns the canonical finite
+loop that reassigns its Boolean guard and must decide that write/backedge
+contract.
+
+Dedicated diagnostics are:
+
+- `invalid Modern while statement: expected exactly one ASCII space after "while"`
+- `invalid Modern while condition: expected true, false, or an earlier Boolean parameter/local`
+- `invalid Modern while statement: expected a separator (LF, semicolon, or line comment) after condition`
+- `invalid Modern while statement: expected a separator (LF, semicolon, or line comment) after closing "end"`
+- `unterminated Modern while statement: expected closing "end"`
+- `Modern while bodies do not yet support local bindings`
+- `Modern while bodies do not yet support local reassignment`
+
+Unsupported condition forms own the complete attempted form; semantic
+references own the identifier; spacing/separator errors own the first offending
+token; CR/CRLF own their complete token; binding errors own `let`/`var`;
+reassignment errors own the target; and a missing token at EOF owns a
+zero-width EOF span. The frozen frontend wrapper owns the exact keyword,
+space, condition, separators, frozen items, closing `end`, full half-open span,
+and source parts; nested items retain their own source attribution.
+
+The complete document and every nested/dead/unreached loop item are parsed
+before semantic preflight. Ring-independent local, condition, return,
+interpolation, and type checks run recursively before Ring I/O. Existing
+declaration/call/member/arity/result preflight then covers every loop body
+before any declaration lowers. Failure remains status 2, empty stdout, one
+deterministic source-attributed diagnostic, and zero partial unit, constants,
+assembly, artifact, application output, Ring, or filesystem publication.
+
+Lowering uses only existing `DabNodeWhile`, tree blocks, conditional jumps,
+ordinary jumps, and current SSA/optimization passes. The existing node creates
+condition, body, and after blocks; the condition emits the existing `JMP_IF`
+and body fallthrough emits the existing backward `JMP`. No new backend node,
+opcode, schema, assembler, VM, native, Ring, FFI, formatter, or decompiler
+behavior is introduced. Although the VM's generic branch primitive can query
+`truthy()`, the bounded Modern frontend exposes only exact Boolean conditions.
+Optimization may remove literal-condition structure only after complete
+parsing and preflight.
+
+All previously accepted Modern and Legacy sources retain their meaning and
+fixtures 0096 through 0101 remain byte-compatible. `break`, `next`, postfix or
+other loop sugar, loop bindings/writes/flow/phi semantics, canonical PL-009,
+truthiness/general expressions/operators, OR-051+, classes/blocks/closures,
+new call/member forms, backend/native/schema work, and later rows remain
+separate and closed.
+
 Example:
 
 ```ruby

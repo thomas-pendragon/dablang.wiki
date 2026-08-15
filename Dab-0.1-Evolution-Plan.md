@@ -599,7 +599,7 @@ With application arguments `alpha beta`, expected application stdout is
 | PL-008 | 0.0.75 | 2026-08-15 | [#97](https://github.com/thomas-pendragon/dablang/pull/97) | Pass executable ladder [PL-008](#pl-008-use-postfix-guards): use postfix guards to print exactly one branch. |
 | OR-050 | 0.0.76 | 2026-08-15 | [#98](https://github.com/thomas-pendragon/dablang/pull/98) | Support `while ... end`. |
 | PL-009 | 0.0.77 | 2026-08-15 | [#99](https://github.com/thomas-pendragon/dablang/pull/99) | Pass executable ladder [PL-009](#pl-009-run-a-finite-while-loop): reassign a Bool guard so a `while` loop prints exactly once and terminates. |
-| OR-052 | 0.0.78 |  |  | Support `break`. |
+| OR-052 | 0.0.78 | 2026-08-15 | [#100](https://github.com/thomas-pendragon/dablang/pull/100) | Support `break`. |
 | OR-053 | 0.0.79 |  |  | Support `next`. |
 | OR-054 | 0.0.80 |  |  | Evaluate a `case` subject exactly once. |
 | OR-055 | 0.0.81 |  |  | Support literal `when` patterns. |

@@ -2998,7 +2998,7 @@ never use `PCRE2_NO_UTF_CHECK`, must define deterministic invalid-subject byte
 offsets, and must pin finite match/depth/heap limits and exact failures before
 case matching.
 
-The mutable implementation is limited to exactly eighteen repository paths:
+The mutable implementation is limited to exactly seventeen repository paths:
 VERSION; `Rakefile`; `premake5.lua`; `config/regex_engine.json`;
 `lib/dab/regex_engine_dependency.rb`;
 `spec/regex_engine_dependency_spec.rb`; `src/shared/classes.rb`; generated

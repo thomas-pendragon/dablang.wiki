@@ -2936,7 +2936,11 @@ hardlinks, device entries, an unexpected archive root, and missing required
 sources, headers, configuration, or chartables. Extraction occurs in staging
 and publishes atomically only under ignored `build/dependencies`. A cached
 archive is rehashed before use; failure leaves no ready marker or partial
-published tree. System PCRE2, Ruby Regexp, package-manager resolution, vendored
+published tree. If streaming exceeds the configured maximum, the diagnostic
+must report that exact configured byte count rather than a hard-coded 4 MiB
+label: `Regex engine download exceeded configured maximum of N bytes`. The
+canonical configuration remains exactly 4,194,304 bytes. System PCRE2, Ruby
+Regexp, package-manager resolution, vendored
 archives, the POSIX wrapper, and host-generated character tables are forbidden.
 
 Build the official C sources as a static 8-bit library on every supported

@@ -2601,6 +2601,112 @@ rejection. Regex patterns, alternatives, explicit `else`, bindings, case
 results, general expressions/operators, truthiness, OR-056, PL-010, OR-059+,
 and backend/native/schema/Ring/FFI expansion remain separate and closed.
 
+### Lazy comma-separated Modern when alternatives for Dab 0.0.82
+
+OR-056 extends one OR-055 `when` clause from exactly one literal pattern to an
+ordered, comma-separated list of one or more existing literal patterns. Before
+this decision, every comma was intentionally rejected by the OR-055-specific
+diagnostic. A one-pattern clause remains accepted with the same wrapper,
+lowering, assembly, and runtime behavior. OR-056 deliberately does not add an
+`else` clause, a case result, implicit `nil`, clause fallthrough, bindings,
+general expressions, source operators, truthiness, Regex patterns, or PL-010.
+
+```text
+when_clause := "when" " " literal_pattern
+               (hspace* "," hspace* literal_pattern)*
+               separator clause_body
+hspace      := ASCII_SPACE | TAB
+literal_pattern := nil | true | false | bounded_decimal_fixnum
+                 | static_string | bounded_interpolated_string
+separator   := LF | ";" | adjacent_line_comment
+```
+
+Exactly one ASCII space remains required after structural `when`; a second
+horizontal-whitespace token at that boundary is invalid. Around a comma, zero
+or more existing horizontal SPACE or TAB tokens are accepted on either side,
+matching established Modern comma-list behavior. LF, semicolon, and adjacent
+`#` or `//` comments terminate the complete pattern list only; they do not
+separate alternatives. Horizontal whitespace before the final structural
+separator remains invalid. CR and CRLF retain their inherited full-token
+separator diagnostic. A single literal is therefore the exact OR-055 form,
+not a distinct OR-056 special case.
+
+The OR-054 subject still executes exactly once and remains frozen in its
+scanner-impossible local. Clauses remain lazy in source order. Within a reached
+clause, alternatives execute lazily from left to right, each at most once.
+Every comparison remains the compiler-generated hardcoded existing operation
+`pattern == frozen_subject`, using the OR-055 verified equality target. This
+does not introduce subject-side dispatch, `===`, `matches?`, coercion, source
+operator syntax, or new truthiness. The first native Boolean true selects the
+one shared clause body and terminates the entire case, including when that body
+is empty. Later alternatives, clauses, and bodies do not execute. Duplicate
+alternatives are accepted and a later duplicate is skipped after an earlier
+match. No match continues after `end`.
+
+Existing literal-receiver type mismatch and asymmetric equality behavior is
+inherited. In particular, a String-pattern/Fixnum-subject comparison can fail
+before a later Fixnum pattern succeeds without changing subject-side method
+availability. All interpolations are parsed and preflighted with the complete
+document, including those in unselected alternatives, but an interpolation is
+lowered and executed only if its alternative is reached.
+
+OR-055's established nonbinding recursive clause bodies, nearest nested-case
+ownership, enclosing-`while` ownership for `break` and `next`, contextual
+`case`/`when`/`else` identifier and callable compatibility, and explicit
+`else` rejection remain unchanged. Complete selected, unselected, dead, and
+post-transfer syntax is parsed before semantic preflight. Ring-independent
+subject, pattern interpolation, local, call, arity, result-use, body, and
+transfer checks complete before lowering and publication. Failure remains
+status 2 with empty stdout, one deterministic source diagnostic, an unchanged
+supplied unit, and no partial assembly, artifact, application, Ring, or
+filesystem publication.
+
+The first missing or invalid pattern retains:
+
+- `invalid Modern when pattern: expected one existing Modern literal`
+
+OR-056 replaces only the former comma prohibition and adds:
+
+- `invalid Modern when alternative: expected one existing Modern literal after ","`
+
+A missing first pattern owns its comma token. After a valid comma, a trailing
+comma owns the following LF, comment, or semicolon token, or zero-width EOF; a
+doubled comma owns the second comma. An invalid identifier, call, member, or
+general form after a comma owns the complete rejected form, while malformed
+call, String, scanner, and numeric-overflow diagnostics retain precedence. A
+valid literal followed by an operator or horizontal whitespace without a
+following comma retains the existing “expected a separator … after pattern”
+diagnostic at the first offending token. CR and CRLF after a comma retain the
+inherited full-token invalid-separator diagnostic. Every OR-054/OR-055
+case/when EOF, spacing, separator, `else`, binding, reassignment, transfer, and
+unexpected-`end` diagnostic otherwise remains unchanged.
+
+The frozen `when` wrapper gains ordered frozen alternatives and preserves its
+first `pattern` as the first item for single-pattern compatibility. Each
+alternative reuses existing literal lowering plus the compiler-verified
+hardcoded `==` instance call. Alternatives fold right-to-left into the existing
+compiler-internal short-circuit `||` machinery; runtime evaluation remains
+left-to-right Boolean short circuit. The resulting one Boolean condition feeds
+the clause's existing single `DabNodeIf`, so the body is not duplicated and the
+existing nested false-arm chain still owns later clauses. Construction is
+linear and must not copy suffix arrays. Existing tree blocks, local
+definition/load, instance call, short-circuit operator, SSA/MOV, `JMP_IF`, and
+`JMP` are sufficient. No opcode, schema, assembler, VM, native, Ring, shared
+type metadata, serializer, loader, FFI, formatter, or decompiler change is
+authorized.
+
+Noncanonical fixture 0108 must prove subject-once behavior, multiple
+alternatives, lazy order within and across clauses, duplicate and mismatched
+alternatives, first-match selection, an empty selected body, interpolation
+reachability, and post-case continuation. Dedicated tests must preserve the
+byte behavior of fixtures 0106 and 0107 and every unaffected OR-055 contract;
+lock tight and spaced commas, optional SPACE/TAB around commas, missing,
+trailing, and doubled commas, EOF/comment/semicolon/CRLF spans, malformed-form
+precedence, dead-tail and transactionality behavior, nested transfer ownership,
+single-pattern compatibility, forward/reversed determinism, exact
+assembly/artifact/disassembly, and correct lower-plus-upper native execution.
+PL-010's canonical return/`else` program remains separate at planned 0.0.83.
+
 Example:
 
 ```ruby

@@ -2808,6 +2808,90 @@ OR-057+, OR-059 implicit `else nil`, case values/results, bindings, general
 expressions/operators, truthiness, exhaustiveness, and backend/native/schema
 expansion remain separate and closed.
 
+### Final Modern regular-expression literal lexing for Dab 0.0.84
+
+EX-009 defines only the source-level boundary for future Modern regular-
+expression literals. It does not construct or admit a runtime Regex value.
+Before this decision, Modern tokenized `//...` as a line comment and every
+other `/` as a one-byte unsupported token. The owner intentionally changes
+that compatibility boundary: `#` is the only Modern line-comment introducer,
+and `//` in a parser-declared value-entry slot is the valid empty regex
+lexeme. Legacy remains unchanged: `/` is division and `//` is a comment.
+
+```text
+RegexLiteral  := "/" RegexBodyItem* "/"
+RegexBodyItem := "\\" NonLineTerminatorByte
+               | any byte except "/", "\\", LF, and CR
+```
+
+The empty body is valid. `/a/`, `/a\/b/`, `/a\\/`, and `/#{name}/` are
+well-formed source lexemes. Backslash quotes exactly one following non-line-
+ending byte; escape parity alone determines whether `/` closes the literal.
+Body bytes and escapes remain raw and undecoded. `#` and `#{name}` inside a
+regex are body data, not comments or interpolation. NUL and arbitrary non-line-
+ending bytes may be preserved. Encoding, Unicode validity, engine escapes,
+flags, compilation, matching, and runtime errors remain EX-010 or later.
+`/a/im` is the candidate `/a/` followed by identifier `im`; flags are not
+consumed. Regex literals are single-line: raw or backslash-prefixed LF, CR, and
+CRLF are rejected.
+
+Recognition is contextual. The parser must request regex scanning before
+lookahead consumes the opening slash in an existing value-entry slot: a
+standalone body value, value return, `let`/`var` initializer, reassignment RHS,
+existing literal call argument or literal/member receiver, or case subject.
+Regex scanning is not enabled at declaration position, in headers/contracts,
+separator positions, after bare `return`/`break`/`next`, in Boolean conditions,
+postfix guards, `when` patterns/alternatives, after a completed value, or in a
+future slash/operator context. Outside a value entry, `//` produces two frozen
+one-byte unsupported slash tokens and is never swallowed to LF or EOF. A token
+scanned in ordinary mode must not be reinterpreted later.
+
+A well-formed candidate freezes an opening delimiter, raw body, closing
+delimiter, source-unit identity, half-open spans, and source tokens in a
+`DabModernBootstrapRegexLiteralSource`; the empty body has a zero-width body
+span. The outer frozen `:regex_literal` token spans the complete lexeme. It is
+not added to `LITERAL_KINDS` or `VALUE_KINDS`, has no lowering method, and is
+immediately rejected with:
+
+`unsupported Modern regular-expression literal: runtime Regex construction belongs to EX-010 and executable literal admission belongs to OR-057`
+
+That diagnostic owns the full literal span, including empty `//`. EX-009 adds
+these malformed diagnostics:
+
+- `unterminated Modern regular-expression literal: expected closing "/" before end of file` — zero-width EOF span;
+- `unterminated Modern regular-expression literal escape: expected one byte after "\\" before end of file` — trailing backslash span;
+- `invalid Modern regular-expression literal: literal LF is not allowed` — LF byte;
+- `invalid Modern regular-expression literal: literal CR is not allowed` — CR byte;
+- `invalid Modern regular-expression literal: literal CRLF is not allowed` — complete CRLF;
+- `invalid Modern regular-expression literal escape: line continuation is not allowed` — backslash plus the full LF, CR, or CRLF token.
+
+Earlier parser syntax errors retain left-to-right priority, followed by a
+contextual regex lexical error, deliberate no-runtime rejection, complete-
+document semantic preflight, Ring loading, and lowering/publication. Malformed
+or well-formed candidates never construct a document or mutate a supplied unit;
+status remains 2, stdout empty, and no assembly, artifact, application, Ring,
+or filesystem output is published. Dead, nested, unselected, unreachable, and
+post-return source remains parse-checked before preflight.
+
+Removing Modern `//` comments is intentional. Active comments migrate
+mechanically to `#`; adjacent `#` remains a valid separator, while adjacent
+`//` does not. A body-line `//` is an empty regex candidate and receives the
+no-runtime diagnostic; top-level or separator-position `//` rejects its first
+ordinary slash. Strings and existing `#` comments preserve embedded `//`
+bytes. Fixture `0007_comment` migrates active comments to `#` with byte-
+identical assembly. Fixture `0016_comment_in_identifier` locks the new first-
+slash diagnostic. Negative-only fixture `0110_regex_literal_lexing` contains
+an empty value-entry regex and must fail before assembly/runtime publication.
+
+Mutable implementation is limited to VERSION, the Modern bootstrap parser,
+syntax profiles, the new regex-lexing spec, the eleven affected Modern
+compatibility specs, fixtures `0007`, `0016`, and new `0110`, plus the Modern
+fixture README: exactly nineteen repository paths recorded in the Scenario B
+work log. No Regex class/engine/value, flags, interpolation, case Regex pattern,
+match operator, general expression, opcode, schema, assembler, VM, native,
+Ring, FFI, serializer, loader, formatter, decompiler, Legacy, EX-010, OR-057,
+or later-row expansion is authorized.
+
 Example:
 
 ```ruby

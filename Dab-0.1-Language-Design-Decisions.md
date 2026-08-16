@@ -2892,6 +2892,125 @@ match operator, general expression, opcode, schema, assembler, VM, native,
 Ring, FFI, serializer, loader, formatter, decompiler, Legacy, EX-010, OR-057,
 or later-row expansion is authorized.
 
+### Final Regex runtime object and engine contract for Dab 0.0.85
+
+EX-010 adds the runtime Regex object and its construction boundary. The owner
+selects the A/B/download policy: expose one Dab-visible constructor now, require
+strict UTF-8 with Unicode properties, and obtain a cryptographically pinned
+PCRE2 release in ignored build state. Modern `/.../` candidates retain the
+complete EX-009 lexical and deliberate-rejection behavior until OR-057; EX-010
+does not admit or lower regex literal syntax. Legacy gains only the additive
+constructor surface described here.
+
+Append `CLASS_REGEX = 20` to the shared built-in class table without
+renumbering any existing class. The only public API is:
+
+```ruby
+Regex.new(pattern : String) : Regex
+```
+
+Zero or multiple arguments and non-String arguments reject. EX-010 adds no
+instance matching method, operator, source accessor, flag argument, suffix
+flag, interpolation, case pattern, or serializer. The implementation uses the
+existing generic `TYPE_OBJECT` representation: a `DabRegex` payload owns a
+copy of the source bytes and one opaque compiled handle. Existing proxy strong
+ownership shares that object across copies; virtual destruction frees the
+compiled handle exactly once. Built-in class records and runtime handles remain
+excluded from `.dabcb` serialization. Existing `LOAD_CLASS`, `LOAD_STRING`,
+and `INSTCALL` are sufficient; no opcode, schema, assembler, loader, Ring, or
+FFI change is permitted.
+
+The sole engine authority is `config/regex_engine.json`. It pins only the
+official PCRE2 10.47 release archive:
+
+```text
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.gz
+SHA-256 c08ae2388ef333e8403e670ad70c0a11f1eed021fd88308d7e02f596fcd9dc16
+size 2792969 bytes
+```
+
+Dependency preparation accepts HTTPS with bounded redirects, streams into a
+task-owned temporary file with a 4 MiB maximum, and verifies the digest before
+extraction. It rejects absolute or parent-traversing paths, symlinks,
+hardlinks, device entries, an unexpected archive root, and missing required
+sources, headers, configuration, or chartables. Extraction occurs in staging
+and publishes atomically only under ignored `build/dependencies`. A cached
+archive is rehashed before use; failure leaves no ready marker or partial
+published tree. System PCRE2, Ruby Regexp, package-manager resolution, vendored
+archives, the POSIX wrapper, and host-generated character tables are forbidden.
+
+Build the official C sources as a static 8-bit library on every supported
+platform and sanitizer job with Unicode enabled, JIT disabled,
+`NEVER_BACKSLASH_C`, `LINK_SIZE=2`, LF newline, Unicode BSR, generic distributed
+chartables, and parentheses nesting limit 250. Only the 8-bit width is built.
+VM initialization fails closed unless runtime queries exactly report PCRE2
+`10.47 2025-10-21`, Unicode data `16.0.0`, Unicode enabled, JIT disabled, width
+mask `0x1`, link and effective-link size 2, LF newline, Unicode BSR, nesting
+250, `NEVER_BACKSLASH_C`, maximum variable lookbehind 255, and the pinned
+generic-table configuration. The exact mismatch diagnostic is:
+
+`vm: incompatible Regex engine configuration: expected PCRE2 10.47 with Unicode 16.0.0 strict UTF-8 profile.`
+
+Construction occurs in the VM, never in the compiler. Pass the String's
+`data()` and `size()` without NUL termination or Dab escape decoding, using
+`PCRE2_UTF | PCRE2_UCP | PCRE2_NEVER_BACKSLASH_C`. UTF validity is mandatory
+and cannot be disabled inline. UCP supplies Unicode semantics for character
+classes, boundaries, properties, scripts, graphemes, and case behavior.
+Leading `(*UTF)`/`(*UCP)` are harmless redundancies; deterministic PCRE2 inline
+modifiers such as `(?i)`, `(?m)`, `(?s)`, `(?x)`, and local ASCII restrictions
+remain engine grammar. `\\C` is globally prohibited. No Unicode normalization
+occurs, so canonically equivalent byte sequences may match differently.
+
+The maximum input is exactly 65,535 UTF-8 bytes, not Unicode scalars. More
+bytes reject before engine allocation. Inputs at or below that size are not
+guaranteed to compile because the pinned `LINK_SIZE=2` compiled-pattern ceiling
+may reject expansions. Nesting 250 is accepted by configuration; deeper input
+receives the engine error. PCRE2 offsets from the 8-bit API are zero-based
+pattern-relative byte offsets. `Regex.new(String)` has no source span. OR-057
+may later map a raw literal body offset to opening-slash + 1 + the engine byte
+offset without decoding.
+
+Runtime errors use these exact messages, with the VM's normal final newline:
+
+- `vm: Regex.new expects exactly one argument.`
+- `vm: Regex.new expects a String pattern.`
+- `vm: Regex pattern is too long: maximum is 65535 bytes.`
+- `vm: Regex construction failed: out of memory.`
+- UTF errors -3 through -23:
+  `vm: invalid UTF-8 Regex pattern at byte N (PCRE2 error C): M.`
+- every other compile error:
+  `vm: invalid Regex pattern at byte N (PCRE2 error C): M.`
+
+Constructor failure exits through the existing `DabRuntimeError` path with
+status 1. Output already emitted by the program is not rolled back. Validate
+arity, type, length, and the engine profile before publication; copy source,
+create and always free the compile context, retain the compiled handle in
+temporary RAII through payload/proxy allocation, and transfer ownership exactly
+once only after all construction succeeds. Allocation failure, PCRE2 error 121,
+and `std::bad_alloc` share the out-of-memory diagnostic. No Regex value escapes
+on failure.
+
+This remains a trusted-local-input runtime, not a sandbox. EX-010 performs no
+matching and therefore does not silently select match, depth, or heap limits.
+OR-057 alone admits/lower regex literals and must enforce this strict-UTF
+contract while preserving EX-009 raw bytes. OR-058 alone adds matching; it must
+never use `PCRE2_NO_UTF_CHECK`, must define deterministic invalid-subject byte
+offsets, and must pin finite match/depth/heap limits and exact failures before
+case matching.
+
+The mutable implementation is limited to exactly eighteen repository paths:
+VERSION; `Rakefile`; `premake5.lua`; `config/regex_engine.json`;
+`lib/dab/regex_engine_dependency.rb`;
+`spec/regex_engine_dependency_spec.rb`; `src/shared/classes.rb`; generated
+`src/cshared/classes.h`; `src/cvm/dab_value.cpp`;
+`src/cvm/default_classes.cpp`; new `src/cvm/regex.h` and `regex.cpp`; new
+`spec/regex_runtime_spec.rb`; `test/dab/0155_regex.dabt`;
+`test/legacy_source_vm_smoke/program.dab`; generated `docs/classes.md`; and
+generated `docs/classes/regex.md`. Only the expected Regex generated entries
+may change. No nineteenth path, workflow, Modern parser, shared type metadata,
+opcode, schema, loader, Ring, FFI, stdlib, README, OR-057, OR-058, or later-row
+work is authorized.
+
 Example:
 
 ```ruby

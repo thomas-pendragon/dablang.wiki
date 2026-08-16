@@ -3042,6 +3042,125 @@ page-classification record may change. No nineteenth path, workflow, Modern pars
 opcode, schema, loader, Ring, FFI, stdlib, README, OR-057, OR-058, or later-row
 work is authorized.
 
+### Final Modern Regex literal admission contract for Dab 0.0.86
+
+OR-057 admits the frozen EX-009 regular-expression source wrapper as a Modern
+runtime value without changing its lexical bytes or adding matching. Modern
+continues to use `#` as its only line-comment introducer. `//` is the empty
+Regex literal only when the parser explicitly requests a value-entry token; it
+is never a comment. Outside value entry the scanner continues to return two
+frozen one-byte ordinary slash tokens. Strings and `#` comments keep embedded
+`//` opaque.
+
+Admission is contextual and deliberately must not add `:regex_literal` to the
+shared `LITERAL_KINDS` or `VALUE_KINDS`, because `parse_when_pattern` reuses
+those sets and doing so would consume OR-058. A dedicated predicate admits a
+Regex literal in exactly these existing value entries:
+
+1. standalone function-body value, including its established postfix guard;
+2. a value after the required space in `return`;
+3. a `let` initializer;
+4. a `var` initializer;
+5. an ordinary reassignment right-hand side, excluding the Boolean-only
+   `while`-guard reassignment form;
+6. direct and nested call arguments;
+7. a literal/member receiver position; and
+8. a `case` subject, which retains evaluate-once behavior.
+
+Complete parsing and preflight still cover nested, dead, unselected,
+unreachable, and post-return source. A Regex value is nevertheless constructed
+only when execution reaches its `Regex.new` call. Top level, declaration and
+header positions, completed-value tails, bare `return`/`break`/`next` tails,
+`if`/`elsif`/`unless`/`while` and postfix conditions, `when` patterns and comma
+alternatives all remain rejected. Ordinary slash/operator-looking contexts and
+already-scanned lookahead remain unchanged. `/a/im` admits `/a/` and then lets
+the enclosing grammar reject `im`; it does not consume suffix flags. A Regex
+receiver is parsed, but `/a/.class` retains the known-but-unsupported member
+classification and `/a/.matches?(...)` remains unknown because OR-057 adds no
+Regex method. Written `: Regex` annotations remain unsupported.
+
+The literal body remains the exact EX-009 raw byte sequence. Empty bodies,
+`#`, interpolation-looking `#{...}`, backslashes plus their next non-line byte,
+embedded NUL, arbitrary non-LF/CR bytes, and invalid UTF-8 are not decoded,
+interpolated, normalized, or assigned flags by the compiler. All EX-009 frozen
+source parts, half-open spans, CR/CRLF behavior, and malformed diagnostics stay
+byte-identical. Enclosing grammar retains precedence outside value entry; for
+example, `when /a/` uses the existing expected-pattern diagnostic over the
+complete form, while a top-level or post-value occurrence owns its first slash.
+
+Lower each admitted body only through the existing semantic shape:
+
+```ruby
+DabNodeInstanceCall.new(
+  DabNodeClass.new("Regex"),
+  "new",
+  [DabNodeLiteralString.new(raw_body, modern_source: true,
+                            force_byte_assembly: true)],
+  nil
+)
+```
+
+The exact internal names may differ, but the emitted instruction families are
+only existing `LOAD_STRING`, `LOAD_CLASS 20`, and `INSTCALL new`. Attach body
+provenance to the String node and opening/body/closing provenance to the call.
+Each reached evaluation constructs a fresh Regex; immutable body String
+constants alone may deduplicate.
+
+Add an internal `DabTypeRegex` and allow `DabType.parse("Regex")` for compiler
+flow, while leaving the parser's public supported type-name set unchanged.
+Using `Object` as the inferred type is forbidden because the current assignment
+relation would incorrectly admit a Regex into String, numeric, and Boolean
+positions. Existing type diagnostics therefore report actual type `Regex` and
+own the full literal span without making `: Regex` public syntax.
+
+Regex-origin literal Strings must force byte-wise `W_BYTE` assembly, and that
+mode must participate in their constant-table key. This is a narrow transport
+requirement: raw NUL or `0xFF` without a backslash otherwise takes `W_STRING`
+and can raise Ruby `Encoding::CompatibilityError`, while `W_BYTE` preserves the
+unchanged payload. The distinct constant key prevents an equal ordinary String
+from making output depend on source order. Do not globally alter Modern String
+transport and do not change assembler input policy.
+
+PCRE2 compilation remains exclusively inside the EX-010 VM constructor. It
+runs after bytecode/Ring loading and one-time engine-profile verification, and
+only for a reached literal. Lexically valid but invalid-UTF, invalid-engine, or
+oversized patterns compile to deterministic bytecode and fail at runtime with
+the exact EX-010 status-1 messages; prior application stdout remains visible
+and later code does not run. Compiler/preflight failures remain status 2 with
+empty stdout and unchanged destination unit, constants, and functions. The
+existing RAII, concrete String storage guard, 65,535-byte maximum, strict
+UTF/UCP Unicode 16.0.0 profile, ownership, and trusted-local-input boundary are
+unchanged.
+
+PCRE2's zero-based pattern-relative byte offset maps without decoding to:
+
+```text
+absolute = body.source_span.start_offset + N
+         = opening_slash.start_offset + 1 + N
+```
+
+Represent the compiler-side mapping as `DabSourceSpan.point(absolute)` for
+every `N` in `0..body.bytesize`; `N == body.bytesize` is the point immediately
+before the closing slash. Reject offsets outside that range. PCRE2 supplies an
+offset, not an offending-width contract, so OR-057 must not invent a one-byte
+highlight. Current `.dabcb` files carry no source map, therefore native stderr
+keeps EX-010's pattern-relative `at byte N` wording. User-visible absolute
+runtime locations would require a separate source-map/protocol decision.
+
+The mutable implementation is limited to exactly ten repository paths:
+`VERSION`; `docs/syntax-profiles.md`;
+`src/compiler/modern_bootstrap_parser.rb`; `src/compiler/parts/types.rb`;
+`src/compiler/nodes/node_literal_string.rb`;
+`spec/modern_regex_literal_lexing_spec.rb`; `spec/regex_runtime_spec.rb`;
+`spec/modern_source_fixture_spec.rb`;
+`test/modern_source/0110_regex_literal_lexing.dabmtest`; and
+`test/modern_source/README.md`. Convert fixture `0110` from its EX-009 negative
+boundary into positive runtime coverage and register it in the exact native
+fixture inventory. No eleventh path, native/shared/opcode/schema/assembler,
+loader, Ring, FFI, build/dependency/workflow, generated-documentation, matching,
+Regex method, case Regex pattern, suffix flag, interpolation, public Regex type
+annotation, release, or OR-058 expansion is authorized.
+
 Example:
 
 ```ruby

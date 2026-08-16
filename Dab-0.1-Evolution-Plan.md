@@ -603,7 +603,7 @@ With application arguments `alpha beta`, expected application stdout is
 | OR-053 | 0.0.79 | 2026-08-16 | [#102](https://github.com/thomas-pendragon/dablang/pull/102) | Support `next`. |
 | OR-054 | 0.0.80 | 2026-08-16 | [#103](https://github.com/thomas-pendragon/dablang/pull/103) | Evaluate a `case` subject exactly once. |
 | OR-055 | 0.0.81 | 2026-08-16 | [#104](https://github.com/thomas-pendragon/dablang/pull/104) | Support literal `when` patterns. |
-| OR-056 | 0.0.82 |  |  | Support comma-separated `when` alternatives. |
+| OR-056 | 0.0.82 | 2026-08-16 | [#105](https://github.com/thomas-pendragon/dablang/pull/105) | Support comma-separated `when` alternatives. |
 | PL-010 | 0.0.83 |  |  | Pass executable ladder [PL-010](#pl-010-select-with-case): return and print a label selected by literal `case` alternatives. |
 | EX-009 | 0.0.84 |  |  | Define regular-expression literal lexing, delimiters, escaping boundaries, and exact malformed-source diagnostics without constructing a runtime Regex value. |
 | EX-010 | 0.0.85 |  |  | Define the Regex object, select and pin its runtime engine, and close the supported flags, escaping, Unicode, compilation, and runtime-error contracts. |

@@ -2470,6 +2470,137 @@ patterns, OR-056 alternatives, explicit case `else`, PL-010, case results,
 general expressions/operators, matches, truthiness, bindings, values,
 exhaustiveness, backend/native/schema work, and later rows remain closed.
 
+### Sequential literal Modern when patterns for Dab 0.0.81
+
+OR-055 extends the OR-054 statement-only shell with zero or more sequential
+single-literal `when` clauses. The subject contract and zero-clause source
+remain accepted unchanged. OR-055 deliberately does not add comma-separated
+alternatives, an `else` clause, a case result, implicit `nil`, clause
+fallthrough, bindings, general expressions, truthiness, or PL-010.
+
+```text
+case_statement := "case" " " case_subject separator separators*
+                  when_clause* "end" separator
+when_clause    := "when" " " literal_pattern separator clause_body
+literal_pattern := nil | true | false | bounded_decimal_fixnum
+                 | static_string | bounded_interpolated_string
+clause_body    := established_nonbinding_body_item*
+separator      := LF | ";" | adjacent_line_comment
+```
+
+Multiple clauses are evaluated in source order. The subject executes first and
+exactly once and is frozen in one compiler-generated local whose name cannot be
+spelled by the scanner. A pattern is evaluated at most once and only after all
+earlier patterns fail. Matching is the existing literal-receiver equality
+operation, exactly `pattern == frozen_subject`; it is not `subject == pattern`,
+`===`, a new match protocol, or source-level operator syntax. The first native
+Boolean true selects its body and terminates the case even when that body is
+empty. Later patterns and bodies do not run. No match continues after `end`.
+
+Pattern-side dispatch is required for compatibility. OR-054 admits subjects of
+every currently supported type, including `IntPtr`, whose class has no instance
+`==`; every admitted literal receiver already has the relevant native equality
+method. This direction also leaves future Regex-pattern dispatch to its own
+roadmap row without defining it here. Existing native mismatch, coercion, and
+asymmetry behavior is inherited. Pattern interpolation references are validated
+with the complete document but execute lazily only if the clause is reached.
+
+Clause bodies admit only already-established nonbinding body items: literal
+statements; direct calls; existing literal member/property calls; bare or value
+`return`; the existing postfix `if`/`unless` forms on their currently guardable
+items; nested `if`/`elsif`/`else`, `unless`, `while`, and `case`; and lexical
+`break`/`next` only when an enclosing `while` already owns the transfer. Earlier
+outer locals and parameters remain readable. `let`, `var`, and every
+reassignment are rejected recursively in all clause bodies, including a loop
+guard write inside a clause. No binding leaks between clauses. Nested `case`
+uses the nearest contextual `when` and `end`. A case statement remains
+non-valued and cannot be returned, passed, used as a member receiver, or given a
+postfix guard.
+
+Lowercase `case`, `when`, and `else` remain contextual identifiers. Structural
+`when` is recognized only at a case-clause boundary when it is not a call or a
+suffixed callable name. Existing declarations, parameters, locals, member
+names, interpolation names, strings/comments, `when()`/accepted spaced calls,
+and `when?`/`when!` retain their meanings. Exactly one ASCII space follows
+structural `case` and `when`. Header and closing separators are immediate LF,
+semicolon, adjacent `#` comment, or adjacent `//` comment. Horizontal
+whitespace before a separator is invalid. CR and CRLF retain the inherited
+full-token diagnostic, EOF spans are zero-width, comments consume their line,
+and existing indentation applies. The nearest `end` wins; extra `end` retains
+the existing unexpected-end diagnostic.
+
+OR-055 adds or updates these diagnostics:
+
+- `invalid Modern when clause: expected exactly one ASCII space after "when"`
+- `invalid Modern when pattern: expected one existing Modern literal`
+- `invalid Modern when clause: expected a separator (LF, semicolon, or line comment) after pattern`
+- `unexpected Modern ",": OR-055 does not support comma-separated when alternatives`
+- `unexpected Modern "else": OR-055 does not support else clauses`
+- `invalid Modern case statement: expected "when" or closing "end" after subject`
+- `Modern case clauses do not yet support local bindings`
+- `Modern case clauses do not yet support local reassignment`
+
+All OR-054 case-space, subject, subject-separator, unterminated-case,
+closing-separator, scanner/string/call, overflow, transfer, CR/CRLF, and
+unexpected-end diagnostics remain unchanged. Spans are half-open byte ranges.
+Bad or missing `when` spacing owns the first wrong token, or zero-width EOF; an
+invalid atom owns its token; a complete rejected nonliteral form owns bytes up
+to but excluding the structural separator; whitespace or an operator after an
+accepted literal owns the first offending token; comma owns exactly its byte;
+CR/CRLF owns the full token; binding rejection owns `let`/`var`; reassignment
+rejection owns the local name. Existing scanner, string, and direct-call
+diagnostics retain precedence.
+
+The parser freezes the complete document, every clause, nested selected or
+unselected structure, and every post-return/post-break/post-next tail before
+semantic preflight. Case-clause binding and reassignment rejection is deferred
+until complete parsing so malformed later syntax retains precedence.
+Ring-independent preflight then covers subjects, pattern interpolation,
+clause bodies, locals/parameters, same-document targets, arity, result use, and
+transfer ownership recursively. Lower-Ring-dependent ordinary/member target
+compatibility may remain in the later whole-document check, but every name,
+call, and member check finishes before a declaration enters the destination
+unit. Failure remains status 2, empty stdout, one deterministic source
+diagnostic, an unchanged supplied unit, and no partial assembly, artifact,
+application, Ring, or filesystem publication.
+
+The zero-clause form preserves the exact OR-054 single-subject tree block. A
+nonzero case lowers to one `DabNodeTreeBlock`, one impossible-source
+`DabNodeDefineLocalVar` for the subject, and a nested false-arm chain of
+existing `DabNodeIf` nodes. Each reached condition is a compiler-generated
+`DabNodeInstanceCall` with the literal receiver, hardcoded `==`, and hidden
+subject local as its only argument. `DabNodeInstanceCall` gains a default-false
+compiler-internal verified-target marker; the existence checker skips lookup
+only for marked calls produced by this parser path. The marker is never
+source-controlled. Shared type metadata must not gain literal `==`: doing so
+would change checked-in Legacy unknown-member rejection. Existing
+`INSTCALL`, `JMP_IF`, `JMP`, assembler, schema, VM, native, Ring, serializer,
+loader, FFI, formatter, and decompiler behavior remains unchanged.
+
+Noncanonical fixture 0107 owns an effectful Fixnum subject, clauses for `1`,
+`2`, duplicate `2`, and mismatched String, followed by an effectful Boolean
+subject whose first true clause has an empty body. Exact application output is:
+
+```text
+subject
+matched-two
+after-first
+empty-subject
+after-empty
+```
+
+Tests must preserve fixture 0106 byte behavior and every prior Modern and
+Legacy artifact, prove each literal pattern and OR-054 subject kind,
+pattern-receiver register direction, first-match/empty/no-match behavior,
+recursive body and transfer ownership, binding/write rejection, contextual
+identifier compatibility, all separator/EOF/CRLF spans, comma and `else`
+exclusion, scanner/call precedence, complete dead-tail preflight,
+missing-Ring priority, unchanged-unit transactionality, forward/reversed
+determinism, native/disassembly execution, and unchanged Legacy equality
+rejection. Regex patterns, alternatives, explicit `else`, bindings, case
+results, general expressions/operators, truthiness, OR-056, PL-010, OR-059+,
+and backend/native/schema/Ring/FFI expansion remain separate and closed.
+
 Example:
 
 ```ruby

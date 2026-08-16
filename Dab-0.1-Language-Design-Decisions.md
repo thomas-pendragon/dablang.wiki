@@ -3007,6 +3007,18 @@ Engine-profile verification remains mandatory once during VM/default-class
 initialization; `Regex.new` must not repeat the same complete engine query for
 every constructed object.
 
+`Regex.new(String)` accepts only the two concrete runtime String storage
+representations, `TYPE_LITERALSTRING` and `TYPE_DYNAMICSTRING`, before reading
+their payloads. A value whose class ancestry reports `String` but whose runtime
+tag is `TYPE_OBJECT` is not valid String storage and must receive the existing
+`vm: Regex.new expects a String pattern.` error. This is a fail-closed native
+representation check, not a source-level restriction: a source declaration
+such as `class Evil : String` inherits `String.new`, which already returns an
+exact `DynamicString`, and therefore remains accepted. Current source and
+trusted `.dabcb` paths cannot create the mismatched live value; the check closes
+a latent invalid-cast boundary for native embedding, memory corruption, or a
+future allocator without claiming a currently exploitable vulnerability.
+
 This remains a trusted-local-input runtime, not a sandbox. EX-010 performs no
 matching and therefore does not silently select match, depth, or heap limits.
 OR-057 alone admits/lower regex literals and must enforce this strict-UTF

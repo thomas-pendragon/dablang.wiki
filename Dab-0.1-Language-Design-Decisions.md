@@ -2379,6 +2379,97 @@ rows remain separate and closed. A `next` before the only terminating guard
 write may intentionally produce an infinite loop; tests must cover that
 structure without hanging.
 
+### Exactly-once empty Modern case shell for Dab 0.0.80
+
+OR-054 adds a contextual statement-only `case` shell that evaluates one
+bounded subject exactly once and then falls through. It deliberately accepts
+no `when` clause, no `else` clause, and no body item. This provides an
+observable and forward-compatible subject-evaluation foundation without
+consuming OR-055 literal patterns, OR-056 comma alternatives, or PL-010.
+
+```text
+case_statement := "case" " " case_subject separator separators* "end" separator
+case_subject   := existing_literal
+                | earlier_local_or_parameter
+                | one_level_same_document_direct_call_result
+separator      := LF | ";" | adjacent_line_comment
+```
+
+The scanner continues to emit lowercase `case`, `when`, and `else` as ordinary
+identifiers; `end` retains its globally reserved token. At a recursive
+function-body item boundary, `case` becomes structural only when current
+direct-call parsing and reassignment of an existing local do not apply.
+Declarations, parameters, local bindings/reads/reassignments, immediate and
+accepted spaced calls, `case?`/`case!`, members, interpolation names,
+strings/comments, and corresponding `when`/`else` identifier uses retain their
+current meanings. Existing contextual `else` behavior and reserved `end`
+behavior are unchanged. The shell is not an expression or postfix-guard item.
+
+Exactly one ASCII space follows structural `case`. Header and closing
+separators are the immediate established LF, semicolon, adjacent `#` comment,
+or adjacent `//` comment. Horizontal whitespace before a separator is invalid;
+CR and CRLF retain the inherited full-token separator diagnostic. Missing
+subject, closing `end`, or final separator at EOF uses a zero-width EOF span.
+Comments consume only their line; following LF remains an ordinary skipped
+separator.
+
+The subject is one existing Modern literal, including bounded interpolation,
+an earlier local or parameter reference, or one existing one-level
+same-document direct-call result. General expressions, operators,
+parenthesized forms outside existing call grammar, members as subject, nested
+calls, forward/unknown targets, `when`, `else`, and any shell body item remain
+outside OR-054. The exact case-specific diagnostics are:
+
+- `invalid Modern case statement: expected exactly one ASCII space after "case"`
+- `invalid Modern case subject: expected an existing Modern literal, earlier local/parameter, or same-document call result`
+- `invalid Modern case statement: expected a separator (LF, semicolon, or line comment) after subject`
+- `unexpected Modern "when": OR-054 does not support when clauses`
+- `unexpected Modern "else": OR-054 does not support else clauses`
+- `invalid Modern case statement: OR-054 case shell must be empty`
+- `unterminated Modern case statement: expected closing "end"`
+- `invalid Modern case statement: expected a separator (LF, semicolon, or line comment) after closing "end"`
+
+Scanner, string, and current call diagnostics retain precedence. Missing or
+invalid atoms own their token. A rejected complete subject form owns bytes
+through the next structural separator; trailing whitespace or an operator
+after an otherwise complete subject owns the first offending token. Unsupported
+`when`, `else`, and body items own their full token. Extra `end` retains its
+existing unexpected-end diagnostic.
+
+The shell is valid directly in a function body and recursively inside existing
+`if`, `elsif`, `else`, `unless`, and `while` bodies, including dead tails. The
+complete document and all selected, unselected, unreachable, post-return,
+post-break, and post-next shells are parsed and preflighted before lowering.
+Subject binding, interpolation, same-document target, arity, and value checks
+are Ring-independent and finish before Ring I/O. Whole-document call/member
+and name checks still finish before any declaration is added to the destination
+unit. Failure remains status 2, empty stdout, one deterministic source
+diagnostic, an unchanged supplied unit, and no partial artifact or publication.
+
+On success, existing left-to-right argument and interpolation order applies.
+An effectful subject call executes exactly once, then execution continues after
+the closing separator. The statement exposes no result and introduces no
+implicit `nil`, binding, branch value, matching, comparison, truthiness,
+exhaustiveness, or fallthrough policy. Pure loads may disappear under existing
+optimization, but observable subject effects must occur once.
+
+Lowering freezes one `DabModernBootstrapCaseStatement` wrapper and emits an
+existing `DabNodeTreeBlock` containing exactly one lowered subject node.
+Standalone calls use their existing `CALL RNIL`; locals and literals use
+existing loads, and bounded interpolation keeps its established standalone
+result allocation. No hidden local, phi, branch, jump, comparison, opcode,
+schema, assembler, VM, native, Ring, serializer, loader, FFI, formatter, or
+decompiler behavior is introduced.
+
+Noncanonical fixture 0106 owns an effectful Boolean helper whose shell subject
+prints `subject\n` once before execution prints `after\n`. Tests also lock all
+subject forms, recursive and dead-tail placement, exact separators and spans,
+identifier/call/local/member compatibility, transactionality, deterministic
+forward/reversed compilation, and early missing-Ring rejection. OR-055
+patterns, OR-056 alternatives, explicit case `else`, PL-010, case results,
+general expressions/operators, matches, truthiness, bindings, values,
+exhaustiveness, backend/native/schema work, and later rows remain closed.
+
 Example:
 
 ```ruby

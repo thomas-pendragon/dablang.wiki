@@ -601,7 +601,7 @@ With application arguments `alpha beta`, expected application stdout is
 | PL-009 | 0.0.77 | 2026-08-15 | [#99](https://github.com/thomas-pendragon/dablang/pull/99) | Pass executable ladder [PL-009](#pl-009-run-a-finite-while-loop): reassign a Bool guard so a `while` loop prints exactly once and terminates. |
 | OR-052 | 0.0.78 | 2026-08-15 | [#100](https://github.com/thomas-pendragon/dablang/pull/100) | Support `break`. |
 | OR-053 | 0.0.79 | 2026-08-16 | [#102](https://github.com/thomas-pendragon/dablang/pull/102) | Support `next`. |
-| OR-054 | 0.0.80 |  |  | Evaluate a `case` subject exactly once. |
+| OR-054 | 0.0.80 | 2026-08-16 | [#103](https://github.com/thomas-pendragon/dablang/pull/103) | Evaluate a `case` subject exactly once. |
 | OR-055 | 0.0.81 |  |  | Support literal `when` patterns. |
 | OR-056 | 0.0.82 |  |  | Support comma-separated `when` alternatives. |
 | PL-010 | 0.0.83 |  |  | Pass executable ladder [PL-010](#pl-010-select-with-case): return and print a label selected by literal `case` alternatives. |

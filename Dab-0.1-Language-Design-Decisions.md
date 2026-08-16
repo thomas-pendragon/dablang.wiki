@@ -2990,6 +2990,19 @@ once only after all construction succeeds. Allocation failure, PCRE2 error 121,
 and `std::bad_alloc` share the out-of-memory diagnostic. No Regex value escapes
 on failure.
 
+EX-010's byte-exact construction tests use the existing
+`String.new(ByteBuffer, length)` runtime boundary. That boundary must validate
+the signed length before conversion, buffer addressing, or copying: only
+`0..ByteBuffer.length` is accepted. Zero length constructs the empty String
+without indexing the buffer; the exact upper boundary and embedded NUL bytes
+remain accepted. A negative or oversized length previously permitted undefined
+behavior and a possible out-of-bounds read; it now fails deterministically with
+`vm: String.new length must be between 0 and the ByteBuffer length.` This is an
+intentional safety correction, not a broader String or Regex API expansion.
+Engine-profile verification remains mandatory once during VM/default-class
+initialization; `Regex.new` must not repeat the same complete engine query for
+every constructed object.
+
 This remains a trusted-local-input runtime, not a sandbox. EX-010 performs no
 matching and therefore does not silently select match, depth, or heap limits.
 OR-057 alone admits/lower regex literals and must enforce this strict-UTF

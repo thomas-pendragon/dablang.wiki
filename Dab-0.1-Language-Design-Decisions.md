@@ -2998,16 +2998,18 @@ never use `PCRE2_NO_UTF_CHECK`, must define deterministic invalid-subject byte
 offsets, and must pin finite match/depth/heap limits and exact failures before
 case matching.
 
-The mutable implementation is limited to exactly seventeen repository paths:
+The mutable implementation is limited to exactly eighteen repository paths:
 VERSION; `Rakefile`; `premake5.lua`; `config/regex_engine.json`;
 `lib/dab/regex_engine_dependency.rb`;
 `spec/regex_engine_dependency_spec.rb`; `src/shared/classes.rb`; generated
 `src/cshared/classes.h`; `src/cvm/dab_value.cpp`;
 `src/cvm/default_classes.cpp`; new `src/cvm/regex.h` and `regex.cpp`; new
 `spec/regex_runtime_spec.rb`; `test/dab/0155_regex.dabt`;
-`test/legacy_source_vm_smoke/program.dab`; generated `docs/classes.md`; and
-generated `docs/classes/regex.md`. Only the expected Regex generated entries
-may change. No nineteenth path, workflow, Modern parser, shared type metadata,
+`test/legacy_source_vm_smoke/program.dab`; generated `docs/classes.md`;
+generated `docs/classes/regex.md`; and `docs/_data/public_site.yml`, which must
+classify the new generated class page explicitly under the existing fail-closed
+public-site manifest. Only the expected Regex generated entries and that one
+page-classification record may change. No nineteenth path, workflow, Modern parser, shared type metadata,
 opcode, schema, loader, Ring, FFI, stdlib, README, OR-057, OR-058, or later-row
 work is authorized.
 

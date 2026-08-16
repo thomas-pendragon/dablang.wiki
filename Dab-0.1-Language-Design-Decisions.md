@@ -2707,6 +2707,107 @@ single-pattern compatibility, forward/reversed determinism, exact
 assembly/artifact/disassembly, and correct lower-plus-upper native execution.
 PL-010's canonical return/`else` program remains separate at planned 0.0.83.
 
+### Final explicit Modern case else for Dab 0.0.83
+
+PL-010 extends the OR-054/055/056 statement-only `case` form with one optional
+final contextual `else` body. Before this decision, the exact canonical PL-010
+source parsed its subject and `when 2, 3`, then rejected `else` with
+`unexpected Modern "else": OR-055 does not support else clauses`. PL-010
+changes only that intentional boundary so the canonical helper returns and
+prints `few\n`.
+
+```text
+case_statement := "case" " " case_subject separator separators*
+                  when_clause* else_clause? "end" separator
+else_clause    := "else" separator established_nonbinding_body_item*
+```
+
+There is at most one `else`, and it is final. It has no subject, pattern,
+label, value, operator, or postfix form. An else-only case is valid. A `when`
+after `else` is rejected at the full `when` token; a second `else` is rejected
+at the full second token. With no `else`, every OR-054/055/056 source and its
+no-match continuation behavior remains unchanged.
+
+Lowercase `else` remains contextual. Structural case `else` is recognized only
+at the nearest case-clause boundary when it is not an existing direct call,
+suffixed callable name, or recognized reassignment shape. Existing declarations,
+parameters, locals, member names, interpolation names, strings/comments,
+`else()`/accepted spaced calls, and `else?`/`else!` retain their current
+meanings. A nested `if` or `unless` consumes its nearest `else`; a nested case
+consumes its nearest `when`, `else`, and `end`.
+
+The separator after structural `else` is the existing immediate LF, semicolon,
+adjacent `#` comment, or adjacent `//` comment. Horizontal whitespace before a
+separator is invalid. CR and CRLF retain their inherited full-token diagnostic,
+EOF is zero-width, comments consume their line, and existing indentation rules
+apply.
+
+The else body admits exactly the established nonbinding OR-055 body set:
+literals; direct calls; supported literal member/property calls; bare or value
+`return`; existing postfix guards; nested `if`/`elsif`/`else`, `unless`,
+`while`, and `case`; and lexical `break`/`next` only when an enclosing `while`
+owns the transfer. Earlier locals and parameters remain readable. `let`, `var`,
+and every reassignment remain rejected recursively, including loop-guard writes
+inside the else body. No binding leaks out of the body.
+
+Runtime order is unchanged through OR-056: the subject executes once,
+alternatives execute lazily left-to-right, and the first true alternative
+selects its shared body. A selected value `return` exits the containing
+function before later alternatives, clauses, `else`, or post-return body items
+execute. If no pattern matches, `else` executes. The exact PL-010 helper returns
+`"few\n"` for `3`; an unmatched value returns `"many\n"`.
+
+This remains a statement-only case. PL-010 does not create a case result,
+implicit `nil`, branch value, expression context, exhaustiveness, or return-path
+completeness analysis. Existing declared function-result metadata remains
+trusted as before: each encountered value return is checked against the
+declared type, and callers use the declared result metadata, even though a
+different source can still declare a result and fall through. That preserved
+limitation is not broadened into PL-010 flow inference.
+
+Parse the complete document and every selected, unselected, dead, post-return,
+post-break, and post-next else tail before semantic preflight. Then recursively
+preflight interpolations, locals, calls, results, arity, exact return types, and
+transfer ownership before lowering, Ring I/O, or publication. Failure remains
+status 2, empty stdout, one deterministic source diagnostic, an unchanged
+supplied unit, and no partial assembly, artifact, application, Ring, or
+filesystem publication.
+
+PL-010 adds or updates these diagnostics:
+
+- `invalid Modern case else clause: expected a separator (LF, semicolon, or line comment) after "else"`
+- `unexpected Modern "else": case statement already has an else clause`
+- `unexpected Modern "when": case statement already has an else clause`
+- `invalid Modern case statement: expected "when", "else", or closing "end" after subject`
+
+Bad spacing, a value, label, operator, or postfix form after `else` owns the
+first offending token. Missing separator at EOF owns zero width; CR/CRLF owns
+the full token. Duplicate or misplaced `else` and `when` after `else` own their
+full keyword. Binding rejection owns `let`/`var`; reassignment rejection owns
+the local name. Existing scanner, String, numeric, malformed-call, return-type,
+transfer, unexpected-end, and complete-tail diagnostics retain precedence.
+
+Lowering preserves the exact zero-clause/no-else OR-054 tree and every
+nonzero/no-else OR-055/056 tree. An else-only case evaluates the existing
+subject, then lowers the existing body tree without a comparison. With one or
+more `when` clauses, the else body populates the existing terminal false arm of
+the nested `DabNodeIf` chain. Existing return, tree block, SSA/MOV, `JMP_IF`,
+and `JMP` machinery is sufficient. No opcode, schema, assembler, VM, native,
+Ring, shared metadata, serializer, loader, FFI, formatter, or decompiler change
+is authorized.
+
+Canonical fixture 0109 must contain the exact PL-010 ladder source and produce
+exact application stdout `few\n`. Dedicated tests must lock the unmatched
+`many\n` control, else-only cases, contextual identifier/call/member
+compatibility, nearest nested ownership, all separator/EOF/CRLF and duplicate
+or misplaced clause spans, recursive body and transfer rules, binding/write and
+return-type rejection, complete dead-tail and missing-Ring priority,
+unchanged-unit transactionality, exact forward/reversed assembly/artifact/
+disassembly/native execution, and unchanged fixture 0106-0108 hashes. Regex,
+OR-057+, OR-059 implicit `else nil`, case values/results, bindings, general
+expressions/operators, truthiness, exhaustiveness, and backend/native/schema
+expansion remain separate and closed.
+
 Example:
 
 ```ruby

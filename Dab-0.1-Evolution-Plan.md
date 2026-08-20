@@ -607,7 +607,7 @@ With application arguments `alpha beta`, expected application stdout is
 | PL-010 | 0.0.83 | 2026-08-16 | [#106](https://github.com/thomas-pendragon/dablang/pull/106) | Pass executable ladder [PL-010](#pl-010-select-with-case): return and print a label selected by literal `case` alternatives. |
 | EX-009 | 0.0.84 | 2026-08-16 | [#107](https://github.com/thomas-pendragon/dablang/pull/107) | Define regular-expression literal lexing, delimiters, escaping boundaries, and exact malformed-source diagnostics without constructing a runtime Regex value. |
 | EX-010 | 0.0.85 | 2026-08-16 | [#108](https://github.com/thomas-pendragon/dablang/pull/108) | Define the Regex object, select and pin its runtime engine, and close the supported flags, escaping, Unicode, compilation, and runtime-error contracts. |
-| OR-057 | 0.0.86 |  |  | Add regular-expression literals. |
+| OR-057 | 0.0.86 | 2026-08-20 | [#109](https://github.com/thomas-pendragon/dablang/pull/109) | Add regular-expression literals. |
 | OR-058 | 0.0.87 |  |  | Match regular expressions in `case`. |
 | OR-059 | 0.0.88 |  |  | Give `case` an implicit `else nil`. |
 | EX-011 | 0.0.89 |  |  | Allow one interpolation expression splice from the then-supported expression grammar, with exact source spans and evaluate-once ordering, without nested interpolation or an implicit text-conversion policy. |

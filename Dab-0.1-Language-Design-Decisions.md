@@ -3106,12 +3106,14 @@ provenance to the String node and opening/body/closing provenance to the call.
 Each reached evaluation constructs a fresh Regex; immutable body String
 constants alone may deduplicate.
 
-Add an internal `DabTypeRegex` and allow `DabType.parse("Regex")` for compiler
-flow, while leaving the parser's public supported type-name set unchanged.
-Using `Object` as the inferred type is forbidden because the current assignment
-relation would incorrectly admit a Regex into String, numeric, and Boolean
-positions. Existing type diagnostics therefore report actual type `Regex` and
-own the full literal span without making `: Regex` public syntax.
+Add an internal `DabTypeRegex`, construct it directly for Modern Regex literal
+flow, and pass that internal type object through member preflight without
+admitting `Regex` through the general `DabType.parse` entry point. Written
+Legacy and Modern `: Regex` annotations remain unsupported. Using `Object` as
+the inferred type is forbidden because the current assignment relation would
+incorrectly admit a Regex into String, numeric, and Boolean positions. Existing
+type diagnostics therefore report actual type `Regex` and own the full literal
+span without making `: Regex` public syntax.
 
 Regex-origin literal Strings must force byte-wise `W_BYTE` assembly, and that
 mode must participate in their constant-table key. This is a narrow transport

@@ -3163,6 +3163,104 @@ loader, Ring, FFI, build/dependency/workflow, generated-documentation, matching,
 Regex method, case Regex pattern, suffix flag, interpolation, public Regex type
 annotation, release, or OR-058 expansion is authorized.
 
+### Final Regex case-matching contract for Dab 0.0.87
+
+OR-058 admits the frozen EX-009/OR-057 `:regex_literal` wrapper only when
+`parse_when_pattern` requests the first pattern or a pattern after a comma.
+Do not add Regex to the shared `LITERAL_KINDS` or `VALUE_KINDS`. Existing
+literal patterns, comma whitespace and separator rules, malformed Regex source
+diagnostics, `/a/im` suffix rejection, and complete-form rejection of
+identifiers, calls, members, and general expressions remain unchanged.
+
+If any clause in a complete `case` contains a Regex pattern, the statically
+known subject type must be exactly `String`. Complete-document preflight rejects
+`NilClass`, Boolean and numeric types, `IntPtr`, `Float`, `Regex`, `Object`, and
+every other type with:
+
+```text
+invalid Modern Regex case subject: expected String, got TYPE
+```
+
+The diagnostic owns the complete case-subject form. A local or parameter owns
+its identifier, a literal owns its full token, and a direct call owns its
+complete call span. This check applies even when an earlier literal alternative
+would match. Literal-only cases remain byte- and behavior-identical; there is no
+runtime false-for-non-String branch and no implicit `to_s` conversion.
+
+Preserve OR-054 subject evaluate-once behavior and OR-056 source-ordered,
+left-to-right short circuiting across clauses and mixed literal/Regex
+alternatives. A reached Regex literal is constructed and compiled exactly once,
+then matched exactly once. An unreachable, unselected, or later short-circuited
+Regex is not constructed. The first true alternative selects the existing
+shared body, including an empty body. Explicit `else` and existing no-match
+behavior remain unchanged; OR-058 does not add OR-059's implicit `else nil`.
+
+Matching is an ordinary unanchored PCRE2 search beginning at byte offset zero.
+Users request whole-String matching explicitly with pattern anchors such as
+`^...$`. An empty pattern matches every valid String at byte zero. Pass the
+String's explicit data pointer and byte length losslessly so embedded NUL is
+ordinary subject data. Keep the EX-010 strict UTF/UCP Unicode 16.0.0 profile,
+perform no normalization, and never use `PCRE2_NO_UTF_CHECK`. Capturing groups
+may affect matching but expose no match object, capture value, or binding.
+Success produces only Boolean `true`; no match produces Boolean `false`.
+
+Invalid subject UTF-8 fails with PCRE2's deterministic zero-based,
+subject-relative byte offset from `pcre2_get_startchar()`:
+
+```text
+vm: invalid UTF-8 Regex match subject at byte N (PCRE2 error C): M.
+```
+
+Every match uses explicit production limits: match limit `100000`, depth limit
+`1000`, and heap limit `8192` KiB. Pattern-side `(*LIMIT_...)` items may lower
+but never raise these caller limits. Map the three PCRE2 limit results exactly:
+
+```text
+vm: Regex match limit exceeded.
+vm: Regex match depth limit exceeded.
+vm: Regex match heap limit exceeded.
+```
+
+An internal allocation failure is:
+
+```text
+vm: Regex match failed: out of memory.
+```
+
+Runtime match failures exit with status 1, preserve prior application stdout,
+publish no Boolean result, and stop later code. Compiler/preflight failures
+retain status 2, empty stdout, and transactional destination-unit behavior.
+
+Do not add a new subject byte-length ceiling. Pass existing String storage and
+`size_t`/`PCRE2_SIZE` lengths without NUL termination or narrowing. The finite
+PCRE2 limits do not make Dab a CPU sandbox: an unanchored match counter may
+restart at successive start positions and UTF validation remains linear in the
+subject length. The runtime remains suitable only for trusted local input.
+
+Lower matching through a compiler-internal, source-unspellable Regex instance
+target over the existing `INSTCALL` machinery. Register that target only on
+`Regex`; do not expose public `Regex#matches?`, an operator, or another Regex
+method. Check the exact receiver payload, arity, and concrete supported String
+storage tags before casting. One RAII-owned match context and the minimum match
+data remain alive only for the call; the compiled pattern stays owned by
+`DabRegex`, and the subject storage stays alive through `pcre2_match`. No new
+opcode, schema, assembler, loader, Ring, FFI, capture API, or public Regex type
+annotation is authorized.
+
+The mutable implementation is limited to exactly thirteen repository paths:
+`VERSION`; `docs/syntax-profiles.md`;
+`src/compiler/modern_bootstrap_parser.rb`; `src/compiler/parts/types.rb`;
+`src/cvm/default_classes.cpp`; `src/cvm/regex.h`; `src/cvm/regex.cpp`;
+`spec/modern_regex_literal_lexing_spec.rb`; `spec/regex_runtime_spec.rb`;
+new `spec/modern_regex_case_matching_spec.rb`;
+`spec/modern_source_fixture_spec.rb`;
+new `test/modern_source/0111_regex_case_matching.dabmtest`; and
+`test/modern_source/README.md`. Generated documentation must remain
+byte-unchanged. Stop on a fourteenth path. Rake/build/dependency/workflow
+configuration, shared class metadata, generated headers/docs, opcodes, schema,
+assembler, loader, Rings, FFI, stdlib, flags, interpolation, public Regex APIs,
+general-expression expansion, OR-059, and later roadmap rows are excluded.
+
 Example:
 
 ```ruby

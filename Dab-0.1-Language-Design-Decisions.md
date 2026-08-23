@@ -3261,6 +3261,58 @@ configuration, shared class metadata, generated headers/docs, opcodes, schema,
 assembler, loader, Rings, FFI, stdlib, flags, interpolation, public Regex APIs,
 general-expression expansion, OR-059, and later roadmap rows are excluded.
 
+### Lowering-only implicit nil arm for statement-only Modern case in Dab 0.0.88
+
+OR-059 preserves Modern `case` as a statement. A `case` without a written
+`else` gains exactly one source-less `DabNodeLiteralNil` in its terminal
+no-match lowering path. A zero-clause case evaluates its subject and then
+lowers that nil node. A case with clauses places the nil only in the final
+false arm after every source-ordered alternative has failed. This is the IR
+shape of an explicit `else` body containing `nil`; it is not `return nil`.
+
+The parser must preserve source fidelity. A missing `else` continues to have
+`else_clause == nil`, and accepted source, rejected near misses, tokens, parts,
+spans, diagnostics, contextual identifiers, and complete-document preflight
+remain unchanged. Do not synthesize a parser-level `else` wrapper or a source
+location. A written `else`, including an empty one, is unchanged and receives
+no additional implicit arm.
+
+The statement acquires no consumable result, branch value, inferred
+`NilClass` or union, phi node, expression position, exhaustiveness rule,
+return-path inference, coercion, binding, or truthiness. Unmatched execution
+continues after the `case`; a terminal function fallthrough retains the
+existing `AddMissingReturn` behavior. The integrated-language discussion of
+inferred case results is aspirational and does not authorize that expansion.
+
+Preserve OR-054 subject-once evaluation, OR-056 clause and alternative order,
+lazy short circuiting and shared bodies, and OR-057/OR-058 Regex construction,
+matching, UTF, error, and resource behavior. An empty selected body still
+selects its clause. Reached invalid Regex patterns still fail before the
+fallback; later short-circuited Regex patterns remain unconstructed. Explicit
+`else`, post-case continuation, complete-document transactionality, Legacy,
+and the trusted-local-input boundary remain unchanged.
+
+Existing `StripUnusedValues` removes the side-effect-free implicit nil before
+final assembly. Consequently every previously accepted source must retain
+byte-identical assembly, artifact, disassembly, runtime behavior, and output.
+Any artifact or golden hash drift is a stop condition, not an intended OR-059
+compatibility change. OR-059 adds no diagnostic and requires no type,
+backend, opcode, schema, assembler, loader, VM, native, Ring, serializer, FFI,
+or public-API change.
+
+The mutable implementation is limited to exactly seven repository paths:
+`VERSION`; `src/compiler/modern_bootstrap_parser.rb`;
+`spec/modern_case_subject_spec.rb`; new
+`spec/modern_case_implicit_else_nil_spec.rb`;
+`spec/modern_source_fixture_spec.rb`; new
+`test/modern_source/0112_case_implicit_else_nil.dabmtest`; and
+`test/modern_source/README.md`. The existing case-subject contract changes only
+because it intentionally counts the zero-clause lowered children. Generated
+documentation must remain byte-identical. Stop on an eighth path, artifact
+drift, or any need for excluded compiler/runtime expansion. Assign VERSION
+`0.0.88` only after exact live-master and merge-order revalidation in the
+mutable task.
+
 Example:
 
 ```ruby

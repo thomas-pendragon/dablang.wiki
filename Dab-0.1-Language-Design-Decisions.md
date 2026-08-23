@@ -3313,6 +3313,82 @@ drift, or any need for excluded compiler/runtime expansion. Assign VERSION
 `0.0.88` only after exact live-master and merge-order revalidation in the
 mutable task.
 
+### Bounded expression splices in Modern interpolation for Dab 0.0.89
+
+EX-011 generalizes every splice in a Modern interpolated String from an
+identifier to one expression from the then-supported bounded return-value
+grammar. A String may contain any number of such splices, including multiple
+effectful calls. Each expression is evaluated exactly once in source order,
+left to right, interleaved with literal segments and identifier reads. Existing
+ordered interpolation components, `DabNodeModernStringAppend`, and
+`Uncomplexify` provide that behavior; do not add a node, opcode, bytecode, VM,
+or native mechanism.
+
+The accepted expression union is limited to the current return-value forms:
+nil, Boolean, in-range nonnegative integer, non-interpolated String, and Regex
+literals; an earlier local or parameter reference; the approved literal-member
+form; or a same-document direct call with the current return-call argument
+subset. This does not add grouping, operators, unary negatives, receiver calls,
+chains, general expressions, or call-result arguments nested inside a call.
+Interpolated String expressions and interpolated String call arguments remain
+rejected at their inner `#{` opener; EX-012 owns nested scanning and delimiter
+balancing.
+
+Each splice uses this exact boundary grammar:
+
+```text
+#{ ASCII-SPACE* expression ASCII-SPACE* }
+```
+
+Zero or more byte `0x20` SPACE characters are accepted immediately after the
+opener and immediately before the closer. TAB, comments, LF, CR, and CRLF are
+not boundary padding. Existing direct-call horizontal-whitespace rules around
+names, parentheses, and commas remain unchanged. An ordinary non-interpolated
+String or Regex token owns any internal `}`, delimiter, and escape before the
+outer closer is considered. Escaped `\#{` inside an ordinary nested String
+remains literal; it is not rescanned.
+
+Every splice result must be statically exactly `String`. Today that admits a
+plain String literal, an exact-String local or parameter, or a same-document
+call declared exactly `String`. Supported nil, Boolean, integer, Regex,
+`String#length`/`Int32`, absent-result/`Object`, and other non-String expressions
+are parsed and receive existing inner target, arity, argument, member, and
+declared-result validation first, then fail on the complete expression span
+with:
+
+```text
+cannot interpolate Modern expression of type ACTUAL; EX-011 requires exact String
+```
+
+The expression span excludes the opener, boundary spaces, and closer. The
+splice span includes them; the wrapper retains its complete quote-to-quote
+span. Unknown references keep their identifier-local diagnostic. A call
+declared `String` remains statically String even if current function-body
+completeness permits fallthrough; EX-011 adds no path analysis or runtime type
+guard.
+
+There is no implicit `to_s`, nil spelling, coercion, conversion dispatch, or
+dynamic fallback. EX-013 owns the eventual explicit conversion contract.
+Malformed and unsupported complete source remains preflighted even in dead or
+unselected branches; failure retains status 2, deterministic stderr, empty
+compiler stdout, and no partial unit, artifact, or application publication.
+Preserve all five current String value slots, earlier interpolation behavior,
+String escapes and backslash parity, Legacy literal `#{...}` behavior,
+Regex/slash/comment behavior, OR-054 through OR-059 case behavior, byte
+transport, artifact determinism, and the trusted-local-input boundary.
+
+The mutable implementation is limited to exactly six repository paths:
+`VERSION`; `src/compiler/modern_bootstrap_parser.rb`;
+`spec/modern_string_interpolation_spec.rb`;
+`spec/modern_source_fixture_spec.rb`; new
+`test/modern_source/0113_interpolation_expression_splice.dabmtest`; and
+`test/modern_source/README.md`. Generated documentation must remain
+byte-identical. Stop on a seventh path or any need for nesting/balancing,
+conversion, general expression parsing, node/backend/opcode/schema/loader/VM,
+native, Ring, FFI, build, dependency, or workflow expansion. Assign VERSION
+`0.0.89` only after exact live-master and merge-order revalidation in the
+mutable task.
+
 Example:
 
 ```ruby

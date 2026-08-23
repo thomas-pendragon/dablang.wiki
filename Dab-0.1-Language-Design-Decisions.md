@@ -3377,16 +3377,17 @@ String escapes and backslash parity, Legacy literal `#{...}` behavior,
 Regex/slash/comment behavior, OR-054 through OR-059 case behavior, byte
 transport, artifact determinism, and the trusted-local-input boundary.
 
-The mutable implementation is limited to exactly eight repository paths:
+The mutable implementation is limited to exactly nine repository paths:
 `VERSION`; `src/compiler/modern_bootstrap_parser.rb`;
 `spec/modern_string_interpolation_spec.rb`;
 `spec/modern_parameter_references_spec.rb`; `spec/modern_case_else_spec.rb`;
 `spec/modern_source_fixture_spec.rb`; new
+`test/modern_source/0093_non_string_parameter_interpolation.dabmtest`;
 `test/modern_source/0113_interpolation_expression_splice.dabmtest`; and
 `test/modern_source/README.md`. Generated documentation must remain
-byte-identical. The two pre-existing spec files change only to replace their
+byte-identical. The two pre-existing spec files and fixture 0093 change only to replace their
 superseded identifier-specific non-String interpolation diagnostic with the
-EX-011 expression-wide diagnostic. Stop on a ninth path or any need for nesting/balancing,
+EX-011 expression-wide diagnostic. Stop on a tenth path or any need for nesting/balancing,
 conversion, general expression parsing, node/backend/opcode/schema/loader/VM,
 native, Ring, FFI, build, dependency, or workflow expansion. Assign VERSION
 `0.0.89` only after exact live-master and merge-order revalidation in the

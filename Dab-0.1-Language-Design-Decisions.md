@@ -3360,6 +3360,17 @@ with:
 cannot interpolate Modern expression of type ACTUAL; EX-011 requires exact String
 ```
 
+After a complete supported expression and its optional trailing boundary
+spaces, any token other than the required closing brace fails on that token
+with:
+
+```text
+invalid Modern String interpolation: expected "}" after expression
+```
+
+This replaces the identifier-era closer message. It intentionally omits
+“immediately” because EX-011 permits ASCII boundary spaces before `}`.
+
 The expression span excludes the opener, boundary spaces, and closer. The
 splice span includes them; the wrapper retains its complete quote-to-quote
 span. Unknown references keep their identifier-local diagnostic. A call

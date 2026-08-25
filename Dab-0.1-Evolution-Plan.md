@@ -610,7 +610,7 @@ With application arguments `alpha beta`, expected application stdout is
 | OR-057 | 0.0.86 | 2026-08-20 | [#109](https://github.com/thomas-pendragon/dablang/pull/109) | Add regular-expression literals. |
 | OR-058 | 0.0.87 | 2026-08-23 | [#110](https://github.com/thomas-pendragon/dablang/pull/110) | Match regular expressions in `case`. |
 | OR-059 | 0.0.88 | 2026-08-24 | [#111](https://github.com/thomas-pendragon/dablang/pull/111) | Give `case` an implicit `else nil`. |
-| EX-011 | 0.0.89 |  |  | Allow one interpolation expression splice from the then-supported expression grammar, with exact source spans and evaluate-once ordering, without nested interpolation or an implicit text-conversion policy. |
+| EX-011 | 0.0.89 | 2026-08-25 | [#112](https://github.com/thomas-pendragon/dablang/pull/112) | Allow one interpolation expression splice from the then-supported expression grammar, with exact source spans and evaluate-once ordering, without nested interpolation or an implicit text-conversion policy. |
 | EX-012 | 0.0.90 |  |  | Add the nested interpolation scanner and delimiter-balancing diagnostics across supported nested expressions and String literals. |
 | EX-013 | 0.0.91 |  |  | Define the explicit interpolation text-conversion contract, including supported value types, dispatch, nil behavior, failures, and evaluation guarantees. |
 | IN-015 | 0.0.92 |  |  | Extend String interpolation to general supported expressions, nesting, and an explicit advanced text-conversion contract. |

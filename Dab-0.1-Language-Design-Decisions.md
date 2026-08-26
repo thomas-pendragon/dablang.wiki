@@ -3405,6 +3405,104 @@ native, Ring, FFI, build, dependency, or workflow expansion. Assign VERSION
 `0.0.89` only after exact live-master and merge-order revalidation in the
 mutable task.
 
+### Recursive nested Modern interpolation for Dab 0.0.90
+
+EX-012 admits Modern interpolation recursively, with no artificial language
+limit on nesting depth, in every String literal and direct-call-argument
+position already supported by the bounded EX-011 expression grammar. Examples
+such as `"outer #{ "inner #{name}" }"`,
+`"outer #{wrap("inner #{name}")}"`, and further finite nesting are valid when
+their existing grammar and type checks pass. This follows Ruby only in its
+recursive nesting policy: it does not import Ruby's general expression grammar
+or implicit text conversion.
+
+The bounded expression union remains unchanged. Grouping, operators, unary
+negatives, receiver calls or chains, direct call-result arguments nested inside
+a call, interpolated member receivers, and unsupported member-argument
+positions remain closed. Regex bodies remain raw and non-interpolating. Every
+splice at every level must still be statically exactly `String`; inner
+reference, target, arity, argument, member, and result validation retains its
+existing precedence. A supported non-String expression continues to fail on
+its complete unpadded expression span with:
+
+```text
+cannot interpolate Modern expression of type ACTUAL; EX-011 requires exact String
+```
+
+There is no `to_s`, coercion, nil spelling or conversion, runtime type guard,
+dynamic fallback, or public matching/conversion API. EX-013 owns explicit text
+conversion, and IN-015 owns later general integration.
+
+Delimiter ownership follows the nearest open construction and reports the
+first unmet grammar production at every depth. A complete splice expression
+whose `}` is missing before the quote that closes its containing String fails
+on that one-byte quote with the existing message:
+
+```text
+invalid Modern String interpolation: expected "}" after expression
+```
+
+For example, `"#{name"` owns half-open span `[7,8)`, and the corresponding
+inner quote in `"#{ "inner #{name" }"` owns `[17,18)`. A call missing `)`
+before the splice closer preserves
+`invalid Modern call argument list: expected "," or closing ")" after argument`
+on the one-byte `}`. A balanced splice whose containing String lacks its final
+quote preserves `unterminated Modern String literal` on the zero-width EOF
+span. EX-012 adds no dedicated delimiter-mismatch messages and does not retain
+the former greedy quote misclassification.
+
+Extra `}` or `)` in ordinary String text remains literal. Nested ordinary
+String and Regex tokens retain ownership of internal braces, delimiters, and
+escapes. Existing invalid escape or Unicode, invalid UTF-8, NUL, LF, CR, CRLF,
+malformed Regex, and inner semantic diagnostics retain first-unmet precedence
+and exact half-open byte spans. TAB, comments, and newline forms remain invalid
+splice-boundary padding. Raw unescaped `#{` opens a splice, exact `\#{` remains
+literal, backslash parity remains exact, and decoded escapes are never
+rescanned.
+
+Every nested token, wrapper, splice, and source part remains frozen and tied to
+the identical `DabSourceUnit`. Wrapper spans run quote-to-quote, splice spans
+opener-to-closer, and expression spans exclude opener, boundary spaces, and
+closer. Nested source-token concatenation must round-trip the original bytes.
+Both ring-independent and call-aware complete-document preflight recurse
+through every nested wrapper exactly once in source order, including dead,
+unreachable, and unselected source. A failure retains compiler status 2,
+deterministic stderr, empty compiler stdout, and no partial unit, function,
+artifact, or application publication.
+
+Existing interpolation components, `DabModernBootstrapInterpolatedString`,
+`DabNodeModernStringAppend`, direct-call argument lowering, and `Uncomplexify`
+already provide recursive once-only left-to-right evaluation. Inner argument
+computation completes before its enclosing call, while surrounding outer
+components retain source order. Lone-splice identity and current static-folding
+rules remain unchanged. No node, opcode, bytecode schema, assembler, loader,
+VM, native, Ring, serializer, FFI, workflow, dependency, or toolchain change is
+authorized.
+
+Previously accepted Modern and Legacy source must retain byte-identical
+assembly, artifacts, disassembly, runtime behavior, and output. Newly accepted
+source is limited to forms rejected solely because an interpolated String
+appeared recursively in an already supported EX-011 String or direct-call
+position. Previously rejected malformed forms migrate only from the obsolete
+EX-012 rejection or greedy quote accident to the diagnostics above. The runtime
+remains suitable only for trusted local input; absence of a language depth cap
+is not a sandbox or infinite-resource guarantee.
+
+The mutable implementation is limited to exactly six repository paths:
+`VERSION`; `src/compiler/modern_bootstrap_parser.rb`;
+`spec/modern_string_interpolation_spec.rb`;
+`spec/modern_source_fixture_spec.rb`; new
+`test/modern_source/0114_nested_interpolation.dabmtest`; and
+`test/modern_source/README.md`. Generated documentation must remain
+byte-identical. Stop on a seventh path or any need for the excluded mechanisms.
+Assign VERSION `0.0.90` only after exact live-master and merge-order
+revalidation in the mutable task. Tests must cover recursive admission,
+three-plus levels, recursive dead-source preflight, exact spans and delimiter
+diagnostics, String/Regex/escape ownership, UTF-8 and newline failures,
+effectful calls exactly once in source order, fixture 0114 determinism,
+unchanged prior Modern and Legacy hashes, the authoritative complete gate on a
+supported host, all eight exact-head CI jobs, and fresh exact-head review.
+
 Example:
 
 ```ruby

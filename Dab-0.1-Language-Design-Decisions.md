@@ -3503,6 +3503,210 @@ effectful calls exactly once in source order, fixture 0114 determinism,
 unchanged prior Modern and Legacy hashes, the authoritative complete gate on a
 supported host, all eight exact-head CI jobs, and fresh exact-head review.
 
+### Modern declared-return runtime representation for Dab 0.0.91
+
+EX-038 deliberately replaces EX-002's metadata-only behavior for explicitly
+declared Modern function results. Immediately before each such `RETURN`, Modern
+lowering invokes one compiler-private normalization syscall. The syscall uses
+the existing `SYSCALL` opcode, is absent from `SYSCALLS`, compiler builtins, and
+source-callable `__` names, and returns the value that `RETURN` consumes. It
+does not change the global `RETURN` opcode, Legacy lowering, functions without
+explicit return metadata, bytecode schema, loader, stack-frame shape, or public
+method surface.
+
+Every non-`nil` numeric result is normalized once to its declared numeric
+representation, regardless of whether it originated in a literal, parameter,
+local, or call result. The accepted matrix remains every pair among `Fixnum`,
+`Uint8`, `Uint16`, `Uint32`, `Uint64`, `Int8`, `Int16`, `Int32`, and `Int64`.
+Narrowing and widening use modulo 2^N followed by two's-complement
+interpretation for signed targets. Consequently `Int8(255)` is `-1`,
+`Int8(128)` is `-128`, `Uint8(256)` is `0`, `Int16(511)` returned as `Int8` is
+`-1`, `Int8(-1)` returned as `Uint16` is `65535`, and `Uint8(255)` returned as
+`Int16` is `255`. `Fixnum` retains the implementation's signed 64-bit
+representation.
+
+The existing nullable-sentinel exception is preserved. `return nil` remains
+legal for every currently supported declared Modern result type and returns
+actual `NilClass`; it is tested before numeric normalization and is never
+converted to zero, `false`, or an empty value. A nonnumeric value whose runtime
+type exactly satisfies its declared result passes unchanged. Any other non-`nil`
+runtime mismatch fails closed with a catchable `DabRuntimeError`; if uncaught,
+the exact line is:
+
+```text
+vm: Modern return expected EXPECTED, got ACTUAL.
+```
+
+Public type spellings are used. Earlier effects and stdout remain, no call
+result is published, later code does not execute, and no rollback occurs.
+
+The private ABI validates malformed calls before semantic normalization, in
+this exact order and with these exact uncaught messages:
+
+```text
+vm: internal Modern return normalization expects 2 arguments, got N.
+vm: internal Modern return normalization requires a result register.
+vm: internal Modern return normalization received an invalid value register.
+vm: internal Modern return normalization received an invalid target register.
+vm: internal Modern return normalization expects a supported declared result Class.
+```
+
+This boundary prevents an invalid or `RNIL` register from being mistaken for
+the separately permitted `nil` value. It does not repair truncated stream
+decoding, unknown syscall codes, or make hostile bytecode safe; the runtime
+remains suitable only for trusted local input.
+
+The EX-038 mutable change is limited to `VERSION`, the syscall declarations and
+generated syscall header, Modern parser/requires and return lowering, one new
+Modern return-normalization node, `src/cvm/syscalls.cpp`, the focused return,
+call-result, and parameter specs, a new normalization spec, fixture inventory,
+README, new fixture 0115, and only those existing fixture goldens whose Modern
+declared returns necessarily acquire the new boundary. Any global `RETURN`,
+Legacy, loader, frame, method-flag, public syscall, or unrelated golden change
+is a stop condition. Tests must cover the complete 9x9 numeric matrix,
+boundaries and provenance, `nil`, exact nonnumeric values, dynamic mismatches,
+every malformed private-ABI branch, deterministic artifacts, Legacy
+preservation, complete supported-host gates, ASan, and UBSan.
+
+### Built-in explicit `to String` conversion for Dab 0.0.92
+
+EX-036 adds one contextual, one-level form:
+
+```text
+ATOM to String
+```
+
+This is value conversion, not a checked cast. `as` and `as?` remain checked
+casts, `to?` is deferred, and user-defined conversion declarations remain the
+separate EX-037 contract. `to` and `String` are contextual; existing callable
+identifiers such as `to()` and `to?()` remain valid.
+
+The closed source set is exact `String`, `NilClass`, `Boolean`, `Fixnum`, every
+signed `Int8`/`16`/`32`/`64`, and every unsigned `Uint8`/`16`/`32`/`64`.
+`Regex`, `Object` or absent result metadata, `IntPtr`, and `Float` are not
+supported. `String to String` returns the identical value without invoking the
+converter. `nil` produces `nil`; Boolean produces lowercase `true` or `false`;
+integers produce canonical untagged ASCII decimal, with one minus only for a
+negative signed value and no plus, padding, grouping, prefix, suffix, width
+tag, whitespace, locale, or exponent. Primitive results are owned Strings.
+
+The form is admitted only in ordinary-call arguments, returned values, and
+local initializer or reassignment slots, preserving each slot's existing left
+ATOM subset. Thus `let text = 42 to String` is admitted, while a local slot that
+does not currently admit an identifier does not gain `value to String` merely
+through EX-036. Grouping, chains, operators, receiver calls, deeper call-result
+arguments, and general expressions remain closed. A second contextual `to`
+fails on that second token with:
+
+```text
+unexpected Modern conversion: chained conversions are not supported
+```
+
+Parenthesized forms remain non-candidates and retain the enclosing slot's
+existing diagnostic on the first `(`.
+
+Exactly one ASCII SPACE is required on each side of `to`. Recognized spacing
+errors use:
+
+```text
+invalid Modern conversion: expected exactly one ASCII space before "to"
+invalid Modern conversion: expected exactly one ASCII space after "to"
+```
+
+The target is exact case-sensitive contextual `String`; a wrong or missing
+target uses `invalid Modern conversion target: expected String` on the target
+token or missing-target position. The complete left atom is parsed and
+preflighted first, then the target, then source-type admission. A statically
+unsupported source fails on the complete left-ATOM span with:
+
+```text
+Modern conversion to String does not support ACTUAL
+```
+
+Compile-time failures have status 2, empty compiler stdout, and publish no
+artifact or application, including in dead source.
+
+Non-identity conversion lowers to a second private syscall using the existing
+`SYSCALL` opcode. It validates exactly one value operand, a real result
+register, and the closed runtime tag before formatting, and is not public or
+source-callable. A valid call receiving an unsupported runtime type throws:
+
+```text
+vm: Modern conversion to String does not support ACTUAL.
+```
+
+Converter-local allocation failure throws:
+
+```text
+vm: Modern conversion to String failed: out of memory.
+```
+
+Both are catchable; uncaught status is 1, earlier effects remain, no String
+result is published, later code does not run, and no rollback occurs. The
+implementation must not call public `to_s`, use Ring override dispatch, or
+route through generic Object formatting. Malformed private-ABI checks use
+deterministic count, result-register, and value-register errors parallel to
+EX-038. The trusted-local bytecode boundary remains unchanged.
+
+The EX-036 mutable change is limited to `VERSION`, syscall declarations and
+generated header, Modern parser/requires, one new String-conversion node,
+`src/cvm/syscalls.cpp`, focused compiler/runtime specs, fixture inventory and
+README, and new fixture 0116. No existing fixture golden should change. Tests
+must cover every admitted type and boundary, every admitted slot, spacing,
+target, chain and unsupported-type diagnostics, runtime mismatch and injected
+allocation failure, private syscall visibility and malformed ABI, callable
+`to` compatibility, Legacy preservation, deterministic artifacts, complete
+supported-host gates, ASan, and UBSan.
+
+### Implicit interpolation text conversion for Dab 0.0.93
+
+EX-013 makes interpolation use the closed EX-036 conversion implicitly for
+every expression already admitted by EX-011 and recursive EX-012. Source does
+not write `#{42 to String}`, and EX-013 does not add `to` grammar inside a
+splice. Exact `String` remains identity; `nil`, Boolean, `Fixnum`, and all
+signed and unsigned integer widths use the exact EX-036 spelling and runtime
+behavior. `Regex`, `Object` or absent result metadata, `IntPtr`, and `Float`
+remain compile-time errors.
+
+An unsupported splice fails on its complete inner expression span, excluding
+the opener, boundary padding, and closer, with:
+
+```text
+Modern interpolation does not support ACTUAL
+```
+
+Inner parsing, reference, target, arity, member, argument, result, and nested
+interpolation errors retain precedence. The failure has status 2, empty
+compiler stdout, and publishes no artifact or application at every recursive
+depth, including dead or unselected source.
+
+Multiple and recursively nested splices evaluate exactly once from left to
+right. Each expression completes and converts immediately before the next
+splice. Nested direct-call arguments and inner interpolation complete before
+their enclosing call. A conversion failure prevents every later expression;
+earlier effects and stdout remain and there is no rollback. Runtime type and
+allocation failures are exactly the EX-036 failures.
+
+EX-013 preserves the bounded EX-011/EX-012 grammar and current left-associated
+`String#+` lowering. It introduces no general expressions, grouping, chains,
+receiver calls, public conversion method, opcode, schema, loader, or VM
+mechanism; EX-035 separately owns the future `INTERPOLATE` opcode. A lone
+String splice retains identity. Composed Strings retain the current trusted-
+local limitation: current `String#+` construction can truncate an embedded NUL,
+and EX-013 neither promises byte-exact NUL preservation nor repairs String
+ownership. That requires separately authorized future work.
+
+The EX-013 mutable change is limited to `VERSION`, the Modern parser and
+existing interpolation node, affected interpolation/parameter/case/fixture
+specs, fixture inventory and README, the existing 0091 and 0093 diagnostic
+fixtures, and new fixture 0117. It must reuse EX-036 and may not touch C++,
+syscall declarations, opcode/schema files, or generated native headers. Tests
+must cover every admitted spelling and boundary, multiple effectful and nested
+splices, exact order and failure cutoff, recursive unsupported types and dead
+source, inherited EX-011/EX-012 near misses, String identity, the characterized
+NUL limitation, deterministic artifacts, all earlier Modern and Legacy
+fixtures, complete supported-host gates, and fresh exact-head review.
+
 Example:
 
 ```ruby
